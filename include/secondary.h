@@ -1,0 +1,106 @@
+#ifndef SECONDARY_H
+#define SECONDARY_H
+
+#include <stdlib.h>
+#include <stdint.h>
+#include <gsl/gsl_math.h>
+#include <gsl/gsl_matrix.h>
+
+// Maximum number of nodes the Sec_Element object can support
+#define MAX_NODE_COUNT 64 // This is good up to the third order hexahedral element and below
+
+enum Sec_Dimension {
+    SEC_DIM_ZERO,
+    SEC_DIM_ONE,
+    SEC_DIM_TWO,
+    SEC_DIM_THREE
+};
+
+enum Sec_Element_Type {
+    // 1D Elements
+    SEC_ELE_LINEAR_LINE,
+    SEC_ELE_QUADRATIC_LINE,
+    SEC_ELE_CUBIC_LINE,
+
+    // 2D Elements
+    // Triangular Elements
+    SEC_ELE_LINEAR_TRIA,
+    SEC_ELE_QUADRATIC_TRIA,
+    SEC_ELE_CUBIC_TRIA,
+
+    // Quadrangular (rectangular) elements
+    SEC_ELE_LINEAR_QUAD,
+    SEC_ELE_QUADRATIC_QUAD,
+    SEC_ELE_CUBIC_QUAD,
+
+};
+
+struct Sec_Node {
+    uint32_t node_id;
+    double x, y, z;
+
+};
+
+struct Sec_Element {
+    // Metadata
+    enum Sec_Element_Type type;
+    enum Sec_Dimension dim;
+
+    // Node and Shape Function Arrays
+    uint16_t num_of_nodes, num_vertex_nodes, num_boundary_nodes, num_face_nodes, num_volume_nodes;
+    struct Sec_Node node_list[MAX_NODE_COUNT];
+    double (*shape_func[MAX_NODE_COUNT]) (struct Sec_Element*, double, ...);
+    gsl_vector* (*shape_derv[MAX_NODE_COUNT]) (struct Sec_Element*, double, ...);
+
+    // Jacobian and Isoparametric-to-Physical Utility Functions
+    gsl_matrix* (*jacobian) (struct Sec_Element*, double, ...);
+    gsl_matrix* (*jacobian_inv) (struct Sec_Element*, double, ...);
+    double (*x_iso) (struct Sec_Element*, double, ...);
+    double (*y_iso) (struct Sec_Element*, double, ...);
+    double (*z_iso) (struct Sec_Element*, double, ...);
+
+
+};
+
+struct Sec_Mesh_Topology {
+    size_t num_elements, num_conn_mem;
+    uint16_t* connectivity;
+    uint32_t* offsets; // Offset length is number of elements + 1
+
+};
+
+struct Sec_Mesh {
+     size_t num_nodes, num_bound_ele, num_surface_ele, num_volume_ele;
+     enum Sec_Dimension dimension;
+     struct Sec_Node* node_list;
+     struct Sec_Element* element_list;
+     uint32_t* boundary_indices;
+     uint32_t* surface_indices;
+     uint32_t* volume_indices;
+     struct Sec_Mesh_Topology mesh_conn;
+
+ };
+
+struct Sec_Region_Def {
+    uint16_t region_id;
+    char region_name[127];
+
+};
+
+struct Sec_Mesh_Region {
+    size_t num_regions;
+    struct Sec_Region_Def* region_list;
+    struct Sec_Region_Def** node_to_region;
+    struct Sec_Region_Def** ele_to_region;
+
+};
+
+
+// Element Creation Routines
+void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, struct Sec_Node node_list[], size_t size);
+
+// Parsing Routines
+int parse_msh4(FILE* mesh_file, struct Sec_Mesh* m, struct Sec_Mesh_Region* r);
+
+
+#endif /* SECONDARY_H */
