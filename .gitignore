@@ -1,4 +1,3 @@
-test/test_meshes
 *.out
 build
 secondary_planning.drawio
