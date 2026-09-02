@@ -1,4 +1,7 @@
 #include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+
 #include "secondary.h"
 
 #include "element_kernel_gen.c"
@@ -231,6 +234,325 @@ void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, struc
     e->x_iso = x_iso_general;
     e->y_iso = y_iso_general;
     e->z_iso = z_iso_general;
+
+}
+
+// Mesh Information Printing Function
+int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FILE* output_stream) {
+    // Holds the length of the main format string
+    int return_str_length = 0;
+
+    // General Formatting String; this will be returned (or printed)
+    char* info_format_string = "\
+Verity: Mesh Info Sheet\n\
+Mesh Name: %s\n\
+Original Mesh Format: %s\n\
+Dimension: %d\n\
+Number of Nodes: %d\n\
+Number of Boundary Elements: %d\n\
+Number of Surface Elements: %d\n\
+Number of Volume Elements: %d\n\
+Mesh Region Listing:\n%s\n\
+List of Nodes: \n%s\n\
+List of Elements: \n\
+\tBoundary Elements: \n%s\n\
+\tSurface Elements: \n%s\n\
+\tVolume Elements: \n%s\n\
+Connectivity Listing: \n%s\n\
+\n\n\
+----------------\n\n\
+";
+
+
+
+    // Do the operations starting here.
+    // Get the dimension and the element/node counts
+    int dim = m->dimension;
+    int num_nodes = m->num_nodes;
+    int num_bound_ele = m->num_bound_ele;
+    int num_surface_ele = m->num_surface_ele;
+    int num_volume_ele = m->num_volume_ele;
+
+    // Populate the mesh region listings
+    int region_string_length = 0;
+    char* region_string = malloc(sizeof(char));
+    if (!region_string) {
+        printf("Malloc error.\n");
+        return 1;
+    }
+    region_string[0] = '\0';
+    for (int i = 0; i < r->num_regions; i++) {
+        char info_str[600];
+        struct Sec_Region_Def region_def = r->region_list[i];
+        sprintf(info_str, "Region ID %d: \"%s\"\n", region_def.region_id, region_def.region_name);
+
+        int info_str_len = strlen(info_str);
+        region_string_length += info_str_len;
+        char* tmp = realloc(region_string, (region_string_length + 1)*sizeof(char));
+        if (!tmp) {
+            printf("Realloc error.\n");
+            return 1;
+        }
+        region_string = tmp;
+
+        strcat(region_string, info_str);
+
+    }
+
+    // Start the node listing
+    int node_string_length = 0; // The length MINUS the null byte
+    char* node_string = malloc(sizeof(char));
+    if (!node_string) {
+        printf("Malloc error.\n");
+        return 1;
+    }
+    node_string[0] = '\0';
+    for (int i = 0; i < m->num_nodes; i++) {
+        char node_info[600];
+        char region_name[127];
+        int node_id = m->node_list[i].node_id;
+        double x = m->node_list[i].x;
+        double y = m->node_list[i].y;
+        double z = m->node_list[i].z;
+
+        // Get the physical group, if it exists, for this node
+        struct Sec_Region_Def* node_reg = r->node_to_region[i];
+        if (!node_reg) {
+            strcpy(region_name, "N/A");
+        }
+        else {
+            strcpy(region_name, node_reg->region_name);
+        }
+
+        // Populate the local buffer, then add to the main string listing
+        sprintf(node_info, "\tNode ID %d [%s]: (%f, %f, %f)\n", node_id, region_name, x, y, z);
+
+        // Reallocate based upon node information string
+        int info_str_len = strlen(node_info);
+        node_string_length += info_str_len;
+        char* tmp = realloc(node_string, (node_string_length + 1)*sizeof(char)); // Include the null byte
+        if (!tmp) {
+            printf("Realloc error.\n");
+            return 1;
+        }
+        node_string = tmp;
+
+        // Finally, copy the individual node info string into the main node string
+        strcat(node_string, node_info);
+    }
+
+    // Start the element listing now.
+    // Boundary Element Section
+    int bound_ele_string_length = 0; // The length MINUS the null byte
+    char* bound_string = malloc(sizeof(char));
+    if (!bound_string) {
+        printf("Malloc error.\n");
+        return 1;
+    }
+    bound_string[0] = '\0';
+    for (int i = 0; i < m->num_bound_ele; i++) {
+        int ele_id = m->boundary_indices[i];
+        struct Sec_Element e = m->element_list[ele_id]; // Get the element
+
+        // Get the physical group, if it exists, for this node
+        char region_name[127];
+        struct Sec_Region_Def* ele_reg = r->ele_to_region[ele_id];
+        if (!ele_reg) {
+            strcpy(region_name, "N/A");
+        }
+        else {
+            strcpy(region_name, ele_reg->region_name);
+        }
+
+        // Have to do this a bit differently
+        // The elements can have a variable number of nodes, so a clean format string doesn't work here
+        // Instead, I will have to concatenate the individual element string for each node
+        char ele_info[600];
+        sprintf(ele_info, "\t\tElement ID %d [%s]: ", ele_id, region_name); // Note no newline at the end; need to add the node IDs now
+        for (int j = 0; j < e.num_of_nodes; j++) {
+            char tmp_str[15]; // Just needs to hold the id number
+            sprintf(tmp_str, "%d, ", e.node_list[j].node_id);
+            strcat(ele_info, tmp_str);
+        }
+
+        // Add the newline
+        strcat(ele_info, "\n");
+
+        // Reallocate based upon node information string
+        int info_str_len = strlen(ele_info);
+        bound_ele_string_length += info_str_len;
+        char* tmp = realloc(bound_string, (bound_ele_string_length + 1)*sizeof(char)); // Include the null byte
+        if (!tmp) {
+            printf("Realloc error.\n");
+            return 1;
+        }
+        bound_string = tmp;
+
+        // Finally, copy the individual node info string into the main string
+        strcat(bound_string, ele_info);
+    }
+
+    // Surface Element Section
+    int surface_ele_string_length = 0; // The length MINUS the null byte
+    char* surface_string = malloc(sizeof(char));
+    if (!surface_string) {
+        printf("Malloc error.\n");
+        return 1;
+    }
+    surface_string[0] = '\0';
+    for (int i = 0; i < m->num_surface_ele; i++) {
+        int ele_id = m->surface_indices[i];
+        struct Sec_Element e = m->element_list[ele_id]; // Get the element
+
+        // Get the physical group, if it exists, for this node
+        char region_name[127];
+        struct Sec_Region_Def* ele_reg = r->ele_to_region[ele_id];
+        if (!ele_reg) {
+            strcpy(region_name, "N/A");
+        }
+        else {
+            strcpy(region_name, ele_reg->region_name);
+        }
+
+        // Have to do this a bit differently
+        // The elements can have a variable number of nodes, so a clean format string doesn't work here
+        // Instead, I will have to concatenate the individual element string for each node
+        char ele_info[600];
+        sprintf(ele_info, "\t\tElement ID %d [%s]: ", ele_id, region_name); // Note no newline at the end; need to add the node IDs now
+        for (int j = 0; j < e.num_of_nodes; j++) {
+            char tmp_str[15]; // Just needs to hold the id number
+            sprintf(tmp_str, "%d, ", e.node_list[j].node_id);
+            strcat(ele_info, tmp_str);
+        }
+
+        // Add the newline
+        strcat(ele_info, "\n");
+
+        // Reallocate based upon node information string
+        int info_str_len = strlen(ele_info);
+        surface_ele_string_length += info_str_len;
+        char* tmp = realloc(surface_string, (surface_ele_string_length + 1)*sizeof(char)); // Include the null byte
+        if (!tmp) {
+            printf("Realloc error.\n");
+            return 1;
+        }
+        surface_string = tmp;
+
+        // Finally, copy the individual node info string into the main string
+        strcat(surface_string, ele_info);
+    }
+
+    // Volume Element Section
+    int volume_ele_string_length = 0; // The length MINUS the null byte
+    char* volume_string = malloc(sizeof(char));
+    if (!volume_string) {
+        printf("Malloc error.\n");
+        return 1;
+    }
+    volume_string[0] = '\0';
+    for (int i = 0; i < m->num_volume_ele; i++) {
+        int ele_id = m->volume_indices[i];
+        struct Sec_Element e = m->element_list[ele_id]; // Get the element
+
+        // Get the physical group, if it exists, for this node
+        char region_name[127];
+        struct Sec_Region_Def* ele_reg = r->ele_to_region[ele_id];
+        if (!ele_reg) {
+            strcpy(region_name, "N/A");
+        }
+        else {
+            strcpy(region_name, ele_reg->region_name);
+        }
+
+        // Have to do this a bit differently
+        // The elements can have a variable number of nodes, so a clean format string doesn't work here
+        // Instead, I will have to concatenate the individual element string for each node
+        char ele_info[600];
+        sprintf(ele_info, "\t\tElement ID %d [%s]: ", ele_id, region_name); // Note no newline at the end; need to add the node IDs now
+        for (int j = 0; j < e.num_of_nodes; j++) {
+            char tmp_str[15]; // Just needs to hold the id number
+            sprintf(tmp_str, "%d, ", e.node_list[j].node_id);
+            strcat(ele_info, tmp_str);
+        }
+
+        // Add the newline
+        strcat(ele_info, "\n");
+
+        // Reallocate based upon node information string
+        int info_str_len = strlen(ele_info);
+        volume_ele_string_length += info_str_len;
+        char* tmp = realloc(volume_string, (volume_ele_string_length + 1)*sizeof(char)); // Include the null byte
+        if (!tmp) {
+            printf("Realloc error.\n");
+            return 1;
+        }
+        volume_string = tmp;
+
+        // Finally, copy the individual node info string into the main string
+        strcat(volume_string, ele_info);
+    }
+
+    // Last thing is the connectivity chart listing.
+    // Much of the same logic applies here, given the variable length of nodes preventing a clean format string
+    // Connectivity Listing Section
+    int conn_string_length = 0; // The length MINUS the null byte
+    char* conn_string = malloc(sizeof(char));
+    if (!conn_string) {
+        printf("Malloc error.\n");
+        return 1;
+    }
+    conn_string[0] = '\0';
+    for (int i = 1; i < m->mesh_conn.num_elements + 1; i++) {
+        // Set up the info string
+        char info_str[600];
+        sprintf(info_str, "\tElement ID %d: ", i - 1);
+        
+        // Get the start and ending bounds of the i-th element's node list
+        int start = m->mesh_conn.offsets[i - 1];
+        int end = m->mesh_conn.offsets[i];
+        
+        // Iterate through now and get the node IDs
+        for (int idx = start; idx < end; idx++) {
+            char tmp_str[15];
+            int node_id = *(m->mesh_conn.connectivity + idx);
+            sprintf(tmp_str, "%d, ", node_id);
+            strcat(info_str, tmp_str);
+        }
+
+        strcat(info_str, "\n");
+
+        // Reallocate based upon the connectivity information string
+        int info_str_len = strlen(info_str);
+        conn_string_length += info_str_len;
+        char* tmp = realloc(conn_string, (conn_string_length + 1)*sizeof(char)); // Include the null byte
+        if (!tmp) {
+            printf("Realloc error.\n");
+            return 1;
+        }
+        conn_string = tmp;
+
+        // Finally, copy the individual node info string into the main string
+        strcat(conn_string, info_str);
+    }
+
+    // Populate the main format string here
+    FILE* stream_to_print_to;
+    if (!output_stream) stream_to_print_to = stdout;
+    else stream_to_print_to = output_stream;
+    
+    fprintf(stream_to_print_to, info_format_string, m->metadata.org_mesh_file, m->metadata.mesh_format, 
+            dim, num_nodes, num_bound_ele, num_surface_ele, num_volume_ele,
+            region_string, node_string, bound_string, surface_string, volume_string, conn_string);
+
+    // Free up stuff
+    free(region_string);
+    free(node_string);
+    free(bound_string);
+    free(surface_string);
+    free(volume_string);
+    free(conn_string);
+
+    return 0;
 
 }
 

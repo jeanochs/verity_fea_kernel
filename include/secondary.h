@@ -69,6 +69,11 @@ struct Sec_Mesh_Topology {
 
 };
 
+struct Sec_Mesh_Metadata {
+    char mesh_format[60];
+    char org_mesh_file[600];
+};
+
 struct Sec_Mesh {
      size_t num_nodes, num_bound_ele, num_surface_ele, num_volume_ele;
      enum Sec_Dimension dimension;
@@ -78,6 +83,7 @@ struct Sec_Mesh {
      uint32_t* surface_indices;
      uint32_t* volume_indices;
      struct Sec_Mesh_Topology mesh_conn;
+     struct Sec_Mesh_Metadata metadata;
 
  };
 
@@ -100,7 +106,8 @@ struct Sec_Mesh_Region {
 void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, struct Sec_Node node_list[], size_t size);
 
 // Parsing Routines
-int parse_msh4(FILE* mesh_file, struct Sec_Mesh* m, struct Sec_Mesh_Region* r);
+int parse_msh4(FILE* mesh_file, char* mesh_name, struct Sec_Mesh* m, struct Sec_Mesh_Region* r);
+int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FILE* output_stream);
 
 
 #endif /* SECONDARY_H */

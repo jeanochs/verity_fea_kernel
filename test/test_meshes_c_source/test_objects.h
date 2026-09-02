@@ -1,3 +1,5 @@
+#ifndef TEST_OBJECT_H
+#define TEST_OBJECT_H
 // File that contains objects need for testing
 
 
@@ -9,3 +11,11 @@ struct Test_Element {
     int* node_id_list;
 
 };
+
+struct Test_Node {
+    int node_id;
+    double x, y, z;
+    char* physical_group_name;
+};
+
+#endif

@@ -9,6 +9,12 @@
  * Source mesh: surface_2D_order_1.msh (MSH format 4.1).
  * Prefix for this translation unit: `s2o1`
  *
+ * Point elements (Gmsh type 15) are deliberately OMITTED: Secondary
+ * ignores them at parse time.  Surviving elements keep their original
+ * Gmsh element ids, so ids start above 1 and are not array indices.
+ * Nodes are unaffected -- corner nodes remain, with their point-entity
+ * physical group intact.
+ *
  * Node-list block layout follows Gmsh's high-order node ordering:
  *     [ vertex | boundary(edge) | face | volume(interior) ]
  * with the per-block counts carried on the parent Test_Element.
@@ -21,781 +27,786 @@
 
 const int s2o1_element_count        = 160;
 const int s2o1_node_count           = 128;
-const int s2o1_physical_group_count = 8;
+const int s2o1_physical_group_count = 11;
 
-/* ---- Nodes: { node_id, x, y, z } --------------------------------- */
+/* ---- Nodes: { node_id, x, y, z, physical_group_name } ------------ */
+/*
+ * A node's physical group is the group of the geometric entity the node
+ * sits on -- not the group of any element that references it.  Corner
+ * nodes belong to point entities, so they take a point-level group.
+ */
 
-double s2o1_nodes[][4] = {
-    { 1, 0.0, 0.0, 0.0 },
-    { 2, -0.5, 0.5, 0.0 },
-    { 3, 3.5, 0.0, 0.0 },
-    { 4, 4.0, 0.5, 0.0 },
-    { 5, 4.0, 3.5, 0.0 },
-    { 6, 6.5, 3.5, 0.0 },
-    { 7, 6.5, 4.5, 0.0 },
-    { 8, 4.5, 4.5, 0.0 },
-    { 9, 4.5, 9.5, 0.0 },
-    { 10, -3.5, 9.5, 0.0 },
-    { 11, -0.5, 3.0, 0.0 },
-    { 12, -3.5, 6.0, 0.0 },
-    { 13, 0.875, 0.0, 0.0 },
-    { 14, 1.75, 0.0, 0.0 },
-    { 15, 2.625, 0.0, 0.0 },
-    { 16, 4.0, 1.5, 0.0 },
-    { 17, 4.0, 2.5, 0.0 },
-    { 18, 4.833333333333333, 3.5, 0.0 },
-    { 19, 5.666666666666667, 3.5, 0.0 },
-    { 20, 5.5, 4.5, 0.0 },
-    { 21, 4.5, 5.5, 0.0 },
-    { 22, 4.5, 6.5, 0.0 },
-    { 23, 4.5, 7.5, 0.0 },
-    { 24, 4.5, 8.5, 0.0 },
-    { 25, 3.5, 9.5, 0.0 },
-    { 26, 2.5, 9.5, 0.0 },
-    { 27, 1.5, 9.5, 0.0 },
-    { 28, 0.5, 9.5, 0.0 },
-    { 29, -0.5, 9.5, 0.0 },
-    { 30, -1.5, 9.5, 0.0 },
-    { 31, -2.5, 9.5, 0.0 },
-    { 32, -0.3535533905932737, 0.1464466094067262, 0.0 },
-    { 33, 3.853553390593274, 0.1464466094067262, 0.0 },
-    { 34, 6.933012701892219, 4.25, 0.0 },
-    { 35, 6.93301270189222, 3.75, 0.0 },
-    { 36, -0.5, 1.333333333333333, 0.0 },
-    { 37, -0.5, 2.166666666666667, 0.0 },
-    { 38, -3.5, 6.875, 0.0 },
-    { 39, -3.5, 7.75, 0.0 },
-    { 40, -3.5, 8.625, 0.0 },
-    { 41, -1.427050983124843, 3.14683045111454, 0.0 },
-    { 42, -2.263355756877421, 3.572949016875159, 0.0 },
-    { 43, -2.927050983124843, 4.236644243122582, 0.0 },
-    { 44, -3.353169548885462, 5.07294901687516, 0.0 },
-    { 45, 0.3999999999999999, 3.1, 0.0 },
-    { 46, 1.3, 3.2, 0.0 },
-    { 47, 2.199999999999999, 3.3, 0.0 },
-    { 48, 3.1, 3.4, 0.0 },
-    { 49, 4.25, 4.0, 0.0 },
-    { 50, -0.2906749309731713, 3.669257489646684, 0.0 },
-    { 51, 0.9694609108234202, 8.39745464003017, 0.0 },
-    { 52, -2.817635826283614, 6.613288404950994, 0.0 },
-    { 53, 3.557865981969927, 6.126839488817186, 0.0 },
-    { 54, 1.676381510286279, 3.938894804595604, 0.0 },
-    { 55, -0.8859887730339769, 8.618204803050206, 0.0 },
-    { 56, -1.971293314248202, 4.559563014271065, 0.0 },
-    { 57, 3.844663502389248, 4.659889331191395, 0.0 },
-    { 58, 3.628646207833221, 7.669543093905627, 0.0 },
-    { 59, -2.72754984340718, 8.125647964333899, 0.0 },
-    { 60, -0.1139650063114873, 8.47637892960375, 0.0 },
-    { 61, 0.4102163807445748, 7.952165188579597, 0.0 },
-    { 62, 1.412714706205725, 7.647960968679637, 0.0 },
-    { 63, 0.7618977350487517, 7.221062404220815, 0.0 },
-    { 64, -0.1249491933495376, 6.778446316354214, 0.0 },
-    { 65, 0.5519160863846574, 6.069994040223342, 0.0 },
-    { 66, -0.4655369914550696, 6.098175325948709, 0.0 },
-    { 67, 1.229933300916102, 6.461922962723255, 0.0 },
-    { 68, -1.137684910722644, 6.912014051117176, 0.0 },
-    { 69, 0.9158186523543443, 5.346357821599604, 0.0 },
-    { 70, -1.120817473383511, 6.094671509369276, 0.0 },
-    { 71, -1.041537303619535, 5.211567607562163, 0.0 },
-    { 72, 1.677083455200561, 5.659785679763411, 0.0 },
-    { 73, 2.622039316349482, 6.181514485064036, 0.0 },
-    { 74, 2.911743916083096, 5.15518801616991, 0.0 },
-    { 75, 2.992131349904454, 6.922989733320866, 0.0 },
-    { 76, -1.912272995795929, 6.961851865354127, 0.0 },
-    { 77, 1.822263936114115, 8.448006454154473, 0.0 },
-    { 78, 2.681448325436467, 7.631019253604876, 0.0 },
-    { 79, -0.2957523802084783, 7.70049537145327, 0.0 },
-    { 80, -0.0438045751473547, 5.443959462944807, 0.0 },
-    { 81, -1.076697288015073, 7.751884209751042, 0.0 },
-    { 82, 0.73008391112888, 3.816985691872293, 0.0 },
-    { 83, 2.665568615574362, 4.074203881999654, 0.0 },
-    { 84, 1.932176385942841, 7.004128480365155, 0.0 },
-    { 85, -2.635528649683505, 7.218253205622919, 0.0 },
-    { 86, -1.767664131985474, 8.68381254831743, 0.0 },
-    { 87, -1.972850807776125, 5.238345449936485, 0.0 },
-    { 88, 2.721309308413511, 8.644974204312287, 0.0 },
-    { 89, 3.52209908437132, 3.99496814914627, 0.0 },
-    { 90, -0.7584273171623584, 4.491363027610613, 0.0 },
-    { 91, 3.705093506495704, 5.37251693338379, 0.0 },
-    { 92, -2.812077194684048, 5.898960015699638, 0.0 },
-    { 93, 3.249480905144368, 4.43870319678292, 0.0 },
-    { 94, 0.06756867269074551, 4.394201139920634, 0.0 },
-    { 95, -1.016140104229218, 3.860807692455908, 0.0 },
-    { 96, -1.37275688350981, 4.577164170142822, 0.0 },
-    { 97, 3.565497409134662, 6.890771947716342, 0.0 },
-    { 98, 1.072817027713326, 4.516127666792276, 0.0 },
-    { 99, -2.042908410820807, 7.820554450425085, 0.0 },
-    { 100, -2.057250700314761, 6.145805432994742, 0.0 },
-    { 101, -2.69354163557517, 5.225432967722606, 0.0 },
-    { 102, 3.578885465309562, 8.570081734760528, 0.0 },
-    { 103, -2.636072346506375, 8.70662122339012, 0.0 },
-    { 104, 2.070305809386444, 4.70750391207292, 0.0 },
-    { 105, -1.663409802978471, 4.088990944564777, 0.0 },
-    { 106, 2.13907616628382, 0.8525136083955998, 0.0 },
-    { 107, 0.1714894623145554, 1.077745866843834, 0.0 },
-    { 108, 1.081092267407887, 2.402892851528282, 0.0 },
-    { 109, 2.958857333669437, 1.845050409029774, 0.0 },
-    { 110, 3.381060292881856, 1.03525632840335, 0.0 },
-    { 111, 3.399952843714031, 0.5793192832989873, 0.0 },
-    { 112, 0.2635025769749668, 1.677917480982319, 0.0 },
-    { 113, 0.7045872001942165, 1.015971342309196, 0.0 },
-    { 114, 1.868997788505164, 2.297751901027179, 0.0 },
-    { 115, 1.491948092416368, 1.575908378954791, 0.0 },
-    { 116, 2.164932545989378, 1.619354856346839, 0.0 },
-    { 117, 2.590222501223604, 2.53168881374026, 0.0 },
-    { 118, 0.5305719083518621, 0.5619478351758104, 0.0 },
-    { 119, 1.312147491247327, 0.8941119131957069, 0.0 },
-    { 120, 0.302170714474915, 2.327954932089438, 0.0 },
-    { 121, 0.09093414928871757, 0.5614970019686357, 0.0 },
-    { 122, 2.800797568672445, 0.5610000513999858, 0.0 },
-    { 123, 2.920029304523193, 1.121044776505428, 0.0 },
-    { 124, 3.23301665309167, 2.629822728769758, 0.0 },
-    { 125, 0.8909387345226447, 1.666080301948629, 0.0 },
-    { 126, 6.228405116820621, 3.987541935262786, 0.0 },
-    { 127, 4.901220497221776, 3.97995494267205, 0.0 },
-    { 128, 6.474480807972848, 4.079062646268627, 0.0 },
+struct Test_Node s2o1_nodes[] = {
+    { 1, 0.0, 0.0, 0.0, "bottom" },
+    { 2, -0.5, 0.5, 0.0, "left" },
+    { 3, 3.5, 0.0, 0.0, "bottom" },
+    { 4, 4.0, 0.5, 0.0, "right_wo_curve" },
+    { 5, 4.0, 3.5, 0.0, "right_wo_curve" },
+    { 6, 6.5, 3.5, 0.0, "right_wo_curve" },
+    { 7, 6.5, 4.5, 0.0, "right_wo_curve" },
+    { 8, 4.5, 4.5, 0.0, "right_wo_curve" },
+    { 9, 4.5, 9.5, 0.0, "right_wo_curve" },
+    { 10, -3.5, 9.5, 0.0, "left" },
+    { 11, -0.5, 3.0, 0.0, "left" },
+    { 12, -3.5, 6.0, 0.0, "left" },
+    { 13, 0.875, 0.0, 0.0, "lower" },
+    { 14, 1.75, 0.0, 0.0, "lower" },
+    { 15, 2.625, 0.0, 0.0, "lower" },
+    { 16, 4.0, 1.5, 0.0, "right_wo_curve" },
+    { 17, 4.0, 2.5, 0.0, "right_wo_curve" },
+    { 18, 4.833333333333333, 3.5, 0.0, "right_wo_curve" },
+    { 19, 5.666666666666667, 3.5, 0.0, "right_wo_curve" },
+    { 20, 5.5, 4.5, 0.0, "right_wo_curve" },
+    { 21, 4.5, 5.5, 0.0, "right_wo_curve" },
+    { 22, 4.5, 6.5, 0.0, "right_wo_curve" },
+    { 23, 4.5, 7.5, 0.0, "right_wo_curve" },
+    { 24, 4.5, 8.5, 0.0, "right_wo_curve" },
+    { 25, 3.5, 9.5, 0.0, "upper" },
+    { 26, 2.5, 9.5, 0.0, "upper" },
+    { 27, 1.5, 9.5, 0.0, "upper" },
+    { 28, 0.5, 9.5, 0.0, "upper" },
+    { 29, -0.5, 9.5, 0.0, "upper" },
+    { 30, -1.5, 9.5, 0.0, "upper" },
+    { 31, -2.5, 9.5, 0.0, "upper" },
+    { 32, -0.3535533905932737, 0.1464466094067262, 0.0, "left" },
+    { 33, 3.853553390593274, 0.1464466094067262, 0.0, "right_wo_curve" },
+    { 34, 6.933012701892219, 4.25, 0.0, "right_curve" },
+    { 35, 6.93301270189222, 3.75, 0.0, "right_curve" },
+    { 36, -0.5, 1.333333333333333, 0.0, "left" },
+    { 37, -0.5, 2.166666666666667, 0.0, "left" },
+    { 38, -3.5, 6.875, 0.0, "left" },
+    { 39, -3.5, 7.75, 0.0, "left" },
+    { 40, -3.5, 8.625, 0.0, "left" },
+    { 41, -1.427050983124843, 3.14683045111454, 0.0, "left" },
+    { 42, -2.263355756877421, 3.572949016875159, 0.0, "left" },
+    { 43, -2.927050983124843, 4.236644243122582, 0.0, "left" },
+    { 44, -3.353169548885462, 5.07294901687516, 0.0, "left" },
+    { 45, 0.3999999999999999, 3.1, 0.0, NULL },
+    { 46, 1.3, 3.2, 0.0, NULL },
+    { 47, 2.199999999999999, 3.3, 0.0, NULL },
+    { 48, 3.1, 3.4, 0.0, NULL },
+    { 49, 4.25, 4.0, 0.0, NULL },
+    { 50, -0.2906749309731713, 3.669257489646684, 0.0, "upper_main" },
+    { 51, 0.9694609108234202, 8.39745464003017, 0.0, "upper_main" },
+    { 52, -2.817635826283614, 6.613288404950994, 0.0, "upper_main" },
+    { 53, 3.557865981969927, 6.126839488817186, 0.0, "upper_main" },
+    { 54, 1.676381510286279, 3.938894804595604, 0.0, "upper_main" },
+    { 55, -0.8859887730339769, 8.618204803050206, 0.0, "upper_main" },
+    { 56, -1.971293314248202, 4.559563014271065, 0.0, "upper_main" },
+    { 57, 3.844663502389248, 4.659889331191395, 0.0, "upper_main" },
+    { 58, 3.628646207833221, 7.669543093905627, 0.0, "upper_main" },
+    { 59, -2.72754984340718, 8.125647964333899, 0.0, "upper_main" },
+    { 60, -0.1139650063114873, 8.47637892960375, 0.0, "upper_main" },
+    { 61, 0.4102163807445748, 7.952165188579597, 0.0, "upper_main" },
+    { 62, 1.412714706205725, 7.647960968679637, 0.0, "upper_main" },
+    { 63, 0.7618977350487517, 7.221062404220815, 0.0, "upper_main" },
+    { 64, -0.1249491933495376, 6.778446316354214, 0.0, "upper_main" },
+    { 65, 0.5519160863846574, 6.069994040223342, 0.0, "upper_main" },
+    { 66, -0.4655369914550696, 6.098175325948709, 0.0, "upper_main" },
+    { 67, 1.229933300916102, 6.461922962723255, 0.0, "upper_main" },
+    { 68, -1.137684910722644, 6.912014051117176, 0.0, "upper_main" },
+    { 69, 0.9158186523543443, 5.346357821599604, 0.0, "upper_main" },
+    { 70, -1.120817473383511, 6.094671509369276, 0.0, "upper_main" },
+    { 71, -1.041537303619535, 5.211567607562163, 0.0, "upper_main" },
+    { 72, 1.677083455200561, 5.659785679763411, 0.0, "upper_main" },
+    { 73, 2.622039316349482, 6.181514485064036, 0.0, "upper_main" },
+    { 74, 2.911743916083096, 5.15518801616991, 0.0, "upper_main" },
+    { 75, 2.992131349904454, 6.922989733320866, 0.0, "upper_main" },
+    { 76, -1.912272995795929, 6.961851865354127, 0.0, "upper_main" },
+    { 77, 1.822263936114115, 8.448006454154473, 0.0, "upper_main" },
+    { 78, 2.681448325436467, 7.631019253604876, 0.0, "upper_main" },
+    { 79, -0.2957523802084783, 7.70049537145327, 0.0, "upper_main" },
+    { 80, -0.0438045751473547, 5.443959462944807, 0.0, "upper_main" },
+    { 81, -1.076697288015073, 7.751884209751042, 0.0, "upper_main" },
+    { 82, 0.73008391112888, 3.816985691872293, 0.0, "upper_main" },
+    { 83, 2.665568615574362, 4.074203881999654, 0.0, "upper_main" },
+    { 84, 1.932176385942841, 7.004128480365155, 0.0, "upper_main" },
+    { 85, -2.635528649683505, 7.218253205622919, 0.0, "upper_main" },
+    { 86, -1.767664131985474, 8.68381254831743, 0.0, "upper_main" },
+    { 87, -1.972850807776125, 5.238345449936485, 0.0, "upper_main" },
+    { 88, 2.721309308413511, 8.644974204312287, 0.0, "upper_main" },
+    { 89, 3.52209908437132, 3.99496814914627, 0.0, "upper_main" },
+    { 90, -0.7584273171623584, 4.491363027610613, 0.0, "upper_main" },
+    { 91, 3.705093506495704, 5.37251693338379, 0.0, "upper_main" },
+    { 92, -2.812077194684048, 5.898960015699638, 0.0, "upper_main" },
+    { 93, 3.249480905144368, 4.43870319678292, 0.0, "upper_main" },
+    { 94, 0.06756867269074551, 4.394201139920634, 0.0, "upper_main" },
+    { 95, -1.016140104229218, 3.860807692455908, 0.0, "upper_main" },
+    { 96, -1.37275688350981, 4.577164170142822, 0.0, "upper_main" },
+    { 97, 3.565497409134662, 6.890771947716342, 0.0, "upper_main" },
+    { 98, 1.072817027713326, 4.516127666792276, 0.0, "upper_main" },
+    { 99, -2.042908410820807, 7.820554450425085, 0.0, "upper_main" },
+    { 100, -2.057250700314761, 6.145805432994742, 0.0, "upper_main" },
+    { 101, -2.69354163557517, 5.225432967722606, 0.0, "upper_main" },
+    { 102, 3.578885465309562, 8.570081734760528, 0.0, "upper_main" },
+    { 103, -2.636072346506375, 8.70662122339012, 0.0, "upper_main" },
+    { 104, 2.070305809386444, 4.70750391207292, 0.0, "upper_main" },
+    { 105, -1.663409802978471, 4.088990944564777, 0.0, "upper_main" },
+    { 106, 2.13907616628382, 0.8525136083955998, 0.0, "lower_main" },
+    { 107, 0.1714894623145554, 1.077745866843834, 0.0, "lower_main" },
+    { 108, 1.081092267407887, 2.402892851528282, 0.0, "lower_main" },
+    { 109, 2.958857333669437, 1.845050409029774, 0.0, "lower_main" },
+    { 110, 3.381060292881856, 1.03525632840335, 0.0, "lower_main" },
+    { 111, 3.399952843714031, 0.5793192832989873, 0.0, "lower_main" },
+    { 112, 0.2635025769749668, 1.677917480982319, 0.0, "lower_main" },
+    { 113, 0.7045872001942165, 1.015971342309196, 0.0, "lower_main" },
+    { 114, 1.868997788505164, 2.297751901027179, 0.0, "lower_main" },
+    { 115, 1.491948092416368, 1.575908378954791, 0.0, "lower_main" },
+    { 116, 2.164932545989378, 1.619354856346839, 0.0, "lower_main" },
+    { 117, 2.590222501223604, 2.53168881374026, 0.0, "lower_main" },
+    { 118, 0.5305719083518621, 0.5619478351758104, 0.0, "lower_main" },
+    { 119, 1.312147491247327, 0.8941119131957069, 0.0, "lower_main" },
+    { 120, 0.302170714474915, 2.327954932089438, 0.0, "lower_main" },
+    { 121, 0.09093414928871757, 0.5614970019686357, 0.0, "lower_main" },
+    { 122, 2.800797568672445, 0.5610000513999858, 0.0, "lower_main" },
+    { 123, 2.920029304523193, 1.121044776505428, 0.0, "lower_main" },
+    { 124, 3.23301665309167, 2.629822728769758, 0.0, "lower_main" },
+    { 125, 0.8909387345226447, 1.666080301948629, 0.0, "lower_main" },
+    { 126, 6.228405116820621, 3.987541935262786, 0.0, "curved_main" },
+    { 127, 4.901220497221776, 3.97995494267205, 0.0, "curved_main" },
+    { 128, 6.474480807972848, 4.079062646268627, 0.0, "curved_main" },
 };
 
 /* ---- Per-element node lists -------------------------------------- */
 
-/* element 1  (line2) */
-int s2o1_element_1_node_list[] = {
-    1, 13
-};
-/* element 2  (line2) */
-int s2o1_element_2_node_list[] = {
-    13, 14
-};
-/* element 3  (line2) */
-int s2o1_element_3_node_list[] = {
-    14, 15
-};
-/* element 4  (line2) */
-int s2o1_element_4_node_list[] = {
-    15, 3
-};
-/* element 5  (line2) */
-int s2o1_element_5_node_list[] = {
-    4, 16
-};
-/* element 6  (line2) */
-int s2o1_element_6_node_list[] = {
-    16, 17
-};
-/* element 7  (line2) */
-int s2o1_element_7_node_list[] = {
-    17, 5
-};
-/* element 8  (line2) */
-int s2o1_element_8_node_list[] = {
-    5, 18
-};
-/* element 9  (line2) */
-int s2o1_element_9_node_list[] = {
-    18, 19
-};
-/* element 10  (line2) */
-int s2o1_element_10_node_list[] = {
-    19, 6
-};
-/* element 11  (line2) */
-int s2o1_element_11_node_list[] = {
-    7, 20
-};
-/* element 12  (line2) */
-int s2o1_element_12_node_list[] = {
-    20, 8
-};
 /* element 13  (line2) */
 int s2o1_element_13_node_list[] = {
-    8, 21
+    1, 13
 };
 /* element 14  (line2) */
 int s2o1_element_14_node_list[] = {
-    21, 22
+    13, 14
 };
 /* element 15  (line2) */
 int s2o1_element_15_node_list[] = {
-    22, 23
+    14, 15
 };
 /* element 16  (line2) */
 int s2o1_element_16_node_list[] = {
-    23, 24
+    15, 3
 };
 /* element 17  (line2) */
 int s2o1_element_17_node_list[] = {
-    24, 9
+    4, 16
 };
 /* element 18  (line2) */
 int s2o1_element_18_node_list[] = {
-    9, 25
+    16, 17
 };
 /* element 19  (line2) */
 int s2o1_element_19_node_list[] = {
-    25, 26
+    17, 5
 };
 /* element 20  (line2) */
 int s2o1_element_20_node_list[] = {
-    26, 27
+    5, 18
 };
 /* element 21  (line2) */
 int s2o1_element_21_node_list[] = {
-    27, 28
+    18, 19
 };
 /* element 22  (line2) */
 int s2o1_element_22_node_list[] = {
-    28, 29
+    19, 6
 };
 /* element 23  (line2) */
 int s2o1_element_23_node_list[] = {
-    29, 30
+    7, 20
 };
 /* element 24  (line2) */
 int s2o1_element_24_node_list[] = {
-    30, 31
+    20, 8
 };
 /* element 25  (line2) */
 int s2o1_element_25_node_list[] = {
-    31, 10
+    8, 21
 };
 /* element 26  (line2) */
 int s2o1_element_26_node_list[] = {
-    1, 32
+    21, 22
 };
 /* element 27  (line2) */
 int s2o1_element_27_node_list[] = {
-    32, 2
+    22, 23
 };
 /* element 28  (line2) */
 int s2o1_element_28_node_list[] = {
-    3, 33
+    23, 24
 };
 /* element 29  (line2) */
 int s2o1_element_29_node_list[] = {
-    33, 4
+    24, 9
 };
 /* element 30  (line2) */
 int s2o1_element_30_node_list[] = {
-    7, 34
+    9, 25
 };
 /* element 31  (line2) */
 int s2o1_element_31_node_list[] = {
-    34, 35
+    25, 26
 };
 /* element 32  (line2) */
 int s2o1_element_32_node_list[] = {
-    35, 6
+    26, 27
 };
 /* element 33  (line2) */
 int s2o1_element_33_node_list[] = {
-    2, 36
+    27, 28
 };
 /* element 34  (line2) */
 int s2o1_element_34_node_list[] = {
-    36, 37
+    28, 29
 };
 /* element 35  (line2) */
 int s2o1_element_35_node_list[] = {
-    37, 11
+    29, 30
 };
 /* element 36  (line2) */
 int s2o1_element_36_node_list[] = {
-    12, 38
+    30, 31
 };
 /* element 37  (line2) */
 int s2o1_element_37_node_list[] = {
-    38, 39
+    31, 10
 };
 /* element 38  (line2) */
 int s2o1_element_38_node_list[] = {
-    39, 40
+    1, 32
 };
 /* element 39  (line2) */
 int s2o1_element_39_node_list[] = {
-    40, 10
+    32, 2
 };
 /* element 40  (line2) */
 int s2o1_element_40_node_list[] = {
-    11, 41
+    3, 33
 };
 /* element 41  (line2) */
 int s2o1_element_41_node_list[] = {
-    41, 42
+    33, 4
 };
 /* element 42  (line2) */
 int s2o1_element_42_node_list[] = {
-    42, 43
+    7, 34
 };
 /* element 43  (line2) */
 int s2o1_element_43_node_list[] = {
-    43, 44
+    34, 35
 };
 /* element 44  (line2) */
 int s2o1_element_44_node_list[] = {
-    44, 12
+    35, 6
 };
-/* element 45  (tri3) */
+/* element 45  (line2) */
 int s2o1_element_45_node_list[] = {
-    65, 69, 80
+    2, 36
 };
-/* element 46  (tri3) */
+/* element 46  (line2) */
 int s2o1_element_46_node_list[] = {
-    60, 61, 79
+    36, 37
 };
-/* element 47  (tri3) */
+/* element 47  (line2) */
 int s2o1_element_47_node_list[] = {
-    45, 11, 50
+    37, 11
 };
-/* element 48  (tri3) */
+/* element 48  (line2) */
 int s2o1_element_48_node_list[] = {
-    48, 47, 83
+    12, 38
 };
-/* element 49  (tri3) */
+/* element 49  (line2) */
 int s2o1_element_49_node_list[] = {
-    78, 77, 88
+    38, 39
 };
-/* element 50  (tri3) */
+/* element 50  (line2) */
 int s2o1_element_50_node_list[] = {
-    62, 51, 77
+    39, 40
 };
-/* element 51  (tri3) */
+/* element 51  (line2) */
 int s2o1_element_51_node_list[] = {
-    46, 45, 82
+    40, 10
 };
-/* element 52  (tri3) */
+/* element 52  (line2) */
 int s2o1_element_52_node_list[] = {
-    47, 46, 54
+    11, 41
 };
-/* element 53  (tri3) */
+/* element 53  (line2) */
 int s2o1_element_53_node_list[] = {
-    22, 53, 97
+    41, 42
 };
-/* element 54  (tri3) */
+/* element 54  (line2) */
 int s2o1_element_54_node_list[] = {
-    76, 85, 99
+    42, 43
 };
-/* element 55  (tri3) */
+/* element 55  (line2) */
 int s2o1_element_55_node_list[] = {
-    8, 49, 57
+    43, 44
 };
-/* element 56  (tri3) */
+/* element 56  (line2) */
 int s2o1_element_56_node_list[] = {
-    43, 44, 101
+    44, 12
 };
 /* element 57  (tri3) */
 int s2o1_element_57_node_list[] = {
-    82, 94, 98
+    65, 69, 80
 };
 /* element 58  (tri3) */
 int s2o1_element_58_node_list[] = {
-    71, 90, 96
+    60, 61, 79
 };
 /* element 59  (tri3) */
 int s2o1_element_59_node_list[] = {
-    54, 98, 104
+    45, 11, 50
 };
 /* element 60  (tri3) */
 int s2o1_element_60_node_list[] = {
-    92, 52, 100
+    48, 47, 83
 };
 /* element 61  (tri3) */
 int s2o1_element_61_node_list[] = {
-    56, 96, 105
+    78, 77, 88
 };
-/* element 62  (quad4) */
+/* element 62  (tri3) */
 int s2o1_element_62_node_list[] = {
-    83, 104, 74, 93
+    62, 51, 77
 };
-/* element 63  (quad4) */
+/* element 63  (tri3) */
 int s2o1_element_63_node_list[] = {
-    53, 91, 74, 73
+    46, 45, 82
 };
-/* element 64  (quad4) */
+/* element 64  (tri3) */
 int s2o1_element_64_node_list[] = {
-    58, 102, 24, 23
+    47, 46, 54
 };
-/* element 65  (quad4) */
+/* element 65  (tri3) */
 int s2o1_element_65_node_list[] = {
-    72, 104, 98, 69
+    22, 53, 97
 };
-/* element 66  (quad4) */
+/* element 66  (tri3) */
 int s2o1_element_66_node_list[] = {
-    54, 104, 83, 47
+    76, 85, 99
 };
-/* element 67  (quad4) */
+/* element 67  (tri3) */
 int s2o1_element_67_node_list[] = {
-    21, 91, 53, 22
+    8, 49, 57
 };
-/* element 68  (quad4) */
+/* element 68  (tri3) */
 int s2o1_element_68_node_list[] = {
-    89, 93, 57, 49
+    43, 44, 101
 };
-/* element 69  (quad4) */
+/* element 69  (tri3) */
 int s2o1_element_69_node_list[] = {
-    76, 99, 81, 68
+    82, 94, 98
 };
-/* element 70  (quad4) */
+/* element 70  (tri3) */
 int s2o1_element_70_node_list[] = {
-    67, 72, 69, 65
+    71, 90, 96
 };
-/* element 71  (quad4) */
+/* element 71  (tri3) */
 int s2o1_element_71_node_list[] = {
-    58, 97, 75, 78
+    54, 98, 104
 };
-/* element 72  (quad4) */
+/* element 72  (tri3) */
 int s2o1_element_72_node_list[] = {
-    87, 100, 70, 71
+    92, 52, 100
 };
-/* element 73  (quad4) */
+/* element 73  (tri3) */
 int s2o1_element_73_node_list[] = {
-    92, 100, 87, 101
+    56, 96, 105
 };
 /* element 74  (quad4) */
 int s2o1_element_74_node_list[] = {
-    78, 84, 62, 77
+    83, 104, 74, 93
 };
 /* element 75  (quad4) */
 int s2o1_element_75_node_list[] = {
-    79, 81, 55, 60
+    53, 91, 74, 73
 };
 /* element 76  (quad4) */
 int s2o1_element_76_node_list[] = {
-    81, 99, 86, 55
+    58, 102, 24, 23
 };
 /* element 77  (quad4) */
 int s2o1_element_77_node_list[] = {
-    69, 98, 94, 80
+    72, 104, 98, 69
 };
 /* element 78  (quad4) */
 int s2o1_element_78_node_list[] = {
-    82, 98, 54, 46
+    54, 104, 83, 47
 };
 /* element 79  (quad4) */
 int s2o1_element_79_node_list[] = {
-    90, 94, 50, 95
+    21, 91, 53, 22
 };
 /* element 80  (quad4) */
 int s2o1_element_80_node_list[] = {
-    25, 102, 88, 26
+    89, 93, 57, 49
 };
 /* element 81  (quad4) */
 int s2o1_element_81_node_list[] = {
-    26, 88, 77, 27
+    76, 99, 81, 68
 };
 /* element 82  (quad4) */
 int s2o1_element_82_node_list[] = {
-    84, 78, 75, 73
+    67, 72, 69, 65
 };
 /* element 83  (quad4) */
 int s2o1_element_83_node_list[] = {
-    68, 81, 79, 64
+    58, 97, 75, 78
 };
 /* element 84  (quad4) */
 int s2o1_element_84_node_list[] = {
-    40, 103, 59, 39
+    87, 100, 70, 71
 };
 /* element 85  (quad4) */
 int s2o1_element_85_node_list[] = {
-    63, 62, 84, 67
+    92, 100, 87, 101
 };
 /* element 86  (quad4) */
 int s2o1_element_86_node_list[] = {
-    85, 52, 38, 39
+    78, 84, 62, 77
 };
 /* element 87  (quad4) */
 int s2o1_element_87_node_list[] = {
-    63, 67, 65, 64
+    79, 81, 55, 60
 };
 /* element 88  (quad4) */
 int s2o1_element_88_node_list[] = {
-    80, 94, 90, 71
+    81, 99, 86, 55
 };
 /* element 89  (quad4) */
 int s2o1_element_89_node_list[] = {
-    59, 99, 85, 39
+    69, 98, 94, 80
 };
 /* element 90  (quad4) */
 int s2o1_element_90_node_list[] = {
-    86, 103, 31, 30
+    82, 98, 54, 46
 };
 /* element 91  (quad4) */
 int s2o1_element_91_node_list[] = {
-    60, 28, 51, 61
+    90, 94, 50, 95
 };
 /* element 92  (quad4) */
 int s2o1_element_92_node_list[] = {
-    64, 79, 61, 63
+    25, 102, 88, 26
 };
 /* element 93  (quad4) */
 int s2o1_element_93_node_list[] = {
-    95, 105, 96, 90
+    26, 88, 77, 27
 };
 /* element 94  (quad4) */
 int s2o1_element_94_node_list[] = {
-    61, 51, 62, 63
+    84, 78, 75, 73
 };
 /* element 95  (quad4) */
 int s2o1_element_95_node_list[] = {
-    56, 105, 42, 43
+    68, 81, 79, 64
 };
 /* element 96  (quad4) */
 int s2o1_element_96_node_list[] = {
-    29, 28, 60, 55
+    40, 103, 59, 39
 };
 /* element 97  (quad4) */
 int s2o1_element_97_node_list[] = {
-    65, 80, 66, 64
+    63, 62, 84, 67
 };
 /* element 98  (quad4) */
 int s2o1_element_98_node_list[] = {
-    74, 104, 72, 73
+    85, 52, 38, 39
 };
 /* element 99  (quad4) */
 int s2o1_element_99_node_list[] = {
-    51, 28, 27, 77
+    63, 67, 65, 64
 };
 /* element 100  (quad4) */
 int s2o1_element_100_node_list[] = {
-    68, 64, 66, 70
+    80, 94, 90, 71
 };
 /* element 101  (quad4) */
 int s2o1_element_101_node_list[] = {
-    71, 70, 66, 80
+    59, 99, 85, 39
 };
 /* element 102  (quad4) */
 int s2o1_element_102_node_list[] = {
-    50, 94, 82, 45
+    86, 103, 31, 30
 };
 /* element 103  (quad4) */
 int s2o1_element_103_node_list[] = {
-    52, 92, 12, 38
+    60, 28, 51, 61
 };
 /* element 104  (quad4) */
 int s2o1_element_104_node_list[] = {
-    55, 86, 30, 29
+    64, 79, 61, 63
 };
 /* element 105  (quad4) */
 int s2o1_element_105_node_list[] = {
-    73, 72, 67, 84
+    95, 105, 96, 90
 };
 /* element 106  (quad4) */
 int s2o1_element_106_node_list[] = {
-    89, 48, 83, 93
+    61, 51, 62, 63
 };
 /* element 107  (quad4) */
 int s2o1_element_107_node_list[] = {
-    11, 41, 95, 50
+    56, 105, 42, 43
 };
 /* element 108  (quad4) */
 int s2o1_element_108_node_list[] = {
-    92, 101, 44, 12
+    29, 28, 60, 55
 };
 /* element 109  (quad4) */
 int s2o1_element_109_node_list[] = {
-    75, 97, 53, 73
+    65, 80, 66, 64
 };
 /* element 110  (quad4) */
 int s2o1_element_110_node_list[] = {
-    76, 100, 52, 85
+    74, 104, 72, 73
 };
 /* element 111  (quad4) */
 int s2o1_element_111_node_list[] = {
-    70, 100, 76, 68
+    51, 28, 27, 77
 };
 /* element 112  (quad4) */
 int s2o1_element_112_node_list[] = {
-    88, 102, 58, 78
+    68, 64, 66, 70
 };
 /* element 113  (quad4) */
 int s2o1_element_113_node_list[] = {
-    87, 71, 96, 56
+    71, 70, 66, 80
 };
 /* element 114  (quad4) */
 int s2o1_element_114_node_list[] = {
-    59, 103, 86, 99
+    50, 94, 82, 45
 };
 /* element 115  (quad4) */
 int s2o1_element_115_node_list[] = {
-    9, 24, 102, 25
+    52, 92, 12, 38
 };
 /* element 116  (quad4) */
 int s2o1_element_116_node_list[] = {
-    5, 48, 89, 49
+    55, 86, 30, 29
 };
 /* element 117  (quad4) */
 int s2o1_element_117_node_list[] = {
-    21, 8, 57, 91
+    73, 72, 67, 84
 };
 /* element 118  (quad4) */
 int s2o1_element_118_node_list[] = {
-    93, 74, 91, 57
+    89, 48, 83, 93
 };
 /* element 119  (quad4) */
 int s2o1_element_119_node_list[] = {
-    23, 22, 97, 58
+    11, 41, 95, 50
 };
 /* element 120  (quad4) */
 int s2o1_element_120_node_list[] = {
-    103, 40, 10, 31
+    92, 101, 44, 12
 };
 /* element 121  (quad4) */
 int s2o1_element_121_node_list[] = {
-    56, 43, 101, 87
+    75, 97, 53, 73
 };
 /* element 122  (quad4) */
 int s2o1_element_122_node_list[] = {
-    105, 95, 41, 42
+    76, 100, 52, 85
 };
-/* element 123  (tri3) */
+/* element 123  (quad4) */
 int s2o1_element_123_node_list[] = {
-    114, 47, 117
+    70, 100, 76, 68
 };
-/* element 124  (tri3) */
+/* element 124  (quad4) */
 int s2o1_element_124_node_list[] = {
-    115, 114, 116
+    88, 102, 58, 78
 };
-/* element 125  (tri3) */
+/* element 125  (quad4) */
 int s2o1_element_125_node_list[] = {
-    107, 36, 112
+    87, 71, 96, 56
 };
-/* element 126  (tri3) */
+/* element 126  (quad4) */
 int s2o1_element_126_node_list[] = {
-    122, 106, 123
+    59, 103, 86, 99
 };
-/* element 127  (tri3) */
+/* element 127  (quad4) */
 int s2o1_element_127_node_list[] = {
-    109, 117, 124
+    9, 24, 102, 25
 };
 /* element 128  (quad4) */
 int s2o1_element_128_node_list[] = {
-    115, 116, 106, 119
+    5, 48, 89, 49
 };
 /* element 129  (quad4) */
 int s2o1_element_129_node_list[] = {
-    115, 125, 108, 114
+    21, 8, 57, 91
 };
 /* element 130  (quad4) */
 int s2o1_element_130_node_list[] = {
-    112, 125, 113, 107
+    93, 74, 91, 57
 };
 /* element 131  (quad4) */
 int s2o1_element_131_node_list[] = {
-    120, 37, 11, 45
+    23, 22, 97, 58
 };
 /* element 132  (quad4) */
 int s2o1_element_132_node_list[] = {
-    119, 13, 118, 113
+    103, 40, 10, 31
 };
 /* element 133  (quad4) */
 int s2o1_element_133_node_list[] = {
-    117, 109, 116, 114
+    56, 43, 101, 87
 };
 /* element 134  (quad4) */
 int s2o1_element_134_node_list[] = {
-    109, 124, 17, 16
+    105, 95, 41, 42
 };
-/* element 135  (quad4) */
+/* element 135  (tri3) */
 int s2o1_element_135_node_list[] = {
-    108, 120, 45, 46
+    114, 47, 117
 };
-/* element 136  (quad4) */
+/* element 136  (tri3) */
 int s2o1_element_136_node_list[] = {
-    3, 15, 122, 111
+    115, 114, 116
 };
-/* element 137  (quad4) */
+/* element 137  (tri3) */
 int s2o1_element_137_node_list[] = {
-    106, 122, 15, 14
+    107, 36, 112
 };
-/* element 138  (quad4) */
+/* element 138  (tri3) */
 int s2o1_element_138_node_list[] = {
-    120, 108, 125, 112
+    122, 106, 123
 };
-/* element 139  (quad4) */
+/* element 139  (tri3) */
 int s2o1_element_139_node_list[] = {
-    48, 124, 117, 47
+    109, 117, 124
 };
 /* element 140  (quad4) */
 int s2o1_element_140_node_list[] = {
-    37, 120, 112, 36
+    115, 116, 106, 119
 };
 /* element 141  (quad4) */
 int s2o1_element_141_node_list[] = {
-    46, 47, 114, 108
+    115, 125, 108, 114
 };
 /* element 142  (quad4) */
 int s2o1_element_142_node_list[] = {
-    122, 123, 110, 111
+    112, 125, 113, 107
 };
 /* element 143  (quad4) */
 int s2o1_element_143_node_list[] = {
-    110, 123, 109, 16
+    120, 37, 11, 45
 };
 /* element 144  (quad4) */
 int s2o1_element_144_node_list[] = {
-    1, 121, 118, 13
+    119, 13, 118, 113
 };
 /* element 145  (quad4) */
 int s2o1_element_145_node_list[] = {
-    107, 121, 2, 36
+    117, 109, 116, 114
 };
 /* element 146  (quad4) */
 int s2o1_element_146_node_list[] = {
-    4, 111, 110, 16
+    109, 124, 17, 16
 };
 /* element 147  (quad4) */
 int s2o1_element_147_node_list[] = {
-    118, 121, 107, 113
+    108, 120, 45, 46
 };
 /* element 148  (quad4) */
 int s2o1_element_148_node_list[] = {
-    119, 106, 14, 13
+    3, 15, 122, 111
 };
 /* element 149  (quad4) */
 int s2o1_element_149_node_list[] = {
-    113, 125, 115, 119
+    106, 122, 15, 14
 };
 /* element 150  (quad4) */
 int s2o1_element_150_node_list[] = {
-    33, 3, 111, 4
+    120, 108, 125, 112
 };
 /* element 151  (quad4) */
 int s2o1_element_151_node_list[] = {
-    121, 1, 32, 2
+    48, 124, 117, 47
 };
 /* element 152  (quad4) */
 int s2o1_element_152_node_list[] = {
-    124, 48, 5, 17
+    37, 120, 112, 36
 };
 /* element 153  (quad4) */
 int s2o1_element_153_node_list[] = {
-    116, 109, 123, 106
+    46, 47, 114, 108
 };
 /* element 154  (quad4) */
 int s2o1_element_154_node_list[] = {
-    18, 127, 20, 19
+    122, 123, 110, 111
 };
 /* element 155  (quad4) */
 int s2o1_element_155_node_list[] = {
-    6, 19, 20, 126
+    110, 123, 109, 16
 };
 /* element 156  (quad4) */
 int s2o1_element_156_node_list[] = {
-    5, 49, 127, 18
+    1, 121, 118, 13
 };
 /* element 157  (quad4) */
 int s2o1_element_157_node_list[] = {
-    20, 7, 128, 126
+    107, 121, 2, 36
 };
 /* element 158  (quad4) */
 int s2o1_element_158_node_list[] = {
-    126, 128, 35, 6
+    4, 111, 110, 16
 };
 /* element 159  (quad4) */
 int s2o1_element_159_node_list[] = {
-    7, 34, 35, 128
+    118, 121, 107, 113
 };
 /* element 160  (quad4) */
 int s2o1_element_160_node_list[] = {
+    119, 106, 14, 13
+};
+/* element 161  (quad4) */
+int s2o1_element_161_node_list[] = {
+    113, 125, 115, 119
+};
+/* element 162  (quad4) */
+int s2o1_element_162_node_list[] = {
+    33, 3, 111, 4
+};
+/* element 163  (quad4) */
+int s2o1_element_163_node_list[] = {
+    121, 1, 32, 2
+};
+/* element 164  (quad4) */
+int s2o1_element_164_node_list[] = {
+    124, 48, 5, 17
+};
+/* element 165  (quad4) */
+int s2o1_element_165_node_list[] = {
+    116, 109, 123, 106
+};
+/* element 166  (quad4) */
+int s2o1_element_166_node_list[] = {
+    18, 127, 20, 19
+};
+/* element 167  (quad4) */
+int s2o1_element_167_node_list[] = {
+    6, 19, 20, 126
+};
+/* element 168  (quad4) */
+int s2o1_element_168_node_list[] = {
+    5, 49, 127, 18
+};
+/* element 169  (quad4) */
+int s2o1_element_169_node_list[] = {
+    20, 7, 128, 126
+};
+/* element 170  (quad4) */
+int s2o1_element_170_node_list[] = {
+    126, 128, 35, 6
+};
+/* element 171  (quad4) */
+int s2o1_element_171_node_list[] = {
+    7, 34, 35, 128
+};
+/* element 172  (quad4) */
+int s2o1_element_172_node_list[] = {
     20, 127, 49, 8
 };
 
@@ -804,79 +815,67 @@ int s2o1_element_160_node_list[] = {
  *    n_vertex, n_boundary, n_face, n_volume, node_id_list }          */
 
 struct Test_Element s2o1_elements[] = {
-    { 1, 1, "lower", 2, 0, 0, 0, s2o1_element_1_node_list },
-    { 2, 1, "lower", 2, 0, 0, 0, s2o1_element_2_node_list },
-    { 3, 1, "lower", 2, 0, 0, 0, s2o1_element_3_node_list },
-    { 4, 1, "lower", 2, 0, 0, 0, s2o1_element_4_node_list },
-    { 5, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_5_node_list },
-    { 6, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_6_node_list },
-    { 7, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_7_node_list },
-    { 8, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_8_node_list },
-    { 9, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_9_node_list },
-    { 10, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_10_node_list },
-    { 11, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_11_node_list },
-    { 12, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_12_node_list },
-    { 13, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_13_node_list },
-    { 14, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_14_node_list },
-    { 15, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_15_node_list },
-    { 16, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_16_node_list },
+    { 13, 1, "lower", 2, 0, 0, 0, s2o1_element_13_node_list },
+    { 14, 1, "lower", 2, 0, 0, 0, s2o1_element_14_node_list },
+    { 15, 1, "lower", 2, 0, 0, 0, s2o1_element_15_node_list },
+    { 16, 1, "lower", 2, 0, 0, 0, s2o1_element_16_node_list },
     { 17, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_17_node_list },
-    { 18, 1, "upper", 2, 0, 0, 0, s2o1_element_18_node_list },
-    { 19, 1, "upper", 2, 0, 0, 0, s2o1_element_19_node_list },
-    { 20, 1, "upper", 2, 0, 0, 0, s2o1_element_20_node_list },
-    { 21, 1, "upper", 2, 0, 0, 0, s2o1_element_21_node_list },
-    { 22, 1, "upper", 2, 0, 0, 0, s2o1_element_22_node_list },
-    { 23, 1, "upper", 2, 0, 0, 0, s2o1_element_23_node_list },
-    { 24, 1, "upper", 2, 0, 0, 0, s2o1_element_24_node_list },
-    { 25, 1, "upper", 2, 0, 0, 0, s2o1_element_25_node_list },
-    { 26, 1, "left", 2, 0, 0, 0, s2o1_element_26_node_list },
-    { 27, 1, "left", 2, 0, 0, 0, s2o1_element_27_node_list },
+    { 18, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_18_node_list },
+    { 19, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_19_node_list },
+    { 20, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_20_node_list },
+    { 21, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_21_node_list },
+    { 22, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_22_node_list },
+    { 23, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_23_node_list },
+    { 24, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_24_node_list },
+    { 25, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_25_node_list },
+    { 26, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_26_node_list },
+    { 27, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_27_node_list },
     { 28, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_28_node_list },
     { 29, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_29_node_list },
-    { 30, 1, "right_curve", 2, 0, 0, 0, s2o1_element_30_node_list },
-    { 31, 1, "right_curve", 2, 0, 0, 0, s2o1_element_31_node_list },
-    { 32, 1, "right_curve", 2, 0, 0, 0, s2o1_element_32_node_list },
-    { 33, 1, "left", 2, 0, 0, 0, s2o1_element_33_node_list },
-    { 34, 1, "left", 2, 0, 0, 0, s2o1_element_34_node_list },
-    { 35, 1, "left", 2, 0, 0, 0, s2o1_element_35_node_list },
-    { 36, 1, "left", 2, 0, 0, 0, s2o1_element_36_node_list },
-    { 37, 1, "left", 2, 0, 0, 0, s2o1_element_37_node_list },
+    { 30, 1, "upper", 2, 0, 0, 0, s2o1_element_30_node_list },
+    { 31, 1, "upper", 2, 0, 0, 0, s2o1_element_31_node_list },
+    { 32, 1, "upper", 2, 0, 0, 0, s2o1_element_32_node_list },
+    { 33, 1, "upper", 2, 0, 0, 0, s2o1_element_33_node_list },
+    { 34, 1, "upper", 2, 0, 0, 0, s2o1_element_34_node_list },
+    { 35, 1, "upper", 2, 0, 0, 0, s2o1_element_35_node_list },
+    { 36, 1, "upper", 2, 0, 0, 0, s2o1_element_36_node_list },
+    { 37, 1, "upper", 2, 0, 0, 0, s2o1_element_37_node_list },
     { 38, 1, "left", 2, 0, 0, 0, s2o1_element_38_node_list },
     { 39, 1, "left", 2, 0, 0, 0, s2o1_element_39_node_list },
-    { 40, 1, "left", 2, 0, 0, 0, s2o1_element_40_node_list },
-    { 41, 1, "left", 2, 0, 0, 0, s2o1_element_41_node_list },
-    { 42, 1, "left", 2, 0, 0, 0, s2o1_element_42_node_list },
-    { 43, 1, "left", 2, 0, 0, 0, s2o1_element_43_node_list },
-    { 44, 1, "left", 2, 0, 0, 0, s2o1_element_44_node_list },
-    { 45, 2, "upper_main", 3, 0, 0, 0, s2o1_element_45_node_list },
-    { 46, 2, "upper_main", 3, 0, 0, 0, s2o1_element_46_node_list },
-    { 47, 2, "upper_main", 3, 0, 0, 0, s2o1_element_47_node_list },
-    { 48, 2, "upper_main", 3, 0, 0, 0, s2o1_element_48_node_list },
-    { 49, 2, "upper_main", 3, 0, 0, 0, s2o1_element_49_node_list },
-    { 50, 2, "upper_main", 3, 0, 0, 0, s2o1_element_50_node_list },
-    { 51, 2, "upper_main", 3, 0, 0, 0, s2o1_element_51_node_list },
-    { 52, 2, "upper_main", 3, 0, 0, 0, s2o1_element_52_node_list },
-    { 53, 2, "upper_main", 3, 0, 0, 0, s2o1_element_53_node_list },
-    { 54, 2, "upper_main", 3, 0, 0, 0, s2o1_element_54_node_list },
-    { 55, 2, "upper_main", 3, 0, 0, 0, s2o1_element_55_node_list },
-    { 56, 2, "upper_main", 3, 0, 0, 0, s2o1_element_56_node_list },
+    { 40, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_40_node_list },
+    { 41, 1, "right_wo_curve", 2, 0, 0, 0, s2o1_element_41_node_list },
+    { 42, 1, "right_curve", 2, 0, 0, 0, s2o1_element_42_node_list },
+    { 43, 1, "right_curve", 2, 0, 0, 0, s2o1_element_43_node_list },
+    { 44, 1, "right_curve", 2, 0, 0, 0, s2o1_element_44_node_list },
+    { 45, 1, "left", 2, 0, 0, 0, s2o1_element_45_node_list },
+    { 46, 1, "left", 2, 0, 0, 0, s2o1_element_46_node_list },
+    { 47, 1, "left", 2, 0, 0, 0, s2o1_element_47_node_list },
+    { 48, 1, "left", 2, 0, 0, 0, s2o1_element_48_node_list },
+    { 49, 1, "left", 2, 0, 0, 0, s2o1_element_49_node_list },
+    { 50, 1, "left", 2, 0, 0, 0, s2o1_element_50_node_list },
+    { 51, 1, "left", 2, 0, 0, 0, s2o1_element_51_node_list },
+    { 52, 1, "left", 2, 0, 0, 0, s2o1_element_52_node_list },
+    { 53, 1, "left", 2, 0, 0, 0, s2o1_element_53_node_list },
+    { 54, 1, "left", 2, 0, 0, 0, s2o1_element_54_node_list },
+    { 55, 1, "left", 2, 0, 0, 0, s2o1_element_55_node_list },
+    { 56, 1, "left", 2, 0, 0, 0, s2o1_element_56_node_list },
     { 57, 2, "upper_main", 3, 0, 0, 0, s2o1_element_57_node_list },
     { 58, 2, "upper_main", 3, 0, 0, 0, s2o1_element_58_node_list },
     { 59, 2, "upper_main", 3, 0, 0, 0, s2o1_element_59_node_list },
     { 60, 2, "upper_main", 3, 0, 0, 0, s2o1_element_60_node_list },
     { 61, 2, "upper_main", 3, 0, 0, 0, s2o1_element_61_node_list },
-    { 62, 3, "upper_main", 4, 0, 0, 0, s2o1_element_62_node_list },
-    { 63, 3, "upper_main", 4, 0, 0, 0, s2o1_element_63_node_list },
-    { 64, 3, "upper_main", 4, 0, 0, 0, s2o1_element_64_node_list },
-    { 65, 3, "upper_main", 4, 0, 0, 0, s2o1_element_65_node_list },
-    { 66, 3, "upper_main", 4, 0, 0, 0, s2o1_element_66_node_list },
-    { 67, 3, "upper_main", 4, 0, 0, 0, s2o1_element_67_node_list },
-    { 68, 3, "upper_main", 4, 0, 0, 0, s2o1_element_68_node_list },
-    { 69, 3, "upper_main", 4, 0, 0, 0, s2o1_element_69_node_list },
-    { 70, 3, "upper_main", 4, 0, 0, 0, s2o1_element_70_node_list },
-    { 71, 3, "upper_main", 4, 0, 0, 0, s2o1_element_71_node_list },
-    { 72, 3, "upper_main", 4, 0, 0, 0, s2o1_element_72_node_list },
-    { 73, 3, "upper_main", 4, 0, 0, 0, s2o1_element_73_node_list },
+    { 62, 2, "upper_main", 3, 0, 0, 0, s2o1_element_62_node_list },
+    { 63, 2, "upper_main", 3, 0, 0, 0, s2o1_element_63_node_list },
+    { 64, 2, "upper_main", 3, 0, 0, 0, s2o1_element_64_node_list },
+    { 65, 2, "upper_main", 3, 0, 0, 0, s2o1_element_65_node_list },
+    { 66, 2, "upper_main", 3, 0, 0, 0, s2o1_element_66_node_list },
+    { 67, 2, "upper_main", 3, 0, 0, 0, s2o1_element_67_node_list },
+    { 68, 2, "upper_main", 3, 0, 0, 0, s2o1_element_68_node_list },
+    { 69, 2, "upper_main", 3, 0, 0, 0, s2o1_element_69_node_list },
+    { 70, 2, "upper_main", 3, 0, 0, 0, s2o1_element_70_node_list },
+    { 71, 2, "upper_main", 3, 0, 0, 0, s2o1_element_71_node_list },
+    { 72, 2, "upper_main", 3, 0, 0, 0, s2o1_element_72_node_list },
+    { 73, 2, "upper_main", 3, 0, 0, 0, s2o1_element_73_node_list },
     { 74, 3, "upper_main", 4, 0, 0, 0, s2o1_element_74_node_list },
     { 75, 3, "upper_main", 4, 0, 0, 0, s2o1_element_75_node_list },
     { 76, 3, "upper_main", 4, 0, 0, 0, s2o1_element_76_node_list },
@@ -926,23 +925,23 @@ struct Test_Element s2o1_elements[] = {
     { 120, 3, "upper_main", 4, 0, 0, 0, s2o1_element_120_node_list },
     { 121, 3, "upper_main", 4, 0, 0, 0, s2o1_element_121_node_list },
     { 122, 3, "upper_main", 4, 0, 0, 0, s2o1_element_122_node_list },
-    { 123, 2, "lower_main", 3, 0, 0, 0, s2o1_element_123_node_list },
-    { 124, 2, "lower_main", 3, 0, 0, 0, s2o1_element_124_node_list },
-    { 125, 2, "lower_main", 3, 0, 0, 0, s2o1_element_125_node_list },
-    { 126, 2, "lower_main", 3, 0, 0, 0, s2o1_element_126_node_list },
-    { 127, 2, "lower_main", 3, 0, 0, 0, s2o1_element_127_node_list },
-    { 128, 3, "lower_main", 4, 0, 0, 0, s2o1_element_128_node_list },
-    { 129, 3, "lower_main", 4, 0, 0, 0, s2o1_element_129_node_list },
-    { 130, 3, "lower_main", 4, 0, 0, 0, s2o1_element_130_node_list },
-    { 131, 3, "lower_main", 4, 0, 0, 0, s2o1_element_131_node_list },
-    { 132, 3, "lower_main", 4, 0, 0, 0, s2o1_element_132_node_list },
-    { 133, 3, "lower_main", 4, 0, 0, 0, s2o1_element_133_node_list },
-    { 134, 3, "lower_main", 4, 0, 0, 0, s2o1_element_134_node_list },
-    { 135, 3, "lower_main", 4, 0, 0, 0, s2o1_element_135_node_list },
-    { 136, 3, "lower_main", 4, 0, 0, 0, s2o1_element_136_node_list },
-    { 137, 3, "lower_main", 4, 0, 0, 0, s2o1_element_137_node_list },
-    { 138, 3, "lower_main", 4, 0, 0, 0, s2o1_element_138_node_list },
-    { 139, 3, "lower_main", 4, 0, 0, 0, s2o1_element_139_node_list },
+    { 123, 3, "upper_main", 4, 0, 0, 0, s2o1_element_123_node_list },
+    { 124, 3, "upper_main", 4, 0, 0, 0, s2o1_element_124_node_list },
+    { 125, 3, "upper_main", 4, 0, 0, 0, s2o1_element_125_node_list },
+    { 126, 3, "upper_main", 4, 0, 0, 0, s2o1_element_126_node_list },
+    { 127, 3, "upper_main", 4, 0, 0, 0, s2o1_element_127_node_list },
+    { 128, 3, "upper_main", 4, 0, 0, 0, s2o1_element_128_node_list },
+    { 129, 3, "upper_main", 4, 0, 0, 0, s2o1_element_129_node_list },
+    { 130, 3, "upper_main", 4, 0, 0, 0, s2o1_element_130_node_list },
+    { 131, 3, "upper_main", 4, 0, 0, 0, s2o1_element_131_node_list },
+    { 132, 3, "upper_main", 4, 0, 0, 0, s2o1_element_132_node_list },
+    { 133, 3, "upper_main", 4, 0, 0, 0, s2o1_element_133_node_list },
+    { 134, 3, "upper_main", 4, 0, 0, 0, s2o1_element_134_node_list },
+    { 135, 2, "lower_main", 3, 0, 0, 0, s2o1_element_135_node_list },
+    { 136, 2, "lower_main", 3, 0, 0, 0, s2o1_element_136_node_list },
+    { 137, 2, "lower_main", 3, 0, 0, 0, s2o1_element_137_node_list },
+    { 138, 2, "lower_main", 3, 0, 0, 0, s2o1_element_138_node_list },
+    { 139, 2, "lower_main", 3, 0, 0, 0, s2o1_element_139_node_list },
     { 140, 3, "lower_main", 4, 0, 0, 0, s2o1_element_140_node_list },
     { 141, 3, "lower_main", 4, 0, 0, 0, s2o1_element_141_node_list },
     { 142, 3, "lower_main", 4, 0, 0, 0, s2o1_element_142_node_list },
@@ -957,25 +956,44 @@ struct Test_Element s2o1_elements[] = {
     { 151, 3, "lower_main", 4, 0, 0, 0, s2o1_element_151_node_list },
     { 152, 3, "lower_main", 4, 0, 0, 0, s2o1_element_152_node_list },
     { 153, 3, "lower_main", 4, 0, 0, 0, s2o1_element_153_node_list },
-    { 154, 3, "curved_main", 4, 0, 0, 0, s2o1_element_154_node_list },
-    { 155, 3, "curved_main", 4, 0, 0, 0, s2o1_element_155_node_list },
-    { 156, 3, "curved_main", 4, 0, 0, 0, s2o1_element_156_node_list },
-    { 157, 3, "curved_main", 4, 0, 0, 0, s2o1_element_157_node_list },
-    { 158, 3, "curved_main", 4, 0, 0, 0, s2o1_element_158_node_list },
-    { 159, 3, "curved_main", 4, 0, 0, 0, s2o1_element_159_node_list },
-    { 160, 3, "curved_main", 4, 0, 0, 0, s2o1_element_160_node_list },
+    { 154, 3, "lower_main", 4, 0, 0, 0, s2o1_element_154_node_list },
+    { 155, 3, "lower_main", 4, 0, 0, 0, s2o1_element_155_node_list },
+    { 156, 3, "lower_main", 4, 0, 0, 0, s2o1_element_156_node_list },
+    { 157, 3, "lower_main", 4, 0, 0, 0, s2o1_element_157_node_list },
+    { 158, 3, "lower_main", 4, 0, 0, 0, s2o1_element_158_node_list },
+    { 159, 3, "lower_main", 4, 0, 0, 0, s2o1_element_159_node_list },
+    { 160, 3, "lower_main", 4, 0, 0, 0, s2o1_element_160_node_list },
+    { 161, 3, "lower_main", 4, 0, 0, 0, s2o1_element_161_node_list },
+    { 162, 3, "lower_main", 4, 0, 0, 0, s2o1_element_162_node_list },
+    { 163, 3, "lower_main", 4, 0, 0, 0, s2o1_element_163_node_list },
+    { 164, 3, "lower_main", 4, 0, 0, 0, s2o1_element_164_node_list },
+    { 165, 3, "lower_main", 4, 0, 0, 0, s2o1_element_165_node_list },
+    { 166, 3, "curved_main", 4, 0, 0, 0, s2o1_element_166_node_list },
+    { 167, 3, "curved_main", 4, 0, 0, 0, s2o1_element_167_node_list },
+    { 168, 3, "curved_main", 4, 0, 0, 0, s2o1_element_168_node_list },
+    { 169, 3, "curved_main", 4, 0, 0, 0, s2o1_element_169_node_list },
+    { 170, 3, "curved_main", 4, 0, 0, 0, s2o1_element_170_node_list },
+    { 171, 3, "curved_main", 4, 0, 0, 0, s2o1_element_171_node_list },
+    { 172, 3, "curved_main", 4, 0, 0, 0, s2o1_element_172_node_list },
 };
 
 /* ---- Physical group names ---------------------------------------- */
+/* One entry per $PhysicalNames declaration, in declaration order.
+ * Duplicate names are intentional and NOT collapsed: Gmsh keys
+ * groups by (dimension, tag), so the same name can be declared at
+ * several dimensions.  The comments give the source (dim, tag).   */
 
 char* s2o1_physical_group_names[] = {
-    "left",
-    "upper",
-    "lower",
-    "right_wo_curve",
-    "right_curve",
-    "upper_main",
-    "lower_main",
-    "curved_main",
+    "bottom",  /* dim 0, tag 24 */
+    "left",  /* dim 0, tag 25 */
+    "right_wo_curve",  /* dim 0, tag 26 */
+    "left",  /* dim 1, tag 16 */
+    "upper",  /* dim 1, tag 17 */
+    "lower",  /* dim 1, tag 18 */
+    "right_wo_curve",  /* dim 1, tag 19 */
+    "right_curve",  /* dim 1, tag 20 */
+    "upper_main",  /* dim 2, tag 21 */
+    "lower_main",  /* dim 2, tag 22 */
+    "curved_main",  /* dim 2, tag 23 */
 };
 

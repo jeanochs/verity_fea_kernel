@@ -97,6 +97,15 @@ Physical Surface("lower_main", 22) = {2};
 //+
 Physical Surface("curved_main", 23) = {3};
 
+//+
+Physical Point("bottom", 24) = {1, 4};
+//+
+Physical Point("left", 25) = {3, 14, 15, 12};
+//+
+Physical Point("right_wo_curve", 26) = {6, 7, 8, 9, 11};
+//+
+Physical Point("right_wo_curve", 26) += {10};
+
 // Mesh options
 Mesh 2;
 RecombineMesh;

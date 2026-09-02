@@ -9,6 +9,12 @@
  * Source mesh: plate_2D_order_1.msh (MSH format 4.1).
  * Prefix for this translation unit: `p2o1`
  *
+ * Point elements (Gmsh type 15) are deliberately OMITTED: Secondary
+ * ignores them at parse time.  Surviving elements keep their original
+ * Gmsh element ids, so ids start above 1 and are not array indices.
+ * Nodes are unaffected -- corner nodes remain, with their point-entity
+ * physical group intact.
+ *
  * Node-list block layout follows Gmsh's high-order node ordering:
  *     [ vertex | boundary(edge) | face | volume(interior) ]
  * with the per-block counts carried on the parent Test_Element.
@@ -21,527 +27,532 @@
 
 const int p2o1_element_count        = 114;
 const int p2o1_node_count           = 58;
-const int p2o1_physical_group_count = 5;
+const int p2o1_physical_group_count = 7;
 
-/* ---- Nodes: { node_id, x, y, z } --------------------------------- */
+/* ---- Nodes: { node_id, x, y, z, physical_group_name } ------------ */
+/*
+ * A node's physical group is the group of the geometric entity the node
+ * sits on -- not the group of any element that references it.  Corner
+ * nodes belong to point entities, so they take a point-level group.
+ */
 
-double p2o1_nodes[][4] = {
-    { 1, 0.0, 0.0, 0.0 },
-    { 2, 3.0, 0.0, 0.0 },
-    { 3, 3.0, 3.0, 0.0 },
-    { 4, 0.0, 3.0, 0.0 },
-    { 5, 0.5, 0.0, 0.0 },
-    { 6, 1.0, 0.0, 0.0 },
-    { 7, 1.5, 0.0, 0.0 },
-    { 8, 2.0, 0.0, 0.0 },
-    { 9, 2.5, 0.0, 0.0 },
-    { 10, 3.0, 0.5, 0.0 },
-    { 11, 3.0, 1.0, 0.0 },
-    { 12, 3.0, 1.5, 0.0 },
-    { 13, 3.0, 2.0, 0.0 },
-    { 14, 3.0, 2.5, 0.0 },
-    { 15, 2.5, 3.0, 0.0 },
-    { 16, 2.0, 3.0, 0.0 },
-    { 17, 1.5, 3.0, 0.0 },
-    { 18, 1.0, 3.0, 0.0 },
-    { 19, 0.5, 3.0, 0.0 },
-    { 20, 0.0, 2.5, 0.0 },
-    { 21, 0.0, 2.0, 0.0 },
-    { 22, 0.0, 1.5, 0.0 },
-    { 23, 0.0, 1.0, 0.0 },
-    { 24, 0.0, 0.5, 0.0 },
-    { 25, 1.267704461218517, 2.523898098553384, 0.0 },
-    { 26, 1.254600999508286, 0.44427151035905, 0.0 },
-    { 27, 2.569346645067195, 1.254086508806388, 0.0 },
-    { 28, 0.4330127018922192, 1.25, 0.0 },
-    { 29, 2.578151847792411, 2.230662432702593, 0.0 },
-    { 30, 0.4539242704306932, 2.21287732414573, 0.0 },
-    { 31, 2.204087190471299, 0.4528486237203964, 0.0 },
-    { 32, 2.569241280881788, 1.747458156918164, 0.0 },
-    { 33, 2.134743484504465, 1.500257444287425, 0.0 },
-    { 34, 2.148540748092318, 0.9969519382754233, 0.0 },
-    { 35, 1.703517734350952, 1.249534897093808, 0.0 },
-    { 36, 1.701516015709428, 1.749965390230206, 0.0 },
-    { 37, 1.277296261511428, 1.499916714554002, 0.0 },
-    { 38, 1.277152702039741, 1.990810000647653, 0.0 },
-    { 39, 0.8349364905389036, 1.75, 0.0 },
-    { 40, 1.710720395233135, 2.23828949981539, 0.0 },
-    { 41, 1.275077423621298, 0.9873217583384066, 0.0 },
-    { 42, 2.138057936722798, 1.994438820658963, 0.0 },
-    { 43, 1.716444362192878, 0.7459363355149987, 0.0 },
-    { 44, 0.8284441261728509, 0.8048062397157189, 0.0 },
-    { 45, 2.187272110851986, 2.537489836979086, 0.0 },
-    { 46, 0.7532143989502934, 2.587687372754433, 0.0 },
-    { 47, 2.589368248990549, 0.7653283573093614, 0.0 },
-    { 48, 0.3443746925723632, 1.742575464829146, 0.0 },
-    { 49, 0.92975340074734, 1.258408942521626, 0.0 },
-    { 50, 0.3755016909989355, 0.75, 0.0 },
-    { 51, 0.9173864646356297, 2.21305455922024, 0.0 },
-    { 52, 1.735026510434493, 0.328611293918889, 0.0 },
-    { 53, 1.741397649724861, 2.662447171506237, 0.0 },
-    { 54, 0.7201761739409827, 0.3935979961734319, 0.0 },
-    { 55, 2.633974596215562, 0.3660254037844386, 0.0 },
-    { 56, 2.633974596215562, 2.633974596215562, 0.0 },
-    { 57, 0.3660254037844386, 2.633974596215562, 0.0 },
-    { 58, 0.3625102269658227, 0.3625102269658227, 0.0 },
+struct Test_Node p2o1_nodes[] = {
+    { 1, 0.0, 0.0, 0.0, "left" },
+    { 2, 3.0, 0.0, 0.0, "right" },
+    { 3, 3.0, 3.0, 0.0, "right" },
+    { 4, 0.0, 3.0, 0.0, "left" },
+    { 5, 0.5, 0.0, 0.0, "lower" },
+    { 6, 1.0, 0.0, 0.0, "lower" },
+    { 7, 1.5, 0.0, 0.0, "lower" },
+    { 8, 2.0, 0.0, 0.0, "lower" },
+    { 9, 2.5, 0.0, 0.0, "lower" },
+    { 10, 3.0, 0.5, 0.0, "right" },
+    { 11, 3.0, 1.0, 0.0, "right" },
+    { 12, 3.0, 1.5, 0.0, "right" },
+    { 13, 3.0, 2.0, 0.0, "right" },
+    { 14, 3.0, 2.5, 0.0, "right" },
+    { 15, 2.5, 3.0, 0.0, "upper" },
+    { 16, 2.0, 3.0, 0.0, "upper" },
+    { 17, 1.5, 3.0, 0.0, "upper" },
+    { 18, 1.0, 3.0, 0.0, "upper" },
+    { 19, 0.5, 3.0, 0.0, "upper" },
+    { 20, 0.0, 2.5, 0.0, "left" },
+    { 21, 0.0, 2.0, 0.0, "left" },
+    { 22, 0.0, 1.5, 0.0, "left" },
+    { 23, 0.0, 1.0, 0.0, "left" },
+    { 24, 0.0, 0.5, 0.0, "left" },
+    { 25, 1.267704461218517, 2.523898098553384, 0.0, "main" },
+    { 26, 1.254600999508286, 0.44427151035905, 0.0, "main" },
+    { 27, 2.569346645067195, 1.254086508806388, 0.0, "main" },
+    { 28, 0.4330127018922192, 1.25, 0.0, "main" },
+    { 29, 2.578151847792411, 2.230662432702593, 0.0, "main" },
+    { 30, 0.4539242704306932, 2.21287732414573, 0.0, "main" },
+    { 31, 2.204087190471299, 0.4528486237203964, 0.0, "main" },
+    { 32, 2.569241280881788, 1.747458156918164, 0.0, "main" },
+    { 33, 2.134743484504465, 1.500257444287425, 0.0, "main" },
+    { 34, 2.148540748092318, 0.9969519382754233, 0.0, "main" },
+    { 35, 1.703517734350952, 1.249534897093808, 0.0, "main" },
+    { 36, 1.701516015709428, 1.749965390230206, 0.0, "main" },
+    { 37, 1.277296261511428, 1.499916714554002, 0.0, "main" },
+    { 38, 1.277152702039741, 1.990810000647653, 0.0, "main" },
+    { 39, 0.8349364905389036, 1.75, 0.0, "main" },
+    { 40, 1.710720395233135, 2.23828949981539, 0.0, "main" },
+    { 41, 1.275077423621298, 0.9873217583384066, 0.0, "main" },
+    { 42, 2.138057936722798, 1.994438820658963, 0.0, "main" },
+    { 43, 1.716444362192878, 0.7459363355149987, 0.0, "main" },
+    { 44, 0.8284441261728509, 0.8048062397157189, 0.0, "main" },
+    { 45, 2.187272110851986, 2.537489836979086, 0.0, "main" },
+    { 46, 0.7532143989502934, 2.587687372754433, 0.0, "main" },
+    { 47, 2.589368248990549, 0.7653283573093614, 0.0, "main" },
+    { 48, 0.3443746925723632, 1.742575464829146, 0.0, "main" },
+    { 49, 0.92975340074734, 1.258408942521626, 0.0, "main" },
+    { 50, 0.3755016909989355, 0.75, 0.0, "main" },
+    { 51, 0.9173864646356297, 2.21305455922024, 0.0, "main" },
+    { 52, 1.735026510434493, 0.328611293918889, 0.0, "main" },
+    { 53, 1.741397649724861, 2.662447171506237, 0.0, "main" },
+    { 54, 0.7201761739409827, 0.3935979961734319, 0.0, "main" },
+    { 55, 2.633974596215562, 0.3660254037844386, 0.0, "main" },
+    { 56, 2.633974596215562, 2.633974596215562, 0.0, "main" },
+    { 57, 0.3660254037844386, 2.633974596215562, 0.0, "main" },
+    { 58, 0.3625102269658227, 0.3625102269658227, 0.0, "main" },
 };
 
 /* ---- Per-element node lists -------------------------------------- */
 
-/* element 1  (line2) */
-int p2o1_element_1_node_list[] = {
-    1, 5
-};
-/* element 2  (line2) */
-int p2o1_element_2_node_list[] = {
-    5, 6
-};
-/* element 3  (line2) */
-int p2o1_element_3_node_list[] = {
-    6, 7
-};
-/* element 4  (line2) */
-int p2o1_element_4_node_list[] = {
-    7, 8
-};
 /* element 5  (line2) */
 int p2o1_element_5_node_list[] = {
-    8, 9
+    1, 5
 };
 /* element 6  (line2) */
 int p2o1_element_6_node_list[] = {
-    9, 2
+    5, 6
 };
 /* element 7  (line2) */
 int p2o1_element_7_node_list[] = {
-    2, 10
+    6, 7
 };
 /* element 8  (line2) */
 int p2o1_element_8_node_list[] = {
-    10, 11
+    7, 8
 };
 /* element 9  (line2) */
 int p2o1_element_9_node_list[] = {
-    11, 12
+    8, 9
 };
 /* element 10  (line2) */
 int p2o1_element_10_node_list[] = {
-    12, 13
+    9, 2
 };
 /* element 11  (line2) */
 int p2o1_element_11_node_list[] = {
-    13, 14
+    2, 10
 };
 /* element 12  (line2) */
 int p2o1_element_12_node_list[] = {
-    14, 3
+    10, 11
 };
 /* element 13  (line2) */
 int p2o1_element_13_node_list[] = {
-    3, 15
+    11, 12
 };
 /* element 14  (line2) */
 int p2o1_element_14_node_list[] = {
-    15, 16
+    12, 13
 };
 /* element 15  (line2) */
 int p2o1_element_15_node_list[] = {
-    16, 17
+    13, 14
 };
 /* element 16  (line2) */
 int p2o1_element_16_node_list[] = {
-    17, 18
+    14, 3
 };
 /* element 17  (line2) */
 int p2o1_element_17_node_list[] = {
-    18, 19
+    3, 15
 };
 /* element 18  (line2) */
 int p2o1_element_18_node_list[] = {
-    19, 4
+    15, 16
 };
 /* element 19  (line2) */
 int p2o1_element_19_node_list[] = {
-    4, 20
+    16, 17
 };
 /* element 20  (line2) */
 int p2o1_element_20_node_list[] = {
-    20, 21
+    17, 18
 };
 /* element 21  (line2) */
 int p2o1_element_21_node_list[] = {
-    21, 22
+    18, 19
 };
 /* element 22  (line2) */
 int p2o1_element_22_node_list[] = {
-    22, 23
+    19, 4
 };
 /* element 23  (line2) */
 int p2o1_element_23_node_list[] = {
-    23, 24
+    4, 20
 };
 /* element 24  (line2) */
 int p2o1_element_24_node_list[] = {
-    24, 1
+    20, 21
 };
-/* element 25  (tri3) */
+/* element 25  (line2) */
 int p2o1_element_25_node_list[] = {
-    34, 43, 31
+    21, 22
 };
-/* element 26  (tri3) */
+/* element 26  (line2) */
 int p2o1_element_26_node_list[] = {
-    44, 49, 28
+    22, 23
 };
-/* element 27  (tri3) */
+/* element 27  (line2) */
 int p2o1_element_27_node_list[] = {
-    28, 50, 44
+    23, 24
 };
-/* element 28  (tri3) */
+/* element 28  (line2) */
 int p2o1_element_28_node_list[] = {
-    39, 48, 28
+    24, 1
 };
 /* element 29  (tri3) */
 int p2o1_element_29_node_list[] = {
-    28, 49, 39
+    34, 43, 31
 };
 /* element 30  (tri3) */
 int p2o1_element_30_node_list[] = {
-    30, 48, 39
+    44, 49, 28
 };
 /* element 31  (tri3) */
 int p2o1_element_31_node_list[] = {
-    39, 51, 30
+    28, 50, 44
 };
 /* element 32  (tri3) */
 int p2o1_element_32_node_list[] = {
-    16, 45, 15
+    39, 48, 28
 };
 /* element 33  (tri3) */
 int p2o1_element_33_node_list[] = {
-    43, 52, 31
+    28, 49, 39
 };
 /* element 34  (tri3) */
 int p2o1_element_34_node_list[] = {
-    26, 43, 41
+    30, 48, 39
 };
 /* element 35  (tri3) */
 int p2o1_element_35_node_list[] = {
-    38, 40, 25
+    39, 51, 30
 };
 /* element 36  (tri3) */
 int p2o1_element_36_node_list[] = {
-    45, 56, 15
+    16, 45, 15
 };
 /* element 37  (tri3) */
 int p2o1_element_37_node_list[] = {
-    41, 44, 26
+    43, 52, 31
 };
 /* element 38  (tri3) */
 int p2o1_element_38_node_list[] = {
-    31, 47, 34
+    26, 43, 41
 };
 /* element 39  (tri3) */
 int p2o1_element_39_node_list[] = {
-    25, 51, 38
+    38, 40, 25
 };
 /* element 40  (tri3) */
 int p2o1_element_40_node_list[] = {
-    26, 52, 43
+    45, 56, 15
 };
 /* element 41  (tri3) */
 int p2o1_element_41_node_list[] = {
-    40, 53, 25
+    41, 44, 26
 };
 /* element 42  (tri3) */
 int p2o1_element_42_node_list[] = {
-    41, 49, 44
+    31, 47, 34
 };
 /* element 43  (tri3) */
 int p2o1_element_43_node_list[] = {
-    12, 32, 27
+    25, 51, 38
 };
 /* element 44  (tri3) */
 int p2o1_element_44_node_list[] = {
-    29, 45, 42
+    26, 52, 43
 };
 /* element 45  (tri3) */
 int p2o1_element_45_node_list[] = {
-    32, 42, 33
+    40, 53, 25
 };
 /* element 46  (tri3) */
 int p2o1_element_46_node_list[] = {
-    33, 42, 36
+    41, 49, 44
 };
 /* element 47  (tri3) */
 int p2o1_element_47_node_list[] = {
-    35, 43, 34
+    12, 32, 27
 };
 /* element 48  (tri3) */
 int p2o1_element_48_node_list[] = {
-    12, 27, 11
+    29, 45, 42
 };
 /* element 49  (tri3) */
 int p2o1_element_49_node_list[] = {
-    13, 32, 12
+    32, 42, 33
 };
 /* element 50  (tri3) */
 int p2o1_element_50_node_list[] = {
-    14, 29, 13
+    33, 42, 36
 };
 /* element 51  (tri3) */
 int p2o1_element_51_node_list[] = {
-    29, 32, 13
+    35, 43, 34
 };
 /* element 52  (tri3) */
 int p2o1_element_52_node_list[] = {
-    18, 25, 17
+    12, 27, 11
 };
 /* element 53  (tri3) */
 int p2o1_element_53_node_list[] = {
-    32, 33, 27
+    13, 32, 12
 };
 /* element 54  (tri3) */
 int p2o1_element_54_node_list[] = {
-    33, 34, 27
+    14, 29, 13
 };
 /* element 55  (tri3) */
 int p2o1_element_55_node_list[] = {
-    29, 42, 32
+    29, 32, 13
 };
 /* element 56  (tri3) */
 int p2o1_element_56_node_list[] = {
-    33, 35, 34
+    18, 25, 17
 };
 /* element 57  (tri3) */
 int p2o1_element_57_node_list[] = {
-    38, 39, 37
+    32, 33, 27
 };
 /* element 58  (tri3) */
 int p2o1_element_58_node_list[] = {
-    42, 45, 40
+    33, 34, 27
 };
 /* element 59  (tri3) */
 int p2o1_element_59_node_list[] = {
-    7, 26, 6
+    29, 42, 32
 };
 /* element 60  (tri3) */
 int p2o1_element_60_node_list[] = {
-    9, 31, 8
+    33, 35, 34
 };
 /* element 61  (tri3) */
 int p2o1_element_61_node_list[] = {
-    21, 30, 20
+    38, 39, 37
 };
 /* element 62  (tri3) */
 int p2o1_element_62_node_list[] = {
-    23, 28, 22
+    42, 45, 40
 };
 /* element 63  (tri3) */
 int p2o1_element_63_node_list[] = {
-    33, 36, 35
+    7, 26, 6
 };
 /* element 64  (tri3) */
 int p2o1_element_64_node_list[] = {
-    41, 43, 35
+    9, 31, 8
 };
 /* element 65  (tri3) */
 int p2o1_element_65_node_list[] = {
-    36, 38, 37
+    21, 30, 20
 };
 /* element 66  (tri3) */
 int p2o1_element_66_node_list[] = {
-    36, 42, 40
+    23, 28, 22
 };
 /* element 67  (tri3) */
 int p2o1_element_67_node_list[] = {
-    37, 41, 35
+    33, 36, 35
 };
 /* element 68  (tri3) */
 int p2o1_element_68_node_list[] = {
-    36, 40, 38
+    41, 43, 35
 };
 /* element 69  (tri3) */
 int p2o1_element_69_node_list[] = {
-    36, 37, 35
+    36, 38, 37
 };
 /* element 70  (tri3) */
 int p2o1_element_70_node_list[] = {
-    50, 54, 44
+    36, 42, 40
 };
 /* element 71  (tri3) */
 int p2o1_element_71_node_list[] = {
-    34, 47, 27
+    37, 41, 35
 };
 /* element 72  (tri3) */
 int p2o1_element_72_node_list[] = {
-    11, 47, 10
+    36, 40, 38
 };
 /* element 73  (tri3) */
 int p2o1_element_73_node_list[] = {
-    19, 46, 18
+    36, 37, 35
 };
 /* element 74  (tri3) */
 int p2o1_element_74_node_list[] = {
-    50, 58, 54
+    50, 54, 44
 };
 /* element 75  (tri3) */
 int p2o1_element_75_node_list[] = {
-    46, 51, 25
+    34, 47, 27
 };
 /* element 76  (tri3) */
 int p2o1_element_76_node_list[] = {
-    21, 48, 30
+    11, 47, 10
 };
 /* element 77  (tri3) */
 int p2o1_element_77_node_list[] = {
-    28, 48, 22
+    19, 46, 18
 };
 /* element 78  (tri3) */
 int p2o1_element_78_node_list[] = {
-    39, 49, 37
+    50, 58, 54
 };
 /* element 79  (tri3) */
 int p2o1_element_79_node_list[] = {
-    23, 50, 28
+    46, 51, 25
 };
 /* element 80  (tri3) */
 int p2o1_element_80_node_list[] = {
-    44, 54, 26
+    21, 48, 30
 };
 /* element 81  (tri3) */
 int p2o1_element_81_node_list[] = {
-    18, 46, 25
+    28, 48, 22
 };
 /* element 82  (tri3) */
 int p2o1_element_82_node_list[] = {
-    27, 47, 11
+    39, 49, 37
 };
 /* element 83  (tri3) */
 int p2o1_element_83_node_list[] = {
-    25, 53, 17
+    23, 50, 28
 };
 /* element 84  (tri3) */
 int p2o1_element_84_node_list[] = {
-    7, 52, 26
+    44, 54, 26
 };
 /* element 85  (tri3) */
 int p2o1_element_85_node_list[] = {
-    31, 52, 8
+    18, 46, 25
 };
 /* element 86  (tri3) */
 int p2o1_element_86_node_list[] = {
-    26, 54, 6
+    27, 47, 11
 };
 /* element 87  (tri3) */
 int p2o1_element_87_node_list[] = {
-    2, 55, 9
+    25, 53, 17
 };
 /* element 88  (tri3) */
 int p2o1_element_88_node_list[] = {
-    20, 57, 4
+    7, 52, 26
 };
 /* element 89  (tri3) */
 int p2o1_element_89_node_list[] = {
-    10, 55, 2
+    31, 52, 8
 };
 /* element 90  (tri3) */
 int p2o1_element_90_node_list[] = {
-    3, 56, 14
+    26, 54, 6
 };
 /* element 91  (tri3) */
 int p2o1_element_91_node_list[] = {
-    15, 56, 3
+    2, 55, 9
 };
 /* element 92  (tri3) */
 int p2o1_element_92_node_list[] = {
-    4, 57, 19
+    20, 57, 4
 };
 /* element 93  (tri3) */
 int p2o1_element_93_node_list[] = {
-    29, 56, 45
+    10, 55, 2
 };
 /* element 94  (tri3) */
 int p2o1_element_94_node_list[] = {
-    5, 58, 1
+    3, 56, 14
 };
 /* element 95  (tri3) */
 int p2o1_element_95_node_list[] = {
-    1, 58, 24
+    15, 56, 3
 };
 /* element 96  (tri3) */
 int p2o1_element_96_node_list[] = {
-    22, 48, 21
+    4, 57, 19
 };
 /* element 97  (tri3) */
 int p2o1_element_97_node_list[] = {
-    37, 49, 41
+    29, 56, 45
 };
 /* element 98  (tri3) */
 int p2o1_element_98_node_list[] = {
-    24, 50, 23
+    5, 58, 1
 };
 /* element 99  (tri3) */
 int p2o1_element_99_node_list[] = {
-    16, 53, 45
+    1, 58, 24
 };
 /* element 100  (tri3) */
 int p2o1_element_100_node_list[] = {
-    38, 51, 39
+    22, 48, 21
 };
 /* element 101  (tri3) */
 int p2o1_element_101_node_list[] = {
-    30, 51, 46
+    37, 49, 41
 };
 /* element 102  (tri3) */
 int p2o1_element_102_node_list[] = {
-    17, 53, 16
+    24, 50, 23
 };
 /* element 103  (tri3) */
 int p2o1_element_103_node_list[] = {
-    8, 52, 7
+    16, 53, 45
 };
 /* element 104  (tri3) */
 int p2o1_element_104_node_list[] = {
-    45, 53, 40
+    38, 51, 39
 };
 /* element 105  (tri3) */
 int p2o1_element_105_node_list[] = {
-    6, 54, 5
+    30, 51, 46
 };
 /* element 106  (tri3) */
 int p2o1_element_106_node_list[] = {
-    19, 57, 46
+    17, 53, 16
 };
 /* element 107  (tri3) */
 int p2o1_element_107_node_list[] = {
-    47, 55, 10
+    8, 52, 7
 };
 /* element 108  (tri3) */
 int p2o1_element_108_node_list[] = {
-    9, 55, 31
+    45, 53, 40
 };
 /* element 109  (tri3) */
 int p2o1_element_109_node_list[] = {
-    14, 56, 29
+    6, 54, 5
 };
 /* element 110  (tri3) */
 int p2o1_element_110_node_list[] = {
-    30, 57, 20
+    19, 57, 46
 };
 /* element 111  (tri3) */
 int p2o1_element_111_node_list[] = {
-    46, 57, 30
+    47, 55, 10
 };
 /* element 112  (tri3) */
 int p2o1_element_112_node_list[] = {
-    31, 55, 47
+    9, 55, 31
 };
 /* element 113  (tri3) */
 int p2o1_element_113_node_list[] = {
-    24, 58, 50
+    14, 56, 29
 };
 /* element 114  (tri3) */
 int p2o1_element_114_node_list[] = {
+    30, 57, 20
+};
+/* element 115  (tri3) */
+int p2o1_element_115_node_list[] = {
+    46, 57, 30
+};
+/* element 116  (tri3) */
+int p2o1_element_116_node_list[] = {
+    31, 55, 47
+};
+/* element 117  (tri3) */
+int p2o1_element_117_node_list[] = {
+    24, 58, 50
+};
+/* element 118  (tri3) */
+int p2o1_element_118_node_list[] = {
     54, 58, 5
 };
 
@@ -550,34 +561,30 @@ int p2o1_element_114_node_list[] = {
  *    n_vertex, n_boundary, n_face, n_volume, node_id_list }          */
 
 struct Test_Element p2o1_elements[] = {
-    { 1, 1, "lower", 2, 0, 0, 0, p2o1_element_1_node_list },
-    { 2, 1, "lower", 2, 0, 0, 0, p2o1_element_2_node_list },
-    { 3, 1, "lower", 2, 0, 0, 0, p2o1_element_3_node_list },
-    { 4, 1, "lower", 2, 0, 0, 0, p2o1_element_4_node_list },
     { 5, 1, "lower", 2, 0, 0, 0, p2o1_element_5_node_list },
     { 6, 1, "lower", 2, 0, 0, 0, p2o1_element_6_node_list },
-    { 7, 1, "right", 2, 0, 0, 0, p2o1_element_7_node_list },
-    { 8, 1, "right", 2, 0, 0, 0, p2o1_element_8_node_list },
-    { 9, 1, "right", 2, 0, 0, 0, p2o1_element_9_node_list },
-    { 10, 1, "right", 2, 0, 0, 0, p2o1_element_10_node_list },
+    { 7, 1, "lower", 2, 0, 0, 0, p2o1_element_7_node_list },
+    { 8, 1, "lower", 2, 0, 0, 0, p2o1_element_8_node_list },
+    { 9, 1, "lower", 2, 0, 0, 0, p2o1_element_9_node_list },
+    { 10, 1, "lower", 2, 0, 0, 0, p2o1_element_10_node_list },
     { 11, 1, "right", 2, 0, 0, 0, p2o1_element_11_node_list },
     { 12, 1, "right", 2, 0, 0, 0, p2o1_element_12_node_list },
-    { 13, 1, "upper", 2, 0, 0, 0, p2o1_element_13_node_list },
-    { 14, 1, "upper", 2, 0, 0, 0, p2o1_element_14_node_list },
-    { 15, 1, "upper", 2, 0, 0, 0, p2o1_element_15_node_list },
-    { 16, 1, "upper", 2, 0, 0, 0, p2o1_element_16_node_list },
+    { 13, 1, "right", 2, 0, 0, 0, p2o1_element_13_node_list },
+    { 14, 1, "right", 2, 0, 0, 0, p2o1_element_14_node_list },
+    { 15, 1, "right", 2, 0, 0, 0, p2o1_element_15_node_list },
+    { 16, 1, "right", 2, 0, 0, 0, p2o1_element_16_node_list },
     { 17, 1, "upper", 2, 0, 0, 0, p2o1_element_17_node_list },
     { 18, 1, "upper", 2, 0, 0, 0, p2o1_element_18_node_list },
-    { 19, 1, "left", 2, 0, 0, 0, p2o1_element_19_node_list },
-    { 20, 1, "left", 2, 0, 0, 0, p2o1_element_20_node_list },
-    { 21, 1, "left", 2, 0, 0, 0, p2o1_element_21_node_list },
-    { 22, 1, "left", 2, 0, 0, 0, p2o1_element_22_node_list },
+    { 19, 1, "upper", 2, 0, 0, 0, p2o1_element_19_node_list },
+    { 20, 1, "upper", 2, 0, 0, 0, p2o1_element_20_node_list },
+    { 21, 1, "upper", 2, 0, 0, 0, p2o1_element_21_node_list },
+    { 22, 1, "upper", 2, 0, 0, 0, p2o1_element_22_node_list },
     { 23, 1, "left", 2, 0, 0, 0, p2o1_element_23_node_list },
     { 24, 1, "left", 2, 0, 0, 0, p2o1_element_24_node_list },
-    { 25, 2, "main", 3, 0, 0, 0, p2o1_element_25_node_list },
-    { 26, 2, "main", 3, 0, 0, 0, p2o1_element_26_node_list },
-    { 27, 2, "main", 3, 0, 0, 0, p2o1_element_27_node_list },
-    { 28, 2, "main", 3, 0, 0, 0, p2o1_element_28_node_list },
+    { 25, 1, "left", 2, 0, 0, 0, p2o1_element_25_node_list },
+    { 26, 1, "left", 2, 0, 0, 0, p2o1_element_26_node_list },
+    { 27, 1, "left", 2, 0, 0, 0, p2o1_element_27_node_list },
+    { 28, 1, "left", 2, 0, 0, 0, p2o1_element_28_node_list },
     { 29, 2, "main", 3, 0, 0, 0, p2o1_element_29_node_list },
     { 30, 2, "main", 3, 0, 0, 0, p2o1_element_30_node_list },
     { 31, 2, "main", 3, 0, 0, 0, p2o1_element_31_node_list },
@@ -664,15 +671,25 @@ struct Test_Element p2o1_elements[] = {
     { 112, 2, "main", 3, 0, 0, 0, p2o1_element_112_node_list },
     { 113, 2, "main", 3, 0, 0, 0, p2o1_element_113_node_list },
     { 114, 2, "main", 3, 0, 0, 0, p2o1_element_114_node_list },
+    { 115, 2, "main", 3, 0, 0, 0, p2o1_element_115_node_list },
+    { 116, 2, "main", 3, 0, 0, 0, p2o1_element_116_node_list },
+    { 117, 2, "main", 3, 0, 0, 0, p2o1_element_117_node_list },
+    { 118, 2, "main", 3, 0, 0, 0, p2o1_element_118_node_list },
 };
 
 /* ---- Physical group names ---------------------------------------- */
+/* One entry per $PhysicalNames declaration, in declaration order.
+ * Duplicate names are intentional and NOT collapsed: Gmsh keys
+ * groups by (dimension, tag), so the same name can be declared at
+ * several dimensions.  The comments give the source (dim, tag).   */
 
 char* p2o1_physical_group_names[] = {
-    "left",
-    "upper",
-    "right",
-    "lower",
-    "main",
+    "left",  /* dim 0, tag 5 */
+    "right",  /* dim 0, tag 10 */
+    "left",  /* dim 1, tag 6 */
+    "upper",  /* dim 1, tag 7 */
+    "right",  /* dim 1, tag 8 */
+    "lower",  /* dim 1, tag 9 */
+    "main",  /* dim 2, tag 12 */
 };
 

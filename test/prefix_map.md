@@ -14,13 +14,13 @@ seven can be `#include`d (or linked) together without collision.
 
 | Prefix | Source `.msh` | Generated `.c` | MSH fmt | Nodes | Elements | Physical groups |
 |---|---|---|---|---|---|---|
-| `b1o1` | `beam_1D_order_1.msh` | `beam_1D_order_1.c` | 4.1 | 4 | 5 | `begin`, `end`, `main` |
-| `b1o2` | `beam_1D_order_2.msh` | `beam_1D_order_2.c` | 4.1 | 7 | 5 | `begin`, `end`, `main` |
-| `b1o3` | `beam_1D_order_3.msh` | `beam_1D_order_3.c` | 4.1 | 10 | 5 | `begin`, `end`, `main` |
-| `p2o1` | `plate_2D_order_1.msh` | `plate_2D_order_1.c` | 4.1 | 58 | 114 | `left`, `upper`, `right`, `lower`, `main` |
-| `p2o2` | `plate_2D_order_2.msh` | `plate_2D_order_2.c` | 4.1 | 205 | 114 | `left`, `upper`, `right`, `lower`, `main` |
-| `p2o3` | `plate_2D_order_3.msh` | `plate_2D_order_3.c` | 4.1 | 442 | 114 | `left`, `upper`, `right`, `lower`, `main` |
-| `s2o1` | `surface_2D_order_1.msh` | `surface_2D_order_1.c` | 4.1 | 128 | 160 | `left`, `upper`, `lower`, `right_wo_curve`, `right_curve`, `upper_main`, `lower_main`, `curved_main` |
+| `b1o1` | `beam_1D_order_1.msh` | `beam_1D_order_1.c` | 4.1 | 4 | 3 | `begin`, `end`, `main` |
+| `b1o2` | `beam_1D_order_2.msh` | `beam_1D_order_2.c` | 4.1 | 7 | 3 | `begin`, `end`, `main` |
+| `b1o3` | `beam_1D_order_3.msh` | `beam_1D_order_3.c` | 4.1 | 10 | 3 | `begin`, `end`, `main` |
+| `p2o1` | `plate_2D_order_1.msh` | `plate_2D_order_1.c` | 4.1 | 58 | 114 | `left`, `right`, `left`, `upper`, `right`, `lower`, `main` |
+| `p2o2` | `plate_2D_order_2.msh` | `plate_2D_order_2.c` | 4.1 | 205 | 114 | `left`, `right`, `left`, `upper`, `right`, `lower`, `main` |
+| `p2o3` | `plate_2D_order_3.msh` | `plate_2D_order_3.c` | 4.1 | 442 | 114 | `left`, `right`, `left`, `upper`, `right`, `lower`, `main` |
+| `s2o1` | `surface_2D_order_1.msh` | `surface_2D_order_1.c` | 4.1 | 128 | 160 | `bottom`, `left`, `right_wo_curve`, `left`, `upper`, `lower`, `right_wo_curve`, `right_curve`, `upper_main`, `lower_main`, `curved_main` |
 
 The prefix is read as `<geometry-initial><dimension>o<order>`:
 `b1o2` = **b**eam, **1**D, **o**rder **2**; `p2o3` = **p**late, **2**D,
@@ -34,7 +34,7 @@ With `P` standing in for the prefix:
 const int           P_element_count;
 const int           P_node_count;
 const int           P_physical_group_count;
-double              P_nodes[][4];              /* { id, x, y, z } */
+struct Test_Node    P_nodes[];               /* { id, x, y, z, group } */
 int                 P_element_<id>_node_list[];/* one per element */
 struct Test_Element P_elements[];
 char*               P_physical_group_names[];
@@ -42,11 +42,27 @@ char*               P_physical_group_names[];
 
 ## Element type inventory
 
+Point elements (Gmsh type `15`) are omitted from every file, since
+Secondary ignores them at parse time. Survivors keep their **original
+Gmsh element ids**, so ids begin above 1 (`3`, `5`, `13` depending on
+the mesh) and must not be used as array indices. Nodes are unaffected.
+
+The group name table holds **one entry per `$PhysicalNames`
+declaration**, in declaration order, with duplicate names preserved.
+Gmsh keys groups by `(dimension, tag)`, so `left` may appear both as
+a point group and a curve group; those are two entries, not one.
+Each entry in the generated `.c` carries its source `(dim, tag)` in a
+trailing comment.
+
+A node's group is the group of the geometric *entity* it sits on, not
+of any element referencing it -- so a corner node carries a point-level
+group name, which is why point entities must be tagged too.
+
 | Prefix | Gmsh element types present |
 |---|---|
-| `b1o1` | `1` line2 x3, `15` point1 x2 |
-| `b1o2` | `8` line3 x3, `15` point1 x2 |
-| `b1o3` | `15` point1 x2, `26` line4 x3 |
+| `b1o1` | `1` line2 x3 |
+| `b1o2` | `8` line3 x3 |
+| `b1o3` | `26` line4 x3 |
 | `p2o1` | `1` line2 x24, `2` tri3 x90 |
 | `p2o2` | `8` line3 x24, `9` tri6 x90 |
 | `p2o3` | `21` tri10 x90, `26` line4 x24 |
@@ -64,7 +80,6 @@ which is exactly the four blocks the struct asks for:
 | `3` | quad4 | 4 | 0 | 0 | 0 |
 | `8` | line3 | 2 | 1 | 0 | 0 |
 | `9` | tri6 | 3 | 3 | 0 | 0 |
-| `15` | point1 | 1 | 0 | 0 | 0 |
 | `21` | tri10 | 3 | 6 | 1 | 0 |
 | `26` | line4 | 2 | 2 | 0 | 0 |
 

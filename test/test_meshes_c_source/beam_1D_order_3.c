@@ -9,6 +9,12 @@
  * Source mesh: beam_1D_order_3.msh (MSH format 4.1).
  * Prefix for this translation unit: `b1o3`
  *
+ * Point elements (Gmsh type 15) are deliberately OMITTED: Secondary
+ * ignores them at parse time.  Surviving elements keep their original
+ * Gmsh element ids, so ids start above 1 and are not array indices.
+ * Nodes are unaffected -- corner nodes remain, with their point-entity
+ * physical group intact.
+ *
  * Node-list block layout follows Gmsh's high-order node ordering:
  *     [ vertex | boundary(edge) | face | volume(interior) ]
  * with the per-block counts carried on the parent Test_Element.
@@ -19,35 +25,32 @@
 
 /* ---- Counts ------------------------------------------------------ */
 
-const int b1o3_element_count        = 5;
+const int b1o3_element_count        = 3;
 const int b1o3_node_count           = 10;
 const int b1o3_physical_group_count = 3;
 
-/* ---- Nodes: { node_id, x, y, z } --------------------------------- */
+/* ---- Nodes: { node_id, x, y, z, physical_group_name } ------------ */
+/*
+ * A node's physical group is the group of the geometric entity the node
+ * sits on -- not the group of any element that references it.  Corner
+ * nodes belong to point entities, so they take a point-level group.
+ */
 
-double b1o3_nodes[][4] = {
-    { 1, 0.0, 0.0, 0.0 },
-    { 2, 3.0, 0.0, 0.0 },
-    { 3, 1.0, 0.0, 0.0 },
-    { 4, 2.0, 0.0, 0.0 },
-    { 5, 0.3333333333333333, 0.0, 0.0 },
-    { 6, 0.6666666666666666, 0.0, 0.0 },
-    { 7, 1.333333333333333, 0.0, 0.0 },
-    { 8, 1.666666666666667, 0.0, 0.0 },
-    { 9, 2.333333333333333, 0.0, 0.0 },
-    { 10, 2.666666666666667, 0.0, 0.0 },
+struct Test_Node b1o3_nodes[] = {
+    { 1, 0.0, 0.0, 0.0, "begin" },
+    { 2, 3.0, 0.0, 0.0, "end" },
+    { 3, 1.0, 0.0, 0.0, "main" },
+    { 4, 2.0, 0.0, 0.0, "main" },
+    { 5, 0.3333333333333333, 0.0, 0.0, "main" },
+    { 6, 0.6666666666666666, 0.0, 0.0, "main" },
+    { 7, 1.333333333333333, 0.0, 0.0, "main" },
+    { 8, 1.666666666666667, 0.0, 0.0, "main" },
+    { 9, 2.333333333333333, 0.0, 0.0, "main" },
+    { 10, 2.666666666666667, 0.0, 0.0, "main" },
 };
 
 /* ---- Per-element node lists -------------------------------------- */
 
-/* element 1  (point1) */
-int b1o3_element_1_node_list[] = {
-    1
-};
-/* element 2  (point1) */
-int b1o3_element_2_node_list[] = {
-    2
-};
 /* element 3  (line4) */
 int b1o3_element_3_node_list[] = {
     1, 3, 5, 6
@@ -66,18 +69,20 @@ int b1o3_element_5_node_list[] = {
  *    n_vertex, n_boundary, n_face, n_volume, node_id_list }          */
 
 struct Test_Element b1o3_elements[] = {
-    { 1, 15, "begin", 1, 0, 0, 0, b1o3_element_1_node_list },
-    { 2, 15, "end", 1, 0, 0, 0, b1o3_element_2_node_list },
     { 3, 26, "main", 2, 2, 0, 0, b1o3_element_3_node_list },
     { 4, 26, "main", 2, 2, 0, 0, b1o3_element_4_node_list },
     { 5, 26, "main", 2, 2, 0, 0, b1o3_element_5_node_list },
 };
 
 /* ---- Physical group names ---------------------------------------- */
+/* One entry per $PhysicalNames declaration, in declaration order.
+ * Duplicate names are intentional and NOT collapsed: Gmsh keys
+ * groups by (dimension, tag), so the same name can be declared at
+ * several dimensions.  The comments give the source (dim, tag).   */
 
 char* b1o3_physical_group_names[] = {
-    "begin",
-    "end",
-    "main",
+    "begin",  /* dim 0, tag 3 */
+    "end",  /* dim 0, tag 4 */
+    "main",  /* dim 1, tag 2 */
 };
 
