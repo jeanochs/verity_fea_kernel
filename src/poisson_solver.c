@@ -49,22 +49,28 @@ static double integrand_K_ij(double x1, double x2, void* integrand_params) {
 
     struct Sec_Element* e = p->element;
 
-    gsl_vector* gradNi = e->shape_derv[p->i](e, x1, x2);
-    gsl_vector* gradNj = e->shape_derv[p->j](e, x1, x2);
-    gsl_matrix* t2 = e->jacobian_inv(e, x1, x2);
+    Sec_FlatArray gradNi_arr = e->shape_derv[p->i](e, x1, x2);
+    Sec_FlatArray gradNj_arr = e->shape_derv[p->j](e, x1, x2);
+    Sec_FlatArray t2_arr = e->jacobian_inv(e, x1, x2);
 
-    // Zeroed vectors to receive results
-    gsl_vector* phy_gradNi = gsl_vector_calloc(2);
-    gsl_vector* phy_gradNj = gsl_vector_calloc(2);
+    // Produce vector and matrix views to interface with BLAS
+    gsl_vector_view gradNi = gsl_vector_view_array(gradNi_arr.flat_array, gradNi_arr.row_count);
+    gsl_vector_view gradNj = gsl_vector_view_array(gradNj_arr.flat_array, gradNj_arr.row_count);
+    gsl_matrix_view t2 = gsl_matrix_view_array(t2_arr.flat_array, t2_arr.row_count, t2_arr.column_count);
+
+    // Zeroed vector views to receive results
+    double temp_arr1[2] = {0};
+    double temp_arr2[2] = {0};
+    gsl_vector_view phy_gradNi = gsl_vector_view_array(temp_arr1, 2);
+    gsl_vector_view phy_gradNj = gsl_vector_view_array(temp_arr2, 2);
 
     // Now, calculate the full physical gradient
-    gsl_blas_dgemv(CblasNoTrans, 1, t2, gradNi, 0, phy_gradNi);
-    gsl_blas_dgemv(CblasNoTrans, 1, t2, gradNj, 0, phy_gradNj);
+    gsl_blas_dgemv(CblasNoTrans, 1, &t2.matrix, &gradNi.vector, 0, &phy_gradNi.vector);
+    gsl_blas_dgemv(CblasNoTrans, 1, &t2.matrix, &gradNj.vector, 0, &phy_gradNj.vector);
 
     // Finally multiply the vectors to get the result
-    gsl_blas_ddot(phy_gradNi, phy_gradNj, &result);
+    gsl_blas_ddot(&phy_gradNi.vector, &phy_gradNj.vector, &result);
 
-    // TODO: Need to free all of this
 
     return result;
 

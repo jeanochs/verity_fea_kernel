@@ -12,6 +12,7 @@
 #define MAX_NODE_COUNT 64 // This is good up to the third order hexahedral element and below
 
 // This macro defines the size of the flat static arrays that store the results during local element matrix/vector assembly
+// This also defines the storage for the FlatArray object
 #define FLAT_ARRAY_STORAGE 70
 
 enum Sec_Dimension {
@@ -41,6 +42,12 @@ enum Sec_Element_Type {
 
 };
 
+typedef struct {
+    size_t mem_count, row_count, column_count;
+    double flat_array[FLAT_ARRAY_STORAGE];
+
+} Sec_FlatArray;
+
 struct Sec_Node {
     uint32_t node_id;
     double x, y, z;
@@ -56,11 +63,11 @@ struct Sec_Element {
     uint16_t num_of_nodes, num_vertex_nodes, num_boundary_nodes, num_face_nodes, num_volume_nodes;
     struct Sec_Node node_list[MAX_NODE_COUNT];
     double (*shape_func[MAX_NODE_COUNT]) (struct Sec_Element*, double, ...);
-    gsl_vector* (*shape_derv[MAX_NODE_COUNT]) (struct Sec_Element*, double, ...);
+    Sec_FlatArray (*shape_derv[MAX_NODE_COUNT]) (struct Sec_Element*, double, ...);
 
     // Jacobian and Isoparametric-to-Physical Utility Functions
-    gsl_matrix* (*jacobian) (struct Sec_Element*, double, ...);
-    gsl_matrix* (*jacobian_inv) (struct Sec_Element*, double, ...);
+    Sec_FlatArray (*jacobian) (struct Sec_Element*, double, ...);
+    Sec_FlatArray (*jacobian_inv) (struct Sec_Element*, double, ...);
     double (*x_iso) (struct Sec_Element*, double, ...);
     double (*y_iso) (struct Sec_Element*, double, ...);
     double (*z_iso) (struct Sec_Element*, double, ...);

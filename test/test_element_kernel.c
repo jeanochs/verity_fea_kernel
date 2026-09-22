@@ -492,12 +492,10 @@ END_TEST
 START_TEST(shape_function_gradient_line_linear) {
     for (int i = 0; i < line_linear->num_of_nodes; i++) {
         double p = line_ele_linear_points[i];
-        gsl_vector* shp_vec = line_linear->shape_derv[i](line_linear, p);
+        Sec_FlatArray shp_vec = line_linear->shape_derv[i](line_linear, p);
         double actual_ans = line_ele_linear_shp_grad[i];
-        double expected_ans = gsl_vector_get(shp_vec, 0);
-        gsl_vector_free(shp_vec);
+        double expected_ans = shp_vec.flat_array[0];
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
-
 
     }
 
@@ -507,10 +505,9 @@ END_TEST
 START_TEST(shape_function_gradient_line_quadratic) {
     for (int i = 0; i < line_quadratic->num_of_nodes; i++) {
         double p = line_ele_quadratic_points[i];
-        gsl_vector* shp_vec = line_quadratic->shape_derv[i](line_quadratic, p);
+        Sec_FlatArray shp_vec = line_quadratic->shape_derv[i](line_quadratic, p);
         double actual_ans = line_ele_quadratic_shp_grad[i];
-        double expected_ans = gsl_vector_get(shp_vec, 0);
-        gsl_vector_free(shp_vec);
+        double expected_ans = shp_vec.flat_array[0];
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
 
 
@@ -521,10 +518,9 @@ END_TEST
 START_TEST(shape_function_gradient_line_cubic) {
     for (int i = 0; i < line_cubic->num_of_nodes; i++) {
         double p = line_ele_cubic_points[i];
-        gsl_vector* shp_vec = line_cubic->shape_derv[i](line_cubic, p);
+        Sec_FlatArray shp_vec = line_cubic->shape_derv[i](line_cubic, p);
         double actual_ans = line_ele_cubic_shp_grad[i];
-        double expected_ans = gsl_vector_get(shp_vec, 0);
-        gsl_vector_free(shp_vec);
+        double expected_ans = shp_vec.flat_array[0];
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
 
 
@@ -536,13 +532,12 @@ START_TEST(shape_function_gradient_tria_linear) {
     for (int i = 0; i < tria_linear->num_of_nodes; i++) {
         double p1 = tria_ele_linear_points[i][0];
         double p2 = tria_ele_linear_points[i][1];
-        gsl_vector* shp_vec = tria_linear->shape_derv[i](tria_linear, p1, p2);
+        Sec_FlatArray shp_vec = tria_linear->shape_derv[i](tria_linear, p1, p2);
         for (int j = 0; j < 2; j++) {
             double actual_ans = tria_ele_linear_shp_grad[i][j];
-            double expected_ans = gsl_vector_get(shp_vec, j);
+            double expected_ans = shp_vec.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-        gsl_vector_free(shp_vec);
 
 
     }
@@ -553,14 +548,12 @@ START_TEST(shape_function_gradient_tria_quadratic) {
     for (int i = 0; i < tria_quadratic->num_of_nodes; i++) {
         double p1 = tria_ele_quadratic_points[i][0];
         double p2 = tria_ele_quadratic_points[i][1];
-        gsl_vector* shp_vec = tria_quadratic->shape_derv[i](tria_quadratic, p1, p2);
+        Sec_FlatArray shp_vec = tria_quadratic->shape_derv[i](tria_quadratic, p1, p2);
         for (int j = 0; j < 2; j++) {
             double actual_ans = tria_ele_quadratic_shp_grad[i][j];
-            double expected_ans = gsl_vector_get(shp_vec, j);
+            double expected_ans = shp_vec.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_vector_free(shp_vec);
 
     }
 }
@@ -570,14 +563,12 @@ START_TEST(shape_function_gradient_tria_cubic) {
     for (int i = 0; i < tria_cubic->num_of_nodes; i++) {
         double p1 = tria_ele_cubic_points[i][0];
         double p2 = tria_ele_cubic_points[i][1];
-        gsl_vector* shp_vec = tria_cubic->shape_derv[i](tria_cubic, p1, p2);
+        Sec_FlatArray shp_vec = tria_cubic->shape_derv[i](tria_cubic, p1, p2);
         for (int j = 0; j < 2; j++) {
             double actual_ans = tria_ele_cubic_shp_grad[i][j];
-            double expected_ans = gsl_vector_get(shp_vec, j);
+            double expected_ans = shp_vec.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_vector_free(shp_vec);
 
     }
 }
@@ -587,14 +578,12 @@ START_TEST(shape_function_gradient_quad_linear) {
     for (int i = 0; i < quad_linear->num_of_nodes; i++) {
         double p1 = quad_ele_linear_points[i][0];
         double p2 = quad_ele_linear_points[i][1];
-        gsl_vector* shp_vec = quad_linear->shape_derv[i](quad_linear, p1, p2);
+        Sec_FlatArray shp_vec = quad_linear->shape_derv[i](quad_linear, p1, p2);
         for (int j = 0; j < 2; j++) {
             double actual_ans = quad_ele_linear_shp_grad[i][j];
-            double expected_ans = gsl_vector_get(shp_vec, j);
+            double expected_ans = shp_vec.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_vector_free(shp_vec);
 
     }
 }
@@ -604,14 +593,12 @@ START_TEST(shape_function_gradient_quad_quadratic) {
     for (int i = 0; i < quad_quadratic->num_of_nodes; i++) {
         double p1 = quad_ele_quadratic_points[i][0];
         double p2 = quad_ele_quadratic_points[i][1];
-        gsl_vector* shp_vec = quad_quadratic->shape_derv[i](quad_quadratic, p1, p2);
+        Sec_FlatArray shp_vec = quad_quadratic->shape_derv[i](quad_quadratic, p1, p2);
         for (int j = 0; j < 2; j++) {
             double actual_ans = quad_ele_quadratic_shp_grad[i][j];
-            double expected_ans = gsl_vector_get(shp_vec, j);
+            double expected_ans = shp_vec.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_vector_free(shp_vec);
 
     }
 }
@@ -621,14 +608,12 @@ START_TEST(shape_function_gradient_quad_cubic) {
     for (int i = 0; i < quad_cubic->num_of_nodes; i++) {
         double p1 = quad_ele_cubic_points[i][0];
         double p2 = quad_ele_cubic_points[i][1];
-        gsl_vector* shp_vec = quad_cubic->shape_derv[i](quad_cubic, p1, p2);
+        Sec_FlatArray shp_vec = quad_cubic->shape_derv[i](quad_cubic, p1, p2);
         for (int j = 0; j < 2; j++) {
             double actual_ans = quad_ele_cubic_shp_grad[i][j];
-            double expected_ans = gsl_vector_get(shp_vec, j);
+            double expected_ans = shp_vec.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_vector_free(shp_vec);
 
     }
 }
@@ -638,10 +623,9 @@ END_TEST
 START_TEST(jacobian_line_linear) {
     for (int i = 0; i < line_linear->num_of_nodes; i++) {
         double p = line_ele_linear_points[i];
-        gsl_matrix* jac = line_linear->jacobian(line_linear, p);
+        Sec_FlatArray jac = line_linear->jacobian(line_linear, p);
         double actual_ans = line_ele_linear_jac[i];
-        double expected_ans = gsl_matrix_get(jac, 0, 0);
-        gsl_matrix_free(jac);
+        double expected_ans = jac.flat_array[0];
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
 
 
@@ -652,10 +636,9 @@ END_TEST
 START_TEST(jacobian_line_quadratic) {
     for (int i = 0; i < line_quadratic->num_of_nodes; i++) {
         double p = line_ele_quadratic_points[i];
-        gsl_matrix* jac = line_quadratic->jacobian(line_quadratic, p);
+        Sec_FlatArray jac = line_quadratic->jacobian(line_quadratic, p);
         double actual_ans = line_ele_quadratic_jac[i];
-        double expected_ans = gsl_matrix_get(jac, 0, 0);
-        gsl_matrix_free(jac);
+        double expected_ans = jac.flat_array[0];
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
 
 
@@ -666,10 +649,9 @@ END_TEST
 START_TEST(jacobian_line_cubic) {
     for (int i = 0; i < line_cubic->num_of_nodes; i++) {
         double p = line_ele_cubic_points[i];
-        gsl_matrix* jac = line_cubic->jacobian(line_cubic, p);
+        Sec_FlatArray jac = line_cubic->jacobian(line_cubic, p);
         double actual_ans = line_ele_cubic_jac[i];
-        double expected_ans = gsl_matrix_get(jac, 0, 0);
-        gsl_matrix_free(jac);
+        double expected_ans = jac.flat_array[0];
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
 
 
@@ -681,16 +663,12 @@ START_TEST(jacobian_tria_linear) {
     for (int i = 0; i < tria_linear->num_of_nodes; i++) {
         double p1 = tria_ele_linear_points[i][0];
         double p2 = tria_ele_linear_points[i][1];
-        gsl_matrix* jac = tria_linear->jacobian(tria_linear, p1, p2);
+        Sec_FlatArray jac = tria_linear->jacobian(tria_linear, p1, p2);
         for (int j = 0; j < 4; j++) {
-            int idx_i = floor(j/2.0);
-            int idx_j = j%2;
             double actual_ans = tria_ele_linear_jac[i][j];
-            double expected_ans = gsl_matrix_get(jac, idx_i, idx_j);
+            double expected_ans = jac.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_matrix_free(jac);
 
     }
 }
@@ -700,16 +678,12 @@ START_TEST(jacobian_tria_quadratic) {
     for (int i = 0; i < tria_quadratic->num_of_nodes; i++) {
         double p1 = tria_ele_quadratic_points[i][0];
         double p2 = tria_ele_quadratic_points[i][1];
-        gsl_matrix* jac = tria_quadratic->jacobian(tria_quadratic, p1, p2);
+        Sec_FlatArray jac = tria_quadratic->jacobian(tria_quadratic, p1, p2);
         for (int j = 0; j < 4; j++) {
-            int idx_i = floor(j/2.0);
-            int idx_j = j%2;
             double actual_ans = tria_ele_quadratic_jac[i][j];
-            double expected_ans = gsl_matrix_get(jac, idx_i, idx_j);
+            double expected_ans = jac.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_matrix_free(jac);
 
     }
 }
@@ -719,16 +693,12 @@ START_TEST(jacobian_tria_cubic) {
     for (int i = 0; i < tria_cubic->num_of_nodes; i++) {
         double p1 = tria_ele_cubic_points[i][0];
         double p2 = tria_ele_cubic_points[i][1];
-        gsl_matrix* jac = tria_cubic->jacobian(tria_cubic, p1, p2);
+        Sec_FlatArray jac = tria_cubic->jacobian(tria_cubic, p1, p2);
         for (int j = 0; j < 4; j++) {
-            int idx_i = floor(j/2.0);
-            int idx_j = j%2;
             double actual_ans = tria_ele_cubic_jac[i][j];
-            double expected_ans = gsl_matrix_get(jac, idx_i, idx_j);
+            double expected_ans = jac.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_matrix_free(jac);
 
     }
 }
@@ -738,16 +708,12 @@ START_TEST(jacobian_quad_linear) {
     for (int i = 0; i < quad_linear->num_of_nodes; i++) {
         double p1 = quad_ele_linear_points[i][0];
         double p2 = quad_ele_linear_points[i][1];
-        gsl_matrix* jac = quad_linear->jacobian(quad_linear, p1, p2);
+        Sec_FlatArray jac = quad_linear->jacobian(quad_linear, p1, p2);
         for (int j = 0; j < 4; j++) {
-            int idx_i = floor(j/2.0); 
-            int idx_j = j%2;
             double actual_ans = quad_ele_linear_jac[i][j];
-            double expected_ans = gsl_matrix_get(jac, idx_i, idx_j);
+            double expected_ans = jac.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_matrix_free(jac);
 
     }
 }
@@ -757,16 +723,12 @@ START_TEST(jacobian_quad_quadratic) {
     for (int i = 0; i < quad_quadratic->num_of_nodes; i++) {
         double p1 = quad_ele_quadratic_points[i][0];
         double p2 = quad_ele_quadratic_points[i][1];
-        gsl_matrix* jac = quad_quadratic->jacobian(quad_quadratic, p1, p2);
+        Sec_FlatArray jac = quad_quadratic->jacobian(quad_quadratic, p1, p2);
         for (int j = 0; j < 4; j++) {
-            int idx_i = floor(j/2.0); 
-            int idx_j = j%2;
             double actual_ans = quad_ele_quadratic_jac[i][j];
-            double expected_ans = gsl_matrix_get(jac, idx_i, idx_j);
+            double expected_ans = jac.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_matrix_free(jac);
 
     }
 }
@@ -776,16 +738,12 @@ START_TEST(jacobian_quad_cubic) {
     for (int i = 0; i < quad_cubic->num_of_nodes; i++) {
         double p1 = quad_ele_cubic_points[i][0];
         double p2 = quad_ele_cubic_points[i][1];
-        gsl_matrix* jac = quad_cubic->jacobian(quad_cubic, p1, p2);
+        Sec_FlatArray jac = quad_cubic->jacobian(quad_cubic, p1, p2);
         for (int j = 0; j < 4; j++) {
-            int idx_i = floor(j/2.0); 
-            int idx_j = j%2;
             double actual_ans = quad_ele_cubic_jac[i][j];
-            double expected_ans = gsl_matrix_get(jac, idx_i, idx_j);
+            double expected_ans = jac.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_matrix_free(jac);
 
     }
 }
@@ -795,10 +753,9 @@ END_TEST
 START_TEST(jacobian_inv_line_linear) {
     for (int i = 0; i < line_linear->num_of_nodes; i++) {
         double p = line_ele_linear_points[i];
-        gsl_matrix* jac = line_linear->jacobian_inv(line_linear, p);
+        Sec_FlatArray jac = line_linear->jacobian_inv(line_linear, p);
         double actual_ans = line_ele_linear_jac_inv[i];
-        double expected_ans = gsl_matrix_get(jac, 0, 0);
-        gsl_matrix_free(jac);
+        double expected_ans = jac.flat_array[0];
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
 
 
@@ -809,12 +766,10 @@ END_TEST
 START_TEST(jacobian_inv_line_quadratic) {
     for (int i = 0; i < line_quadratic->num_of_nodes; i++) {
         double p = line_ele_quadratic_points[i];
-        gsl_matrix* jac = line_quadratic->jacobian_inv(line_quadratic, p);
+        Sec_FlatArray jac = line_quadratic->jacobian_inv(line_quadratic, p);
         double actual_ans = line_ele_quadratic_jac_inv[i];
-        double expected_ans = gsl_matrix_get(jac, 0, 0);
-        gsl_matrix_free(jac);
+        double expected_ans = jac.flat_array[0];
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
-
 
     }
 }
@@ -823,12 +778,10 @@ END_TEST
 START_TEST(jacobian_inv_line_cubic) {
     for (int i = 0; i < line_cubic->num_of_nodes; i++) {
         double p = line_ele_cubic_points[i];
-        gsl_matrix* jac = line_cubic->jacobian_inv(line_cubic, p);
+        Sec_FlatArray jac = line_cubic->jacobian_inv(line_cubic, p);
         double actual_ans = line_ele_cubic_jac_inv[i];
-        double expected_ans = gsl_matrix_get(jac, 0, 0);
-        gsl_matrix_free(jac);
+        double expected_ans = jac.flat_array[0];
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
-
 
     }
 }
@@ -838,16 +791,12 @@ START_TEST(jacobian_inv_tria_linear) {
     for (int i = 0; i < tria_linear->num_of_nodes; i++) {
         double p1 = tria_ele_linear_points[i][0];
         double p2 = tria_ele_linear_points[i][1];
-        gsl_matrix* jac = tria_linear->jacobian_inv(tria_linear, p1, p2);
+        Sec_FlatArray jac = tria_linear->jacobian_inv(tria_linear, p1, p2);
         for (int j = 0; j < 4; j++) {
-            int idx_i = floor(j/2.0);
-            int idx_j = j%2;
             double actual_ans = tria_ele_linear_jac_inv[i][j];
-            double expected_ans = gsl_matrix_get(jac, idx_i, idx_j);
+            double expected_ans = jac.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_matrix_free(jac);
 
     }
 }
@@ -857,16 +806,12 @@ START_TEST(jacobian_inv_tria_quadratic) {
     for (int i = 0; i < tria_quadratic->num_of_nodes; i++) {
         double p1 = tria_ele_quadratic_points[i][0];
         double p2 = tria_ele_quadratic_points[i][1];
-        gsl_matrix* jac = tria_quadratic->jacobian_inv(tria_quadratic, p1, p2);
+        Sec_FlatArray jac = tria_quadratic->jacobian_inv(tria_quadratic, p1, p2);
         for (int j = 0; j < 4; j++) {
-            int idx_i = floor(j/2.0);
-            int idx_j = j%2;
             double actual_ans = tria_ele_quadratic_jac_inv[i][j];
-            double expected_ans = gsl_matrix_get(jac, idx_i, idx_j);
+            double expected_ans = jac.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_matrix_free(jac);
 
     }
 }
@@ -876,17 +821,12 @@ START_TEST(jacobian_inv_tria_cubic) {
     for (int i = 0; i < tria_cubic->num_of_nodes; i++) {
         double p1 = tria_ele_cubic_points[i][0];
         double p2 = tria_ele_cubic_points[i][1];
-        gsl_matrix* jac = tria_cubic->jacobian_inv(tria_cubic, p1, p2);
-
+        Sec_FlatArray jac = tria_cubic->jacobian_inv(tria_cubic, p1, p2);
         for (int j = 0; j < 4; j++) {
-            int idx_i = floor(j/2.0);
-            int idx_j = j%2;
             double actual_ans = tria_ele_cubic_jac_inv[i][j];
-            double expected_ans = gsl_matrix_get(jac, idx_i, idx_j);
+            double expected_ans = jac.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_matrix_free(jac);
 
     }
 }
@@ -896,16 +836,12 @@ START_TEST(jacobian_inv_quad_linear) {
     for (int i = 0; i < quad_linear->num_of_nodes; i++) {
         double p1 = quad_ele_linear_points[i][0];
         double p2 = quad_ele_linear_points[i][1];
-        gsl_matrix* jac = quad_linear->jacobian_inv(quad_linear, p1, p2);
+        Sec_FlatArray jac = quad_linear->jacobian_inv(quad_linear, p1, p2);
         for (int j = 0; j < 4; j++) {
-            int idx_i = floor(j/2.0); 
-            int idx_j = j%2;
             double actual_ans = quad_ele_linear_jac_inv[i][j];
-            double expected_ans = gsl_matrix_get(jac, idx_i, idx_j);
+            double expected_ans = jac.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_matrix_free(jac);
 
     }
 }
@@ -915,16 +851,12 @@ START_TEST(jacobian_inv_quad_quadratic) {
     for (int i = 0; i < quad_quadratic->num_of_nodes; i++) {
         double p1 = quad_ele_quadratic_points[i][0];
         double p2 = quad_ele_quadratic_points[i][1];
-        gsl_matrix* jac = quad_quadratic->jacobian_inv(quad_quadratic, p1, p2);
+        Sec_FlatArray jac = quad_quadratic->jacobian_inv(quad_quadratic, p1, p2);
         for (int j = 0; j < 4; j++) {
-            int idx_i = floor(j/2.0); 
-            int idx_j = j%2;
             double actual_ans = quad_ele_quadratic_jac_inv[i][j];
-            double expected_ans = gsl_matrix_get(jac, idx_i, idx_j);
+            double expected_ans = jac.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_matrix_free(jac);
 
     }
 }
@@ -934,16 +866,12 @@ START_TEST(jacobian_inv_quad_cubic) {
     for (int i = 0; i < quad_cubic->num_of_nodes; i++) {
         double p1 = quad_ele_cubic_points[i][0];
         double p2 = quad_ele_cubic_points[i][1];
-        gsl_matrix* jac = quad_cubic->jacobian_inv(quad_cubic, p1, p2);
+        Sec_FlatArray jac = quad_cubic->jacobian_inv(quad_cubic, p1, p2);
         for (int j = 0; j < 4; j++) {
-            int idx_i = floor(j/2.0); 
-            int idx_j = j%2;
             double actual_ans = quad_ele_cubic_jac_inv[i][j];
-            double expected_ans = gsl_matrix_get(jac, idx_i, idx_j);
+            double expected_ans = jac.flat_array[j];
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
-
-        gsl_matrix_free(jac);
 
     }
 }
