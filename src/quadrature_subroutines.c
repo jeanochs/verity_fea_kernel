@@ -100,8 +100,8 @@ static double quad_rectilinear_1D(double (*integrand) (double, void*), void* int
         double w = linear_quad_table[num_gauss_points - 1].weights[i];
 
         // Get the Jacobian
-        gsl_matrix* jac = e->jacobian(e, p);
-        double jac_deter = fabs(gsl_matrix_get(jac, 0, 0));
+        Sec_FlatArray jac = e->jacobian(e, p);
+        double jac_deter = fabs(jac.flat_array[0]);
 
         // Get the physical point from the isoparametric point
         double p_phy = e->x_iso(e, p);
@@ -126,11 +126,11 @@ static double quad_triangular_2D(double (*integrand) (double, double, void*), vo
         double p_i = tria_quad_table[order].points[i][0];
         double p_j = tria_quad_table[order].points[i][1];
 
-        gsl_matrix* jac = e->jacobian(e, p_i, p_j);
-        double n0 = gsl_matrix_get(jac, 0, 0);
-        double n1 = gsl_matrix_get(jac, 0, 1);
-        double n2 = gsl_matrix_get(jac, 1, 0);
-        double n3 = gsl_matrix_get(jac, 1, 1);
+        Sec_FlatArray jac = e->jacobian(e, p_i, p_j);
+        double n0 = jac.flat_array[0];
+        double n1 = jac.flat_array[1];
+        double n2 = jac.flat_array[2];
+        double n3 = jac.flat_array[3];
         double det = n0*n3 - n1*n2;
 
         // Get the physical point from the isoparametric point
@@ -140,9 +140,6 @@ static double quad_triangular_2D(double (*integrand) (double, double, void*), vo
 
         result += 0.5*w*integrand(p_i, p_j, integrand_params)*fabs(det);
 
-        // TODO: Really bad free here, but necessary to avoid leaks
-        // This will be resolved by adding either structures or fields (or just pass the determinant directly) in the future.
-        free(jac);
 
     }
 
@@ -163,19 +160,20 @@ static double quad_rectilinear_2D(double (*integrand) (double, double, void*), v
             double p_j = linear_quad_table[num_gauss_points - 1].points[j];
             double w_j = linear_quad_table[num_gauss_points - 1].weights[j];
 
-            gsl_matrix* jac = e->jacobian(e, p_i, p_j);
-            double jac_deter = gsl_linalg_LU_det(jac, 1);
+            Sec_FlatArray jac = e->jacobian(e, p_i, p_j);
+            double n0 = jac.flat_array[0];
+            double n1 = jac.flat_array[1];
+            double n2 = jac.flat_array[2];
+            double n3 = jac.flat_array[3];
+            double det = n0*n3 - n1*n2;
 
             // Get the physical point from the isoparametric point
             // Not using anymore, I think
             double p_i_phy = e->x_iso(e, p_i, p_j);
             double p_j_phy = e->y_iso(e, p_i, p_j);
 
-            result += w_i*w_j*integrand(p_i, p_j, integrand_params)*jac_deter;
+            result += w_i*w_j*integrand(p_i, p_j, integrand_params)*det;
 
-            // TODO: Really bad free here, but necessary to avoid leaks
-            // This will be resolved by adding either structures or fields (or just pass the determinant directly) in the future.
-            free(jac);
 
         }
 
