@@ -17,11 +17,11 @@ arg_list_common = "(struct Sec_Element* e, double zeta, ...)"
 # Shape functions
 shp_func_sigs = Template("double N${num}_o${order}_${element_name}(struct Sec_Element* e, double zeta, ...)")
 # Shape functions derivatives/gradients
-shp_func_grad_sigs = Template("gsl_vector* gradN${num}_o${order}_${element_name}(struct Sec_Element* e, double zeta, ...)")
+shp_func_grad_sigs = Template("Sec_FlatArray gradN${num}_o${order}_${element_name}(struct Sec_Element* e, double zeta, ...)")
 # Shape functions
-jac_func_sigs = Template("gsl_matrix* J_o${order}_${element_name}(struct Sec_Element* e, double zeta, ...)")
+jac_func_sigs = Template("Sec_FlatArray J_o${order}_${element_name}(struct Sec_Element* e, double zeta, ...)")
 # Shape functions
-jac_inv_func_sigs = Template("gsl_matrix* Jinv_o${order}_${element_name}(struct Sec_Element* e, double zeta, ...)")
+jac_inv_func_sigs = Template("Sec_FlatArray Jinv_o${order}_${element_name}(struct Sec_Element* e, double zeta, ...)")
 
 # Comment strings here
 preamble_string = """\
@@ -137,10 +137,14 @@ for order, order_name in orders.items():
             rhs = sp.ccode(expr).replace(r"\lambda", "l")
             source_file_string += "\t" + f"double n_return = {rhs};\n"
 
-        source_file_string += "\t" + "gsl_vector* return_vec = gsl_vector_alloc(1);\n"
-        source_file_string += "\t" + "gsl_vector_set_all(return_vec, n_return);\n"
+        # Write in the structure initialization
+        source_file_string += "\t" + "Sec_FlatArray return_arr;\n"
+        source_file_string += "\t" + "return_arr.mem_count = 1;\n"
+        source_file_string += "\t" + "return_arr.row_count = 1;\n"
+        source_file_string += "\t" + "return_arr.column_count = 0;\n"
+        source_file_string += "\t" + "return_arr.flat_array[0] = n_return;\n"
 
-        source_file_string += "\treturn return_vec;\n"
+        source_file_string += "\treturn return_arr;\n"
         source_file_string += "}\n\n"
 
     # Jacobian matrix and its inverse for the line element
@@ -176,10 +180,14 @@ for order, order_name in orders.items():
         rhs = sp.ccode(expr).replace(r"\lambda", "l")
         source_file_string += "\t" + f"double n_return = {rhs};\n"
 
-    source_file_string += "\t" + "gsl_matrix* return_mat = gsl_matrix_alloc(1, 1);\n"
-    source_file_string += "\t" + "gsl_matrix_set_all(return_mat, n_return);\n"
+    # Write in the structure initialization
+    source_file_string += "\t" + "Sec_FlatArray return_arr;\n"
+    source_file_string += "\t" + "return_arr.mem_count = 1;\n"
+    source_file_string += "\t" + "return_arr.row_count = 1;\n"
+    source_file_string += "\t" + "return_arr.column_count = 1;\n"
+    source_file_string += "\t" + "return_arr.flat_array[0] = n_return;\n"
 
-    source_file_string += "\treturn return_mat;\n"
+    source_file_string += "\treturn return_arr;\n"
     source_file_string += "}\n\n"
 
     # Do the Jacobian inverse next
@@ -190,11 +198,11 @@ for order, order_name in orders.items():
     source_file_string += "\t" + "double l = zeta;\n\n"
 
     # Call the Jacobian function
-    source_file_string += "\t" + f"gsl_matrix* jac_mat = J_o{order}_line(e, l);\n"
-    source_file_string += "\t" + "double jac_value = gsl_matrix_get(jac_mat, 0, 0);\n"
-    source_file_string += "\t" + "gsl_matrix_set(jac_mat, 0, 0, 1/jac_value);\n"
+    source_file_string += "\t" + f"Sec_FlatArray jac_arr = J_o{order}_line(e, l);\n"
+    source_file_string += "\t" + "double jac_value = jac_arr.flat_array[0];\n"
+    source_file_string += "\t" + "jac_arr.flat_array[0] = 1.0/jac_value;\n"
 
-    source_file_string += "\treturn jac_mat;\n"
+    source_file_string += "\treturn jac_arr;\n"
     source_file_string += "}\n\n"
 
 # Two-dimensional elements
@@ -266,12 +274,16 @@ for ele_name, listing in element_listing.items():
                 rhs = sp.ccode(expr).replace(r"\lambda_", "l")
                 source_file_string += "\t" + f"double n{i} = {rhs};\n"
 
-            source_file_string += "\t" + "gsl_vector* return_vec = gsl_vector_alloc(2);\n"
-            source_file_string += "\t" + "gsl_vector_set(return_vec, 0, n0);\n"
-            source_file_string += "\t" + "gsl_vector_set(return_vec, 1, n1);\n"
+            # Write in the structure initialization
+            source_file_string += "\t" + "Sec_FlatArray return_arr;\n"
+            source_file_string += "\t" + "return_arr.mem_count = 2;\n"
+            source_file_string += "\t" + "return_arr.row_count = 2;\n"
+            source_file_string += "\t" + "return_arr.column_count = 0;\n"
+            source_file_string += "\t" + "return_arr.flat_array[0] = n0;\n"
+            source_file_string += "\t" + "return_arr.flat_array[1] = n1;\n"
 
             source_file_string += "\tva_end(args);\n\n"
-            source_file_string += "\treturn return_vec;\n"
+            source_file_string += "\treturn return_arr;\n"
             source_file_string += "}\n\n"
 
         # Jacobian matrix and its inverse for the line element
@@ -314,14 +326,18 @@ for ele_name, listing in element_listing.items():
             rhs = sp.ccode(expr).replace(r"\lambda", "l").replace(r"\epsilon", "e")
             source_file_string += "\t" + f"double n{i} = {rhs};\n"
 
-        source_file_string += "\t" + "gsl_matrix* return_mat = gsl_matrix_alloc(2, 2);\n"
-        source_file_string += "\t" + "gsl_matrix_set(return_mat, 0, 0, n0);\n"
-        source_file_string += "\t" + "gsl_matrix_set(return_mat, 0, 1, n1);\n"
-        source_file_string += "\t" + "gsl_matrix_set(return_mat, 1, 0, n2);\n"
-        source_file_string += "\t" + "gsl_matrix_set(return_mat, 1, 1, n3);\n"
+        # Write in the structure initialization
+        source_file_string += "\t" + "Sec_FlatArray return_arr;\n"
+        source_file_string += "\t" + "return_arr.mem_count = 4;\n"
+        source_file_string += "\t" + "return_arr.row_count = 2;\n"
+        source_file_string += "\t" + "return_arr.column_count = 2;\n"
+        source_file_string += "\t" + "return_arr.flat_array[0] = n0;\n"
+        source_file_string += "\t" + "return_arr.flat_array[1] = n1;\n"
+        source_file_string += "\t" + "return_arr.flat_array[2] = n2;\n"
+        source_file_string += "\t" + "return_arr.flat_array[3] = n3;\n"
 
         source_file_string += "\tva_end(args);\n\n"
-        source_file_string += "\treturn return_mat;\n"
+        source_file_string += "\treturn return_arr;\n"
         source_file_string += "}\n\n"
 
         # Do the Jacobian inverse next
@@ -335,21 +351,21 @@ for ele_name, listing in element_listing.items():
         source_file_string += "\t" + "double l2 = va_arg(args, double);\n\n"
 
         # Call the Jacobian function
-        source_file_string += "\t" + f"gsl_matrix* jac_mat = J_o{order}_{ele_name}(e, l1, l2);\n"
+        source_file_string += "\t" + f"Sec_FlatArray jac_arr = J_o{order}_{ele_name}(e, l1, l2);\n"
 
         # Write in the inverse machinery
-        source_file_string += "\t" + "double n0 = gsl_matrix_get(jac_mat, 0, 0);\n"
-        source_file_string += "\t" + "double n1 = gsl_matrix_get(jac_mat, 0, 1);\n"
-        source_file_string += "\t" + "double n2 = gsl_matrix_get(jac_mat, 1, 0);\n"
-        source_file_string += "\t" + "double n3 = gsl_matrix_get(jac_mat, 1, 1);\n"
+        source_file_string += "\t" + "double n0 = jac_arr.flat_array[0];\n"
+        source_file_string += "\t" + "double n1 = jac_arr.flat_array[1];\n"
+        source_file_string += "\t" + "double n2 = jac_arr.flat_array[2];\n"
+        source_file_string += "\t" + "double n3 = jac_arr.flat_array[3];\n"
         source_file_string += "\t" + "double det = n0*n3 - n1*n2;\n"
-        source_file_string += "\t" + "gsl_matrix_set(jac_mat, 0, 0, n3/det);\n"
-        source_file_string += "\t" + "gsl_matrix_set(jac_mat, 0, 1, -n1/det);\n"
-        source_file_string += "\t" + "gsl_matrix_set(jac_mat, 1, 0, -n2/det);\n"
-        source_file_string += "\t" + "gsl_matrix_set(jac_mat, 1, 1, n0/det);\n"
+        source_file_string += "\t" + "jac_arr.flat_array[0] = n3/det;\n"
+        source_file_string += "\t" + "jac_arr.flat_array[1] = -n1/det;\n"
+        source_file_string += "\t" + "jac_arr.flat_array[2] = -n2/det;\n"
+        source_file_string += "\t" + "jac_arr.flat_array[3] = n0/det;\n"
 
         source_file_string += "\tva_end(args);\n\n"
-        source_file_string += "\treturn jac_mat;\n"
+        source_file_string += "\treturn jac_arr;\n"
         source_file_string += "}\n\n"
 
 # Do a batch replace here

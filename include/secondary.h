@@ -12,6 +12,7 @@
 #define MAX_NODE_COUNT 64 // This is good up to the third order hexahedral element and below
 
 // This macro defines the size of the flat static arrays that store the results during local element matrix/vector assembly
+// This also defines the storage for the FlatArray object
 #define FLAT_ARRAY_STORAGE 70
 
 enum Sec_Dimension {
@@ -40,6 +41,12 @@ enum Sec_Element_Type {
     SEC_ELE_CUBIC_QUAD,
 
 };
+
+typedef struct {
+    size_t mem_count, row_count, column_count;
+    double flat_array[FLAT_ARRAY_STORAGE];
+
+} Sec_FlatArray;
 
 struct Sec_Node {
     uint32_t node_id;
