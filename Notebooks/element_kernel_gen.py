@@ -47,10 +47,11 @@ source_file_string += r"""
 
 
 // Takes a node and stores the results in x_trans
-static void mapping_1D(const struct Sec_Node n, double* x_trans) {
-    double x_sq = n.x*n.x;
-    double y_sq = n.y*n.y;
-    double z_sq = n.z*n.z;
+static void mapping_1D(const struct Sec_Node n1, const struct Sec_Node n2, double* x_trans) {
+    double x_sq = (n2.x - n1.x)*(n2.x - n1.x);
+    double y_sq = (n2.y - n1.y)*(n2.y - n1.y);
+    double z_sq = (n2.z - n1.z)*(n2.z - n1.z);
+
 
     *x_trans = sqrt(x_sq + y_sq + z_sq);
 
@@ -76,7 +77,11 @@ source_file_string += """
  */
 
  """
-source_file_string += "gsl_permutation* _default_identity_perm = NULL;\n\n"
+source_file_string += """
+gsl_permutation* _default_identity_perm_2D = NULL;
+gsl_permutation* _default_identity_perm_3D = NULL;
+
+"""
 
 # Logic starts here
 # One-dimensional elements
@@ -94,9 +99,7 @@ for order, order_name in orders.items():
         source_file_string += sig + " {\n"
 
         # Write in the variadic boilerplate
-        source_file_string += "\t" + "va_list args;\n"
-        source_file_string += "\t" + "va_start(args, zeta);\n"
-        source_file_string += "\t" + "double l = va_arg(args, double);\n\n"
+        source_file_string += "\t" + "double l = zeta;\n\n"
 
         # Grab the shape function
         replacements, reduced = sp.cse(func)
@@ -110,7 +113,6 @@ for order, order_name in orders.items():
             rhs = sp.ccode(expr).replace(r"\lambda", "l")
             source_file_string += "\t" + f"double n_return = {rhs};\n"
 
-        source_file_string += "\tva_end(args);\n\n"
         source_file_string += "\treturn n_return;\n"
         source_file_string += "}\n\n"
 
@@ -121,9 +123,7 @@ for order, order_name in orders.items():
         source_file_string += sig + " {\n"
 
         # Write in the variadic boilerplate
-        source_file_string += "\t" + "va_list args;\n"
-        source_file_string += "\t" + "va_start(args, zeta);\n"
-        source_file_string += "\t" + "double l = va_arg(args, double);\n\n"
+        source_file_string += "\t" + "double l = zeta;\n\n"
 
         # Grab the shape function
         replacements, reduced = sp.cse(func.flat())
@@ -140,7 +140,6 @@ for order, order_name in orders.items():
         source_file_string += "\t" + "gsl_vector* return_vec = gsl_vector_alloc(1);\n"
         source_file_string += "\t" + "gsl_vector_set_all(return_vec, n_return);\n"
 
-        source_file_string += "\tva_end(args);\n\n"
         source_file_string += "\treturn return_vec;\n"
         source_file_string += "}\n\n"
 
@@ -154,15 +153,14 @@ for order, order_name in orders.items():
     source_file_string += sig + " {\n"
 
     # Write in the variadic boilerplate
-    source_file_string += "\t" + "va_list args;\n"
-    source_file_string += "\t" + "va_start(args, zeta);\n"
-    source_file_string += "\t" + "double l = va_arg(args, double);\n\n"
+    source_file_string += "\t" + "double l = zeta;\n\n"
 
     # Write in the coordinate transform functions here
     # NOTE: This is a temporary section as I will perform the mapping calculations at element-creation time at some point
-    for i in range((order + 1)):
+    source_file_string += "\t" + "double l_1 = 0;\n"
+    for i in range(1, (order + 1)):
         source_file_string += "\t" + f"double l_{i + 1};\n"
-        source_file_string += "\t" + f"mapping_1D(e->node_list[{i}], &l_{i + 1});\n"
+        source_file_string += "\t" + f"mapping_1D(e->node_list[{i - 1}], e->node_list[{i}], &l_{i + 1});\n"
 
     source_file_string += "\n"
 
@@ -181,7 +179,6 @@ for order, order_name in orders.items():
     source_file_string += "\t" + "gsl_matrix* return_mat = gsl_matrix_alloc(1, 1);\n"
     source_file_string += "\t" + "gsl_matrix_set_all(return_mat, n_return);\n"
 
-    source_file_string += "\tva_end(args);\n\n"
     source_file_string += "\treturn return_mat;\n"
     source_file_string += "}\n\n"
 
@@ -190,16 +187,13 @@ for order, order_name in orders.items():
     source_file_string += sig_inv + " {\n"
 
     # Write in the variadic boilerplate
-    source_file_string += "\t" + "va_list args;\n"
-    source_file_string += "\t" + "va_start(args, zeta);\n"
-    source_file_string += "\t" + "double l = va_arg(args, double);\n\n"
+    source_file_string += "\t" + "double l = zeta;\n\n"
 
     # Call the Jacobian function
     source_file_string += "\t" + f"gsl_matrix* jac_mat = J_o{order}_line(e, l);\n"
     source_file_string += "\t" + "double jac_value = gsl_matrix_get(jac_mat, 0, 0);\n"
     source_file_string += "\t" + "gsl_matrix_set(jac_mat, 0, 0, 1/jac_value);\n"
 
-    source_file_string += "\tva_end(args);\n\n"
     source_file_string += "\treturn jac_mat;\n"
     source_file_string += "}\n\n"
 
@@ -228,7 +222,7 @@ for ele_name, listing in element_listing.items():
             # Write in the variadic boilerplate
             source_file_string += "\t" + "va_list args;\n"
             source_file_string += "\t" + "va_start(args, zeta);\n"
-            source_file_string += "\t" + "double l1 = va_arg(args, double);\n"
+            source_file_string += "\t" + "double l1 = zeta;\n"
             source_file_string += "\t" + "double l2 = va_arg(args, double);\n\n"
 
 
@@ -257,7 +251,7 @@ for ele_name, listing in element_listing.items():
             # Write in the variadic boilerplate
             source_file_string += "\t" + "va_list args;\n"
             source_file_string += "\t" + "va_start(args, zeta);\n"
-            source_file_string += "\t" + "double l1 = va_arg(args, double);\n"
+            source_file_string += "\t" + "double l1 = zeta;\n"
             source_file_string += "\t" + "double l2 = va_arg(args, double);\n\n"
 
             # Grab the shape function
@@ -292,7 +286,7 @@ for ele_name, listing in element_listing.items():
         # Write in the variadic boilerplate
         source_file_string += "\t" + "va_list args;\n"
         source_file_string += "\t" + "va_start(args, zeta);\n"
-        source_file_string += "\t" + "double l1 = va_arg(args, double);\n"
+        source_file_string += "\t" + "double l1 = zeta;\n"
         source_file_string += "\t" + "double l2 = va_arg(args, double);\n\n"
 
         # Write in the coordinate transform functions here
@@ -337,12 +331,22 @@ for ele_name, listing in element_listing.items():
         # Write in the variadic boilerplate
         source_file_string += "\t" + "va_list args;\n"
         source_file_string += "\t" + "va_start(args, zeta);\n"
-        source_file_string += "\t" + "double l1 = va_arg(args, double);\n"
+        source_file_string += "\t" + "double l1 = zeta;\n"
         source_file_string += "\t" + "double l2 = va_arg(args, double);\n\n"
 
         # Call the Jacobian function
         source_file_string += "\t" + f"gsl_matrix* jac_mat = J_o{order}_{ele_name}(e, l1, l2);\n"
-        source_file_string += "\t" + f"gsl_linalg_LU_invx(jac_mat, _default_identity_perm);\n"
+
+        # Write in the inverse machinery
+        source_file_string += "\t" + "double n0 = gsl_matrix_get(jac_mat, 0, 0);\n"
+        source_file_string += "\t" + "double n1 = gsl_matrix_get(jac_mat, 0, 1);\n"
+        source_file_string += "\t" + "double n2 = gsl_matrix_get(jac_mat, 1, 0);\n"
+        source_file_string += "\t" + "double n3 = gsl_matrix_get(jac_mat, 1, 1);\n"
+        source_file_string += "\t" + "double det = n0*n3 - n1*n2;\n"
+        source_file_string += "\t" + "gsl_matrix_set(jac_mat, 0, 0, n3/det);\n"
+        source_file_string += "\t" + "gsl_matrix_set(jac_mat, 0, 1, -n1/det);\n"
+        source_file_string += "\t" + "gsl_matrix_set(jac_mat, 1, 0, -n2/det);\n"
+        source_file_string += "\t" + "gsl_matrix_set(jac_mat, 1, 1, n0/det);\n"
 
         source_file_string += "\tva_end(args);\n\n"
         source_file_string += "\treturn jac_mat;\n"
@@ -365,7 +369,8 @@ double {coor}_iso_general(struct Sec_Element* e, double zeta, ...) {{
     double p[3] = {{0, 0, 0}};
 
     // Iterate according to dimension number
-    for (int i = 0; i < e->dim; i++) {{
+    p[0] = zeta;
+    for (int i = 1; i < e->dim; i++) {{
         p[i] = va_arg(args, double);
     }}
 

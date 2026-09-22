@@ -16,10 +16,11 @@
 
 
 // Takes a node and stores the results in x_trans
-static void mapping_1D(const struct Sec_Node n, double* x_trans) {
-    double x_sq = n.x*n.x;
-    double y_sq = n.y*n.y;
-    double z_sq = n.z*n.z;
+static void mapping_1D(const struct Sec_Node n1, const struct Sec_Node n2, double* x_trans) {
+    double x_sq = (n2.x - n1.x)*(n2.x - n1.x);
+    double y_sq = (n2.y - n1.y)*(n2.y - n1.y);
+    double z_sq = (n2.z - n1.z)*(n2.z - n1.z);
+
 
     *x_trans = sqrt(x_sq + y_sq + z_sq);
 
@@ -41,7 +42,9 @@ static void mapping_2D(const struct Sec_Node n, double* x_trans, double* y_trans
  * `init` must be called *before anything else* when Secondary is used.
  */
 
- gsl_permutation* _default_identity_perm = NULL;
+ 
+gsl_permutation* _default_identity_perm_2D = NULL;
+gsl_permutation* _default_identity_perm_3D = NULL;
 
 
 /* One Dimensional Element Section
@@ -50,353 +53,254 @@ static void mapping_2D(const struct Sec_Node n, double* x_trans, double* y_trans
  */
 // Shape Functions - Order: Linear
 double N0_o1_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 
 	double n_return = 1.0/2.0 - 1.0/2.0*l;
-	va_end(args);
-
 	return n_return;
 }
 
 double N1_o1_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 
 	double n_return = (1.0/2.0)*l + 1.0/2.0;
-	va_end(args);
-
 	return n_return;
 }
 
 // Shape Functions Gradient (Derivative) - Order: Linear
 gsl_vector* gradN0_o1_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 
 	double n_return = -1.0/2.0;
 	gsl_vector* return_vec = gsl_vector_alloc(1);
 	gsl_vector_set_all(return_vec, n_return);
-	va_end(args);
-
 	return return_vec;
 }
 
 gsl_vector* gradN1_o1_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 
 	double n_return = 1.0/2.0;
 	gsl_vector* return_vec = gsl_vector_alloc(1);
 	gsl_vector_set_all(return_vec, n_return);
-	va_end(args);
-
 	return return_vec;
 }
 
 // Jacobian Matrix - Order: Linear
 gsl_matrix* J_o1_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
-	double l_1;
-	mapping_1D(e->node_list[0], &l_1);
+	double l_1 = 0;
 	double l_2;
-	mapping_1D(e->node_list[1], &l_2);
+	mapping_1D(e->node_list[0], e->node_list[1], &l_2);
 
 
 	double n_return = -1.0/2.0*l_1 + (1.0/2.0)*l_2;
 	gsl_matrix* return_mat = gsl_matrix_alloc(1, 1);
 	gsl_matrix_set_all(return_mat, n_return);
-	va_end(args);
-
 	return return_mat;
 }
 
 // Inverse Jacobian Matrix - Order: Linear
 gsl_matrix* Jinv_o1_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 	gsl_matrix* jac_mat = J_o1_line(e, l);
 	double jac_value = gsl_matrix_get(jac_mat, 0, 0);
 	gsl_matrix_set(jac_mat, 0, 0, 1/jac_value);
-	va_end(args);
-
 	return jac_mat;
 }
 
 // Shape Functions - Order: Quadratic
 double N0_o2_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 
 	double n_return = (1.0/2.0)*l*(l - 1);
-	va_end(args);
-
 	return n_return;
 }
 
 double N1_o2_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 
-	double n_return = 1 - pow(l, 2);
-	va_end(args);
-
+	double n_return = (1.0/2.0)*l*(l + 1);
 	return n_return;
 }
 
 double N2_o2_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 
-	double n_return = (1.0/2.0)*l*(l + 1);
-	va_end(args);
-
+	double n_return = 1 - pow(l, 2);
 	return n_return;
 }
 
 // Shape Functions Gradient (Derivative) - Order: Quadratic
 gsl_vector* gradN0_o2_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 
 	double n_return = l - 1.0/2.0;
 	gsl_vector* return_vec = gsl_vector_alloc(1);
 	gsl_vector_set_all(return_vec, n_return);
-	va_end(args);
-
 	return return_vec;
 }
 
 gsl_vector* gradN1_o2_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
-
-
-	double n_return = -2*l;
-	gsl_vector* return_vec = gsl_vector_alloc(1);
-	gsl_vector_set_all(return_vec, n_return);
-	va_end(args);
-
-	return return_vec;
-}
-
-gsl_vector* gradN2_o2_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 
 	double n_return = l + 1.0/2.0;
 	gsl_vector* return_vec = gsl_vector_alloc(1);
 	gsl_vector_set_all(return_vec, n_return);
-	va_end(args);
+	return return_vec;
+}
 
+gsl_vector* gradN2_o2_line(struct Sec_Element* e, double zeta, ...) {
+	double l = zeta;
+
+
+	double n_return = -2*l;
+	gsl_vector* return_vec = gsl_vector_alloc(1);
+	gsl_vector_set_all(return_vec, n_return);
 	return return_vec;
 }
 
 // Jacobian Matrix - Order: Quadratic
 gsl_matrix* J_o2_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
-	double l_1;
-	mapping_1D(e->node_list[0], &l_1);
+	double l_1 = 0;
 	double l_2;
-	mapping_1D(e->node_list[1], &l_2);
+	mapping_1D(e->node_list[0], e->node_list[1], &l_2);
 	double l_3;
-	mapping_1D(e->node_list[2], &l_3);
+	mapping_1D(e->node_list[1], e->node_list[2], &l_3);
 
 
-	double n_return = -2*l*l_2 + l_1*(l - 1.0/2.0) + l_3*(l + 1.0/2.0);
+	double n_return = -2*l*l_3 + l_1*(l - 1.0/2.0) + l_2*(l + 1.0/2.0);
 	gsl_matrix* return_mat = gsl_matrix_alloc(1, 1);
 	gsl_matrix_set_all(return_mat, n_return);
-	va_end(args);
-
 	return return_mat;
 }
 
 // Inverse Jacobian Matrix - Order: Quadratic
 gsl_matrix* Jinv_o2_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 	gsl_matrix* jac_mat = J_o2_line(e, l);
 	double jac_value = gsl_matrix_get(jac_mat, 0, 0);
 	gsl_matrix_set(jac_mat, 0, 0, 1/jac_value);
-	va_end(args);
-
 	return jac_mat;
 }
 
 // Shape Functions - Order: Cubic
 double N0_o3_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 
 	double n_return = -9.0/16.0*pow(l, 3) + (9.0/16.0)*pow(l, 2) + (1.0/16.0)*l - 1.0/16.0;
-	va_end(args);
-
 	return n_return;
 }
 
 double N1_o3_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 
-	double n_return = (27.0/16.0)*pow(l, 3) - 9.0/16.0*pow(l, 2) - 27.0/16.0*l + 9.0/16.0;
-	va_end(args);
-
+	double n_return = (9.0/16.0)*pow(l, 3) + (9.0/16.0)*pow(l, 2) - 1.0/16.0*l - 1.0/16.0;
 	return n_return;
 }
 
 double N2_o3_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 
-	double n_return = -27.0/16.0*pow(l, 3) - 9.0/16.0*pow(l, 2) + (27.0/16.0)*l + 9.0/16.0;
-	va_end(args);
-
+	double n_return = (27.0/16.0)*pow(l, 3) - 9.0/16.0*pow(l, 2) - 27.0/16.0*l + 9.0/16.0;
 	return n_return;
 }
 
 double N3_o3_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 
-	double n_return = (9.0/16.0)*pow(l, 3) + (1.0/16.0)*pow(l, 2) - 1.0/16.0*l - 1.0/16.0;
-	va_end(args);
-
+	double n_return = -27.0/16.0*pow(l, 3) - 9.0/16.0*pow(l, 2) + (27.0/16.0)*l + 9.0/16.0;
 	return n_return;
 }
 
 // Shape Functions Gradient (Derivative) - Order: Cubic
 gsl_vector* gradN0_o3_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 
 	double n_return = -27.0/16.0*pow(l, 2) + (9.0/8.0)*l + 1.0/16.0;
 	gsl_vector* return_vec = gsl_vector_alloc(1);
 	gsl_vector_set_all(return_vec, n_return);
-	va_end(args);
-
 	return return_vec;
 }
 
 gsl_vector* gradN1_o3_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
+
+
+	double n_return = (27.0/16.0)*pow(l, 2) + (9.0/8.0)*l - 1.0/16.0;
+	gsl_vector* return_vec = gsl_vector_alloc(1);
+	gsl_vector_set_all(return_vec, n_return);
+	return return_vec;
+}
+
+gsl_vector* gradN2_o3_line(struct Sec_Element* e, double zeta, ...) {
+	double l = zeta;
 
 
 	double n_return = (81.0/16.0)*pow(l, 2) - 9.0/8.0*l - 27.0/16.0;
 	gsl_vector* return_vec = gsl_vector_alloc(1);
 	gsl_vector_set_all(return_vec, n_return);
-	va_end(args);
-
 	return return_vec;
 }
 
-gsl_vector* gradN2_o3_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+gsl_vector* gradN3_o3_line(struct Sec_Element* e, double zeta, ...) {
+	double l = zeta;
 
 
 	double n_return = -81.0/16.0*pow(l, 2) - 9.0/8.0*l + 27.0/16.0;
 	gsl_vector* return_vec = gsl_vector_alloc(1);
 	gsl_vector_set_all(return_vec, n_return);
-	va_end(args);
-
-	return return_vec;
-}
-
-gsl_vector* gradN3_o3_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
-
-
-	double n_return = (27.0/16.0)*pow(l, 2) + (1.0/8.0)*l - 1.0/16.0;
-	gsl_vector* return_vec = gsl_vector_alloc(1);
-	gsl_vector_set_all(return_vec, n_return);
-	va_end(args);
-
 	return return_vec;
 }
 
 // Jacobian Matrix - Order: Cubic
 gsl_matrix* J_o3_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
-	double l_1;
-	mapping_1D(e->node_list[0], &l_1);
+	double l_1 = 0;
 	double l_2;
-	mapping_1D(e->node_list[1], &l_2);
+	mapping_1D(e->node_list[0], e->node_list[1], &l_2);
 	double l_3;
-	mapping_1D(e->node_list[2], &l_3);
+	mapping_1D(e->node_list[1], e->node_list[2], &l_3);
 	double l_4;
-	mapping_1D(e->node_list[3], &l_4);
+	mapping_1D(e->node_list[2], e->node_list[3], &l_4);
 
 	double x0 = (9.0/8.0)*l;
 	double x1 = pow(l, 2);
 	double x2 = (27.0/16.0)*x1;
 	double x3 = (81.0/16.0)*x1;
 
-	double n_return = l_1*(x0 - x2 + 1.0/16.0) + l_2*(-x0 + x3 - 27.0/16.0) + l_3*(-x0 - x3 + 27.0/16.0) + l_4*((1.0/8.0)*l + x2 - 1.0/16.0);
+	double n_return = l_1*(x0 - x2 + 1.0/16.0) + l_2*(x0 + x2 - 1.0/16.0) + l_3*(-x0 + x3 - 27.0/16.0) + l_4*(-x0 - x3 + 27.0/16.0);
 	gsl_matrix* return_mat = gsl_matrix_alloc(1, 1);
 	gsl_matrix_set_all(return_mat, n_return);
-	va_end(args);
-
 	return return_mat;
 }
 
 // Inverse Jacobian Matrix - Order: Cubic
 gsl_matrix* Jinv_o3_line(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l = va_arg(args, double);
+	double l = zeta;
 
 	gsl_matrix* jac_mat = J_o3_line(e, l);
 	double jac_value = gsl_matrix_get(jac_mat, 0, 0);
 	gsl_matrix_set(jac_mat, 0, 0, 1/jac_value);
-	va_end(args);
-
 	return jac_mat;
 }
 
@@ -410,7 +314,7 @@ gsl_matrix* Jinv_o3_line(struct Sec_Element* e, double zeta, ...) {
 double N0_o1_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -423,7 +327,7 @@ double N0_o1_tria(struct Sec_Element* e, double zeta, ...) {
 double N1_o1_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -436,7 +340,7 @@ double N1_o1_tria(struct Sec_Element* e, double zeta, ...) {
 double N2_o1_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -450,7 +354,7 @@ double N2_o1_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN0_o1_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -467,7 +371,7 @@ gsl_vector* gradN0_o1_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN1_o1_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -484,7 +388,7 @@ gsl_vector* gradN1_o1_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN2_o1_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -502,7 +406,7 @@ gsl_vector* gradN2_o1_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_matrix* J_o1_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double l_1, e_1;
@@ -534,11 +438,19 @@ gsl_matrix* J_o1_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_matrix* Jinv_o1_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	gsl_matrix* jac_mat = J_o1_tria(e, l1, l2);
-	gsl_linalg_LU_invx(jac_mat, _default_identity_perm);
+	double n0 = gsl_matrix_get(jac_mat, 0, 0);
+	double n1 = gsl_matrix_get(jac_mat, 0, 1);
+	double n2 = gsl_matrix_get(jac_mat, 1, 0);
+	double n3 = gsl_matrix_get(jac_mat, 1, 1);
+	double det = n0*n3 - n1*n2;
+	gsl_matrix_set(jac_mat, 0, 0, n3/det);
+	gsl_matrix_set(jac_mat, 0, 1, -n1/det);
+	gsl_matrix_set(jac_mat, 1, 0, -n2/det);
+	gsl_matrix_set(jac_mat, 1, 1, n0/det);
 	va_end(args);
 
 	return jac_mat;
@@ -548,7 +460,7 @@ gsl_matrix* Jinv_o1_tria(struct Sec_Element* e, double zeta, ...) {
 double N0_o2_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -561,11 +473,11 @@ double N0_o2_tria(struct Sec_Element* e, double zeta, ...) {
 double N1_o2_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
-	double n_return = l2*(2*l1 - 1);
+	double n_return = l2*(2*l2 - 1);
 	va_end(args);
 
 	return n_return;
@@ -574,7 +486,7 @@ double N1_o2_tria(struct Sec_Element* e, double zeta, ...) {
 double N2_o2_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -587,7 +499,7 @@ double N2_o2_tria(struct Sec_Element* e, double zeta, ...) {
 double N3_o2_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -600,7 +512,7 @@ double N3_o2_tria(struct Sec_Element* e, double zeta, ...) {
 double N4_o2_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -613,7 +525,7 @@ double N4_o2_tria(struct Sec_Element* e, double zeta, ...) {
 double N5_o2_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -627,7 +539,7 @@ double N5_o2_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN0_o2_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -644,12 +556,12 @@ gsl_vector* gradN0_o2_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN1_o2_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
-	double n0 = 2*l2;
-	double n1 = 2*l1 - 1;
+	double n0 = 0;
+	double n1 = 4*l2 - 1;
 	gsl_vector* return_vec = gsl_vector_alloc(2);
 	gsl_vector_set(return_vec, 0, n0);
 	gsl_vector_set(return_vec, 1, n1);
@@ -661,7 +573,7 @@ gsl_vector* gradN1_o2_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN2_o2_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = 4*l1 + 4*l2 - 3;
@@ -679,7 +591,7 @@ gsl_vector* gradN2_o2_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN3_o2_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -696,7 +608,7 @@ gsl_vector* gradN3_o2_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN4_o2_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -713,7 +625,7 @@ gsl_vector* gradN4_o2_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN5_o2_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -731,7 +643,7 @@ gsl_vector* gradN5_o2_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_matrix* J_o2_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double l_1, e_1;
@@ -748,21 +660,20 @@ gsl_matrix* J_o2_tria(struct Sec_Element* e, double zeta, ...) {
 	mapping_2D(e->node_list[5], &l_6, &e_6);
 
 
-	double x0 = 2*l2;
-	double x1 = 4*l2;
-	double x2 = 4*l1;
-	double x3 = x2 - 1;
-	double x4 = x1 + x2 - 3;
-	double x5 = l_3*x4;
-	double x6 = -8*l1 - x1 + 4;
-	double x7 = e_3*x4;
-	double x8 = 2*l1 - 1;
-	double x9 = -8*l2 - x2 + 4;
+	double x0 = 4*l2;
+	double x1 = 4*l1;
+	double x2 = x1 - 1;
+	double x3 = x0 + x1 - 3;
+	double x4 = l_3*x3;
+	double x5 = -8*l1 - x0 + 4;
+	double x6 = e_3*x3;
+	double x7 = x0 - 1;
+	double x8 = -8*l2 - x1 + 4;
 
-	double n0 = l_1*x3 + l_2*x0 + l_4*x1 - l_5*x1 + l_6*x6 + x5;
-	double n1 = e_1*x3 + e_2*x0 + e_4*x1 - e_5*x1 + e_6*x6 + x7;
-	double n2 = l_2*x8 + l_4*x2 + l_5*x9 - l_6*x2 + x5;
-	double n3 = e_2*x8 + e_4*x2 + e_5*x9 - e_6*x2 + x7;
+	double n0 = l_1*x2 + l_4*x0 - l_5*x0 + l_6*x5 + x4;
+	double n1 = e_1*x2 + e_4*x0 - e_5*x0 + e_6*x5 + x6;
+	double n2 = l_2*x7 + l_4*x1 + l_5*x8 - l_6*x1 + x4;
+	double n3 = e_2*x7 + e_4*x1 + e_5*x8 - e_6*x1 + x6;
 	gsl_matrix* return_mat = gsl_matrix_alloc(2, 2);
 	gsl_matrix_set(return_mat, 0, 0, n0);
 	gsl_matrix_set(return_mat, 0, 1, n1);
@@ -777,11 +688,19 @@ gsl_matrix* J_o2_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_matrix* Jinv_o2_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	gsl_matrix* jac_mat = J_o2_tria(e, l1, l2);
-	gsl_linalg_LU_invx(jac_mat, _default_identity_perm);
+	double n0 = gsl_matrix_get(jac_mat, 0, 0);
+	double n1 = gsl_matrix_get(jac_mat, 0, 1);
+	double n2 = gsl_matrix_get(jac_mat, 1, 0);
+	double n3 = gsl_matrix_get(jac_mat, 1, 1);
+	double det = n0*n3 - n1*n2;
+	gsl_matrix_set(jac_mat, 0, 0, n3/det);
+	gsl_matrix_set(jac_mat, 0, 1, -n1/det);
+	gsl_matrix_set(jac_mat, 1, 0, -n2/det);
+	gsl_matrix_set(jac_mat, 1, 1, n0/det);
 	va_end(args);
 
 	return jac_mat;
@@ -791,7 +710,7 @@ gsl_matrix* Jinv_o2_tria(struct Sec_Element* e, double zeta, ...) {
 double N0_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -804,7 +723,7 @@ double N0_o3_tria(struct Sec_Element* e, double zeta, ...) {
 double N1_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -817,7 +736,7 @@ double N1_o3_tria(struct Sec_Element* e, double zeta, ...) {
 double N2_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = l1 + l2;
@@ -831,7 +750,7 @@ double N2_o3_tria(struct Sec_Element* e, double zeta, ...) {
 double N3_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -844,7 +763,7 @@ double N3_o3_tria(struct Sec_Element* e, double zeta, ...) {
 double N4_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -857,7 +776,7 @@ double N4_o3_tria(struct Sec_Element* e, double zeta, ...) {
 double N5_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -870,7 +789,7 @@ double N5_o3_tria(struct Sec_Element* e, double zeta, ...) {
 double N6_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = l1 + l2;
@@ -884,7 +803,7 @@ double N6_o3_tria(struct Sec_Element* e, double zeta, ...) {
 double N7_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = l1 + l2;
@@ -898,7 +817,7 @@ double N7_o3_tria(struct Sec_Element* e, double zeta, ...) {
 double N8_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -911,7 +830,7 @@ double N8_o3_tria(struct Sec_Element* e, double zeta, ...) {
 double N9_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -925,7 +844,7 @@ double N9_o3_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN0_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = l1 - 2.0/3.0;
@@ -945,7 +864,7 @@ gsl_vector* gradN0_o3_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN1_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = l2 - 2.0/3.0;
@@ -965,7 +884,7 @@ gsl_vector* gradN1_o3_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN2_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = -9.0/2.0*l1 - 9.0/2.0*l2 + 9.0/2.0;
@@ -987,7 +906,7 @@ gsl_vector* gradN2_o3_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN3_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = (27.0/2.0)*l2;
@@ -1006,7 +925,7 @@ gsl_vector* gradN3_o3_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN4_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = l2 - 1.0/3.0;
@@ -1025,7 +944,7 @@ gsl_vector* gradN4_o3_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN5_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = l2 - 1.0/3.0;
@@ -1046,7 +965,7 @@ gsl_vector* gradN5_o3_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN6_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = l1 + l2;
@@ -1068,7 +987,7 @@ gsl_vector* gradN6_o3_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN7_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = l1 + l2;
@@ -1090,7 +1009,7 @@ gsl_vector* gradN7_o3_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN8_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = l1 - 1.0/3.0;
@@ -1111,7 +1030,7 @@ gsl_vector* gradN8_o3_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN9_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = 27*l1*l2;
@@ -1131,7 +1050,7 @@ gsl_vector* gradN9_o3_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_matrix* J_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double l_1, e_1;
@@ -1212,11 +1131,19 @@ gsl_matrix* J_o3_tria(struct Sec_Element* e, double zeta, ...) {
 gsl_matrix* Jinv_o3_tria(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	gsl_matrix* jac_mat = J_o3_tria(e, l1, l2);
-	gsl_linalg_LU_invx(jac_mat, _default_identity_perm);
+	double n0 = gsl_matrix_get(jac_mat, 0, 0);
+	double n1 = gsl_matrix_get(jac_mat, 0, 1);
+	double n2 = gsl_matrix_get(jac_mat, 1, 0);
+	double n3 = gsl_matrix_get(jac_mat, 1, 1);
+	double det = n0*n3 - n1*n2;
+	gsl_matrix_set(jac_mat, 0, 0, n3/det);
+	gsl_matrix_set(jac_mat, 0, 1, -n1/det);
+	gsl_matrix_set(jac_mat, 1, 0, -n2/det);
+	gsl_matrix_set(jac_mat, 1, 1, n0/det);
 	va_end(args);
 
 	return jac_mat;
@@ -1226,7 +1153,7 @@ gsl_matrix* Jinv_o3_tria(struct Sec_Element* e, double zeta, ...) {
 double N0_o1_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1239,7 +1166,7 @@ double N0_o1_quad(struct Sec_Element* e, double zeta, ...) {
 double N1_o1_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1252,20 +1179,7 @@ double N1_o1_quad(struct Sec_Element* e, double zeta, ...) {
 double N2_o1_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
-	double l2 = va_arg(args, double);
-
-
-	double n_return = (1.0/2.0 - 1.0/2.0*l1)*((1.0/2.0)*l2 + 1.0/2.0);
-	va_end(args);
-
-	return n_return;
-}
-
-double N3_o1_quad(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1275,11 +1189,24 @@ double N3_o1_quad(struct Sec_Element* e, double zeta, ...) {
 	return n_return;
 }
 
+double N3_o1_quad(struct Sec_Element* e, double zeta, ...) {
+	va_list args;
+	va_start(args, zeta);
+	double l1 = zeta;
+	double l2 = va_arg(args, double);
+
+
+	double n_return = (1.0/2.0 - 1.0/2.0*l1)*((1.0/2.0)*l2 + 1.0/2.0);
+	va_end(args);
+
+	return n_return;
+}
+
 // Shape Functions Gradient (Derivative) - Order: Linear
 gsl_vector* gradN0_o1_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1296,7 +1223,7 @@ gsl_vector* gradN0_o1_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN1_o1_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1313,24 +1240,7 @@ gsl_vector* gradN1_o1_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN2_o1_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
-	double l2 = va_arg(args, double);
-
-
-	double n0 = -1.0/4.0*l2 - 1.0/4.0;
-	double n1 = 1.0/4.0 - 1.0/4.0*l1;
-	gsl_vector* return_vec = gsl_vector_alloc(2);
-	gsl_vector_set(return_vec, 0, n0);
-	gsl_vector_set(return_vec, 1, n1);
-	va_end(args);
-
-	return return_vec;
-}
-
-gsl_vector* gradN3_o1_quad(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1344,11 +1254,28 @@ gsl_vector* gradN3_o1_quad(struct Sec_Element* e, double zeta, ...) {
 	return return_vec;
 }
 
+gsl_vector* gradN3_o1_quad(struct Sec_Element* e, double zeta, ...) {
+	va_list args;
+	va_start(args, zeta);
+	double l1 = zeta;
+	double l2 = va_arg(args, double);
+
+
+	double n0 = -1.0/4.0*l2 - 1.0/4.0;
+	double n1 = 1.0/4.0 - 1.0/4.0*l1;
+	gsl_vector* return_vec = gsl_vector_alloc(2);
+	gsl_vector_set(return_vec, 0, n0);
+	gsl_vector_set(return_vec, 1, n1);
+	va_end(args);
+
+	return return_vec;
+}
+
 // Jacobian Matrix - Order: Linear
 gsl_matrix* J_o1_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double l_1, e_1;
@@ -1372,10 +1299,10 @@ gsl_matrix* J_o1_quad(struct Sec_Element* e, double zeta, ...) {
 	double x8 = -x7;
 	double x9 = -x6;
 
-	double n0 = l_1*x1 + l_2*x2 + l_3*x4 + l_4*x3;
-	double n1 = e_1*x1 + e_2*x2 + e_3*x4 + e_4*x3;
-	double n2 = l_1*x6 + l_2*x8 + l_3*x9 + l_4*x7;
-	double n3 = e_1*x6 + e_2*x8 + e_3*x9 + e_4*x7;
+	double n0 = l_1*x1 + l_2*x2 + l_3*x3 + l_4*x4;
+	double n1 = e_1*x1 + e_2*x2 + e_3*x3 + e_4*x4;
+	double n2 = l_1*x6 + l_2*x8 + l_3*x7 + l_4*x9;
+	double n3 = e_1*x6 + e_2*x8 + e_3*x7 + e_4*x9;
 	gsl_matrix* return_mat = gsl_matrix_alloc(2, 2);
 	gsl_matrix_set(return_mat, 0, 0, n0);
 	gsl_matrix_set(return_mat, 0, 1, n1);
@@ -1390,11 +1317,19 @@ gsl_matrix* J_o1_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_matrix* Jinv_o1_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	gsl_matrix* jac_mat = J_o1_quad(e, l1, l2);
-	gsl_linalg_LU_invx(jac_mat, _default_identity_perm);
+	double n0 = gsl_matrix_get(jac_mat, 0, 0);
+	double n1 = gsl_matrix_get(jac_mat, 0, 1);
+	double n2 = gsl_matrix_get(jac_mat, 1, 0);
+	double n3 = gsl_matrix_get(jac_mat, 1, 1);
+	double det = n0*n3 - n1*n2;
+	gsl_matrix_set(jac_mat, 0, 0, n3/det);
+	gsl_matrix_set(jac_mat, 0, 1, -n1/det);
+	gsl_matrix_set(jac_mat, 1, 0, -n2/det);
+	gsl_matrix_set(jac_mat, 1, 1, n0/det);
 	va_end(args);
 
 	return jac_mat;
@@ -1404,7 +1339,7 @@ gsl_matrix* Jinv_o1_quad(struct Sec_Element* e, double zeta, ...) {
 double N0_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1417,7 +1352,7 @@ double N0_o2_quad(struct Sec_Element* e, double zeta, ...) {
 double N1_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1430,7 +1365,7 @@ double N1_o2_quad(struct Sec_Element* e, double zeta, ...) {
 double N2_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1443,7 +1378,7 @@ double N2_o2_quad(struct Sec_Element* e, double zeta, ...) {
 double N3_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1456,7 +1391,7 @@ double N3_o2_quad(struct Sec_Element* e, double zeta, ...) {
 double N4_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1469,7 +1404,7 @@ double N4_o2_quad(struct Sec_Element* e, double zeta, ...) {
 double N5_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1482,7 +1417,7 @@ double N5_o2_quad(struct Sec_Element* e, double zeta, ...) {
 double N6_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1495,7 +1430,7 @@ double N6_o2_quad(struct Sec_Element* e, double zeta, ...) {
 double N7_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1508,7 +1443,7 @@ double N7_o2_quad(struct Sec_Element* e, double zeta, ...) {
 double N8_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1522,7 +1457,7 @@ double N8_o2_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN0_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = l2 - 1;
@@ -1543,7 +1478,7 @@ gsl_vector* gradN0_o2_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN1_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = l2 - 1;
@@ -1564,7 +1499,7 @@ gsl_vector* gradN1_o2_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN2_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = l2 + 1;
@@ -1585,7 +1520,7 @@ gsl_vector* gradN2_o2_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN3_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = l2 + 1;
@@ -1606,7 +1541,7 @@ gsl_vector* gradN3_o2_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN4_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = l2 - 1;
@@ -1625,7 +1560,7 @@ gsl_vector* gradN4_o2_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN5_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = 1.0/2.0 - 1.0/2.0*pow(l2, 2);
@@ -1644,7 +1579,7 @@ gsl_vector* gradN5_o2_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN6_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = l2 + 1;
@@ -1663,7 +1598,7 @@ gsl_vector* gradN6_o2_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN7_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = 1.0/2.0 - 1.0/2.0*pow(l2, 2);
@@ -1682,7 +1617,7 @@ gsl_vector* gradN7_o2_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN8_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1700,7 +1635,7 @@ gsl_vector* gradN8_o2_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_matrix* J_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double l_1, e_1;
@@ -1784,11 +1719,19 @@ gsl_matrix* J_o2_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_matrix* Jinv_o2_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	gsl_matrix* jac_mat = J_o2_quad(e, l1, l2);
-	gsl_linalg_LU_invx(jac_mat, _default_identity_perm);
+	double n0 = gsl_matrix_get(jac_mat, 0, 0);
+	double n1 = gsl_matrix_get(jac_mat, 0, 1);
+	double n2 = gsl_matrix_get(jac_mat, 1, 0);
+	double n3 = gsl_matrix_get(jac_mat, 1, 1);
+	double det = n0*n3 - n1*n2;
+	gsl_matrix_set(jac_mat, 0, 0, n3/det);
+	gsl_matrix_set(jac_mat, 0, 1, -n1/det);
+	gsl_matrix_set(jac_mat, 1, 0, -n2/det);
+	gsl_matrix_set(jac_mat, 1, 1, n0/det);
 	va_end(args);
 
 	return jac_mat;
@@ -1798,7 +1741,7 @@ gsl_matrix* Jinv_o2_quad(struct Sec_Element* e, double zeta, ...) {
 double N0_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1811,7 +1754,46 @@ double N0_o3_quad(struct Sec_Element* e, double zeta, ...) {
 double N1_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
+	double l2 = va_arg(args, double);
+
+
+	double n_return = ((9.0/16.0)*pow(l1, 3) + (9.0/16.0)*pow(l1, 2) - 1.0/16.0*l1 - 1.0/16.0)*(-9.0/16.0*pow(l2, 3) + (9.0/16.0)*pow(l2, 2) + (1.0/16.0)*l2 - 1.0/16.0);
+	va_end(args);
+
+	return n_return;
+}
+
+double N2_o3_quad(struct Sec_Element* e, double zeta, ...) {
+	va_list args;
+	va_start(args, zeta);
+	double l1 = zeta;
+	double l2 = va_arg(args, double);
+
+
+	double n_return = ((9.0/16.0)*pow(l1, 3) + (9.0/16.0)*pow(l1, 2) - 1.0/16.0*l1 - 1.0/16.0)*((9.0/16.0)*pow(l2, 3) + (9.0/16.0)*pow(l2, 2) - 1.0/16.0*l2 - 1.0/16.0);
+	va_end(args);
+
+	return n_return;
+}
+
+double N3_o3_quad(struct Sec_Element* e, double zeta, ...) {
+	va_list args;
+	va_start(args, zeta);
+	double l1 = zeta;
+	double l2 = va_arg(args, double);
+
+
+	double n_return = (-9.0/16.0*pow(l1, 3) + (9.0/16.0)*pow(l1, 2) + (1.0/16.0)*l1 - 1.0/16.0)*((9.0/16.0)*pow(l2, 3) + (9.0/16.0)*pow(l2, 2) - 1.0/16.0*l2 - 1.0/16.0);
+	va_end(args);
+
+	return n_return;
+}
+
+double N4_o3_quad(struct Sec_Element* e, double zeta, ...) {
+	va_list args;
+	va_start(args, zeta);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1821,36 +1803,10 @@ double N1_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	return n_return;
 }
 
-double N2_o3_quad(struct Sec_Element* e, double zeta, ...) {
+double N5_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
-	double l2 = va_arg(args, double);
-
-
-	double n_return = ((27.0/16.0)*pow(l1, 3) - 9.0/16.0*pow(l1, 2) - 27.0/16.0*l1 + 9.0/16.0)*((27.0/16.0)*pow(l2, 3) - 9.0/16.0*pow(l2, 2) - 27.0/16.0*l2 + 9.0/16.0);
-	va_end(args);
-
-	return n_return;
-}
-
-double N3_o3_quad(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l1 = va_arg(args, double);
-	double l2 = va_arg(args, double);
-
-
-	double n_return = (-9.0/16.0*pow(l1, 3) + (9.0/16.0)*pow(l1, 2) + (1.0/16.0)*l1 - 1.0/16.0)*((27.0/16.0)*pow(l2, 3) - 9.0/16.0*pow(l2, 2) - 27.0/16.0*l2 + 9.0/16.0);
-	va_end(args);
-
-	return n_return;
-}
-
-double N4_o3_quad(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1860,27 +1816,14 @@ double N4_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	return n_return;
 }
 
-double N5_o3_quad(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l1 = va_arg(args, double);
-	double l2 = va_arg(args, double);
-
-
-	double n_return = ((9.0/16.0)*pow(l1, 3) + (1.0/16.0)*pow(l1, 2) - 1.0/16.0*l1 - 1.0/16.0)*(-9.0/16.0*pow(l2, 3) + (9.0/16.0)*pow(l2, 2) + (1.0/16.0)*l2 - 1.0/16.0);
-	va_end(args);
-
-	return n_return;
-}
-
 double N6_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
-	double n_return = ((27.0/16.0)*pow(l1, 3) - 9.0/16.0*pow(l1, 2) - 27.0/16.0*l1 + 9.0/16.0)*(-27.0/16.0*pow(l2, 3) - 9.0/16.0*pow(l2, 2) + (27.0/16.0)*l2 + 9.0/16.0);
+	double n_return = ((9.0/16.0)*pow(l1, 3) + (9.0/16.0)*pow(l1, 2) - 1.0/16.0*l1 - 1.0/16.0)*((27.0/16.0)*pow(l2, 3) - 9.0/16.0*pow(l2, 2) - 27.0/16.0*l2 + 9.0/16.0);
 	va_end(args);
 
 	return n_return;
@@ -1889,11 +1832,11 @@ double N6_o3_quad(struct Sec_Element* e, double zeta, ...) {
 double N7_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
-	double n_return = ((27.0/16.0)*pow(l1, 3) - 9.0/16.0*pow(l1, 2) - 27.0/16.0*l1 + 9.0/16.0)*((9.0/16.0)*pow(l2, 3) + (1.0/16.0)*pow(l2, 2) - 1.0/16.0*l2 - 1.0/16.0);
+	double n_return = ((9.0/16.0)*pow(l1, 3) + (9.0/16.0)*pow(l1, 2) - 1.0/16.0*l1 - 1.0/16.0)*(-27.0/16.0*pow(l2, 3) - 9.0/16.0*pow(l2, 2) + (27.0/16.0)*l2 + 9.0/16.0);
 	va_end(args);
 
 	return n_return;
@@ -1902,11 +1845,11 @@ double N7_o3_quad(struct Sec_Element* e, double zeta, ...) {
 double N8_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
-	double n_return = ((9.0/16.0)*pow(l1, 3) + (1.0/16.0)*pow(l1, 2) - 1.0/16.0*l1 - 1.0/16.0)*((27.0/16.0)*pow(l2, 3) - 9.0/16.0*pow(l2, 2) - 27.0/16.0*l2 + 9.0/16.0);
+	double n_return = (-27.0/16.0*pow(l1, 3) - 9.0/16.0*pow(l1, 2) + (27.0/16.0)*l1 + 9.0/16.0)*((9.0/16.0)*pow(l2, 3) + (9.0/16.0)*pow(l2, 2) - 1.0/16.0*l2 - 1.0/16.0);
 	va_end(args);
 
 	return n_return;
@@ -1915,11 +1858,11 @@ double N8_o3_quad(struct Sec_Element* e, double zeta, ...) {
 double N9_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
-	double n_return = (-27.0/16.0*pow(l1, 3) - 9.0/16.0*pow(l1, 2) + (27.0/16.0)*l1 + 9.0/16.0)*((27.0/16.0)*pow(l2, 3) - 9.0/16.0*pow(l2, 2) - 27.0/16.0*l2 + 9.0/16.0);
+	double n_return = ((27.0/16.0)*pow(l1, 3) - 9.0/16.0*pow(l1, 2) - 27.0/16.0*l1 + 9.0/16.0)*((9.0/16.0)*pow(l2, 3) + (9.0/16.0)*pow(l2, 2) - 1.0/16.0*l2 - 1.0/16.0);
 	va_end(args);
 
 	return n_return;
@@ -1928,20 +1871,7 @@ double N9_o3_quad(struct Sec_Element* e, double zeta, ...) {
 double N10_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
-	double l2 = va_arg(args, double);
-
-
-	double n_return = (-9.0/16.0*pow(l1, 3) + (9.0/16.0)*pow(l1, 2) + (1.0/16.0)*l1 - 1.0/16.0)*((9.0/16.0)*pow(l2, 3) + (1.0/16.0)*pow(l2, 2) - 1.0/16.0*l2 - 1.0/16.0);
-	va_end(args);
-
-	return n_return;
-}
-
-double N11_o3_quad(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1951,10 +1881,49 @@ double N11_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	return n_return;
 }
 
+double N11_o3_quad(struct Sec_Element* e, double zeta, ...) {
+	va_list args;
+	va_start(args, zeta);
+	double l1 = zeta;
+	double l2 = va_arg(args, double);
+
+
+	double n_return = (-9.0/16.0*pow(l1, 3) + (9.0/16.0)*pow(l1, 2) + (1.0/16.0)*l1 - 1.0/16.0)*((27.0/16.0)*pow(l2, 3) - 9.0/16.0*pow(l2, 2) - 27.0/16.0*l2 + 9.0/16.0);
+	va_end(args);
+
+	return n_return;
+}
+
 double N12_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
+	double l2 = va_arg(args, double);
+
+
+	double n_return = ((27.0/16.0)*pow(l1, 3) - 9.0/16.0*pow(l1, 2) - 27.0/16.0*l1 + 9.0/16.0)*((27.0/16.0)*pow(l2, 3) - 9.0/16.0*pow(l2, 2) - 27.0/16.0*l2 + 9.0/16.0);
+	va_end(args);
+
+	return n_return;
+}
+
+double N13_o3_quad(struct Sec_Element* e, double zeta, ...) {
+	va_list args;
+	va_start(args, zeta);
+	double l1 = zeta;
+	double l2 = va_arg(args, double);
+
+
+	double n_return = (-27.0/16.0*pow(l1, 3) - 9.0/16.0*pow(l1, 2) + (27.0/16.0)*l1 + 9.0/16.0)*((27.0/16.0)*pow(l2, 3) - 9.0/16.0*pow(l2, 2) - 27.0/16.0*l2 + 9.0/16.0);
+	va_end(args);
+
+	return n_return;
+}
+
+double N14_o3_quad(struct Sec_Element* e, double zeta, ...) {
+	va_list args;
+	va_start(args, zeta);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
@@ -1964,40 +1933,14 @@ double N12_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	return n_return;
 }
 
-double N13_o3_quad(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l1 = va_arg(args, double);
-	double l2 = va_arg(args, double);
-
-
-	double n_return = ((9.0/16.0)*pow(l1, 3) + (1.0/16.0)*pow(l1, 2) - 1.0/16.0*l1 - 1.0/16.0)*(-27.0/16.0*pow(l2, 3) - 9.0/16.0*pow(l2, 2) + (27.0/16.0)*l2 + 9.0/16.0);
-	va_end(args);
-
-	return n_return;
-}
-
-double N14_o3_quad(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l1 = va_arg(args, double);
-	double l2 = va_arg(args, double);
-
-
-	double n_return = ((9.0/16.0)*pow(l1, 3) + (1.0/16.0)*pow(l1, 2) - 1.0/16.0*l1 - 1.0/16.0)*((9.0/16.0)*pow(l2, 3) + (1.0/16.0)*pow(l2, 2) - 1.0/16.0*l2 - 1.0/16.0);
-	va_end(args);
-
-	return n_return;
-}
-
 double N15_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 
-	double n_return = (-27.0/16.0*pow(l1, 3) - 9.0/16.0*pow(l1, 2) + (27.0/16.0)*l1 + 9.0/16.0)*((9.0/16.0)*pow(l2, 3) + (1.0/16.0)*pow(l2, 2) - 1.0/16.0*l2 - 1.0/16.0);
+	double n_return = ((27.0/16.0)*pow(l1, 3) - 9.0/16.0*pow(l1, 2) - 27.0/16.0*l1 + 9.0/16.0)*(-27.0/16.0*pow(l2, 3) - 9.0/16.0*pow(l2, 2) + (27.0/16.0)*l2 + 9.0/16.0);
 	va_end(args);
 
 	return n_return;
@@ -2007,7 +1950,7 @@ double N15_o3_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN0_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = pow(l1, 2);
@@ -2026,7 +1969,64 @@ gsl_vector* gradN0_o3_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN1_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
+	double l2 = va_arg(args, double);
+
+	double x0 = pow(l1, 2);
+	double x1 = pow(l2, 2);
+
+	double n0 = ((9.0/8.0)*l1 + (27.0/16.0)*x0 - 1.0/16.0)*(-9.0/16.0*pow(l2, 3) + (1.0/16.0)*l2 + (9.0/16.0)*x1 - 1.0/16.0);
+	double n1 = ((9.0/8.0)*l2 - 27.0/16.0*x1 + 1.0/16.0)*((9.0/16.0)*pow(l1, 3) - 1.0/16.0*l1 + (9.0/16.0)*x0 - 1.0/16.0);
+	gsl_vector* return_vec = gsl_vector_alloc(2);
+	gsl_vector_set(return_vec, 0, n0);
+	gsl_vector_set(return_vec, 1, n1);
+	va_end(args);
+
+	return return_vec;
+}
+
+gsl_vector* gradN2_o3_quad(struct Sec_Element* e, double zeta, ...) {
+	va_list args;
+	va_start(args, zeta);
+	double l1 = zeta;
+	double l2 = va_arg(args, double);
+
+	double x0 = pow(l1, 2);
+	double x1 = pow(l2, 2);
+
+	double n0 = ((9.0/8.0)*l1 + (27.0/16.0)*x0 - 1.0/16.0)*((9.0/16.0)*pow(l2, 3) - 1.0/16.0*l2 + (9.0/16.0)*x1 - 1.0/16.0);
+	double n1 = ((9.0/8.0)*l2 + (27.0/16.0)*x1 - 1.0/16.0)*((9.0/16.0)*pow(l1, 3) - 1.0/16.0*l1 + (9.0/16.0)*x0 - 1.0/16.0);
+	gsl_vector* return_vec = gsl_vector_alloc(2);
+	gsl_vector_set(return_vec, 0, n0);
+	gsl_vector_set(return_vec, 1, n1);
+	va_end(args);
+
+	return return_vec;
+}
+
+gsl_vector* gradN3_o3_quad(struct Sec_Element* e, double zeta, ...) {
+	va_list args;
+	va_start(args, zeta);
+	double l1 = zeta;
+	double l2 = va_arg(args, double);
+
+	double x0 = pow(l1, 2);
+	double x1 = pow(l2, 2);
+
+	double n0 = ((9.0/8.0)*l1 - 27.0/16.0*x0 + 1.0/16.0)*((9.0/16.0)*pow(l2, 3) - 1.0/16.0*l2 + (9.0/16.0)*x1 - 1.0/16.0);
+	double n1 = ((9.0/8.0)*l2 + (27.0/16.0)*x1 - 1.0/16.0)*(-9.0/16.0*pow(l1, 3) + (1.0/16.0)*l1 + (9.0/16.0)*x0 - 1.0/16.0);
+	gsl_vector* return_vec = gsl_vector_alloc(2);
+	gsl_vector_set(return_vec, 0, n0);
+	gsl_vector_set(return_vec, 1, n1);
+	va_end(args);
+
+	return return_vec;
+}
+
+gsl_vector* gradN4_o3_quad(struct Sec_Element* e, double zeta, ...) {
+	va_list args;
+	va_start(args, zeta);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = pow(l1, 2);
@@ -2042,48 +2042,10 @@ gsl_vector* gradN1_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	return return_vec;
 }
 
-gsl_vector* gradN2_o3_quad(struct Sec_Element* e, double zeta, ...) {
+gsl_vector* gradN5_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
-	double l2 = va_arg(args, double);
-
-	double x0 = pow(l1, 2);
-	double x1 = pow(l2, 2);
-
-	double n0 = (-9.0/8.0*l1 + (81.0/16.0)*x0 - 27.0/16.0)*((27.0/16.0)*pow(l2, 3) - 27.0/16.0*l2 - 9.0/16.0*x1 + 9.0/16.0);
-	double n1 = (-9.0/8.0*l2 + (81.0/16.0)*x1 - 27.0/16.0)*((27.0/16.0)*pow(l1, 3) - 27.0/16.0*l1 - 9.0/16.0*x0 + 9.0/16.0);
-	gsl_vector* return_vec = gsl_vector_alloc(2);
-	gsl_vector_set(return_vec, 0, n0);
-	gsl_vector_set(return_vec, 1, n1);
-	va_end(args);
-
-	return return_vec;
-}
-
-gsl_vector* gradN3_o3_quad(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l1 = va_arg(args, double);
-	double l2 = va_arg(args, double);
-
-	double x0 = pow(l1, 2);
-	double x1 = pow(l2, 2);
-
-	double n0 = ((9.0/8.0)*l1 - 27.0/16.0*x0 + 1.0/16.0)*((27.0/16.0)*pow(l2, 3) - 27.0/16.0*l2 - 9.0/16.0*x1 + 9.0/16.0);
-	double n1 = (-9.0/8.0*l2 + (81.0/16.0)*x1 - 27.0/16.0)*(-9.0/16.0*pow(l1, 3) + (1.0/16.0)*l1 + (9.0/16.0)*x0 - 1.0/16.0);
-	gsl_vector* return_vec = gsl_vector_alloc(2);
-	gsl_vector_set(return_vec, 0, n0);
-	gsl_vector_set(return_vec, 1, n1);
-	va_end(args);
-
-	return return_vec;
-}
-
-gsl_vector* gradN4_o3_quad(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = pow(l1, 2);
@@ -2099,36 +2061,17 @@ gsl_vector* gradN4_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	return return_vec;
 }
 
-gsl_vector* gradN5_o3_quad(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l1 = va_arg(args, double);
-	double l2 = va_arg(args, double);
-
-	double x0 = pow(l1, 2);
-	double x1 = pow(l2, 2);
-
-	double n0 = ((1.0/8.0)*l1 + (27.0/16.0)*x0 - 1.0/16.0)*(-9.0/16.0*pow(l2, 3) + (1.0/16.0)*l2 + (9.0/16.0)*x1 - 1.0/16.0);
-	double n1 = ((9.0/8.0)*l2 - 27.0/16.0*x1 + 1.0/16.0)*((9.0/16.0)*pow(l1, 3) - 1.0/16.0*l1 + (1.0/16.0)*x0 - 1.0/16.0);
-	gsl_vector* return_vec = gsl_vector_alloc(2);
-	gsl_vector_set(return_vec, 0, n0);
-	gsl_vector_set(return_vec, 1, n1);
-	va_end(args);
-
-	return return_vec;
-}
-
 gsl_vector* gradN6_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = pow(l1, 2);
 	double x1 = pow(l2, 2);
 
-	double n0 = (-9.0/8.0*l1 + (81.0/16.0)*x0 - 27.0/16.0)*(-27.0/16.0*pow(l2, 3) + (27.0/16.0)*l2 - 9.0/16.0*x1 + 9.0/16.0);
-	double n1 = (-9.0/8.0*l2 - 81.0/16.0*x1 + 27.0/16.0)*((27.0/16.0)*pow(l1, 3) - 27.0/16.0*l1 - 9.0/16.0*x0 + 9.0/16.0);
+	double n0 = ((9.0/8.0)*l1 + (27.0/16.0)*x0 - 1.0/16.0)*((27.0/16.0)*pow(l2, 3) - 27.0/16.0*l2 - 9.0/16.0*x1 + 9.0/16.0);
+	double n1 = (-9.0/8.0*l2 + (81.0/16.0)*x1 - 27.0/16.0)*((9.0/16.0)*pow(l1, 3) - 1.0/16.0*l1 + (9.0/16.0)*x0 - 1.0/16.0);
 	gsl_vector* return_vec = gsl_vector_alloc(2);
 	gsl_vector_set(return_vec, 0, n0);
 	gsl_vector_set(return_vec, 1, n1);
@@ -2140,14 +2083,14 @@ gsl_vector* gradN6_o3_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN7_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = pow(l1, 2);
 	double x1 = pow(l2, 2);
 
-	double n0 = (-9.0/8.0*l1 + (81.0/16.0)*x0 - 27.0/16.0)*((9.0/16.0)*pow(l2, 3) - 1.0/16.0*l2 + (1.0/16.0)*x1 - 1.0/16.0);
-	double n1 = ((1.0/8.0)*l2 + (27.0/16.0)*x1 - 1.0/16.0)*((27.0/16.0)*pow(l1, 3) - 27.0/16.0*l1 - 9.0/16.0*x0 + 9.0/16.0);
+	double n0 = ((9.0/8.0)*l1 + (27.0/16.0)*x0 - 1.0/16.0)*(-27.0/16.0*pow(l2, 3) + (27.0/16.0)*l2 - 9.0/16.0*x1 + 9.0/16.0);
+	double n1 = (-9.0/8.0*l2 - 81.0/16.0*x1 + 27.0/16.0)*((9.0/16.0)*pow(l1, 3) - 1.0/16.0*l1 + (9.0/16.0)*x0 - 1.0/16.0);
 	gsl_vector* return_vec = gsl_vector_alloc(2);
 	gsl_vector_set(return_vec, 0, n0);
 	gsl_vector_set(return_vec, 1, n1);
@@ -2159,14 +2102,14 @@ gsl_vector* gradN7_o3_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN8_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = pow(l1, 2);
 	double x1 = pow(l2, 2);
 
-	double n0 = ((1.0/8.0)*l1 + (27.0/16.0)*x0 - 1.0/16.0)*((27.0/16.0)*pow(l2, 3) - 27.0/16.0*l2 - 9.0/16.0*x1 + 9.0/16.0);
-	double n1 = (-9.0/8.0*l2 + (81.0/16.0)*x1 - 27.0/16.0)*((9.0/16.0)*pow(l1, 3) - 1.0/16.0*l1 + (1.0/16.0)*x0 - 1.0/16.0);
+	double n0 = (-9.0/8.0*l1 - 81.0/16.0*x0 + 27.0/16.0)*((9.0/16.0)*pow(l2, 3) - 1.0/16.0*l2 + (9.0/16.0)*x1 - 1.0/16.0);
+	double n1 = ((9.0/8.0)*l2 + (27.0/16.0)*x1 - 1.0/16.0)*(-27.0/16.0*pow(l1, 3) + (27.0/16.0)*l1 - 9.0/16.0*x0 + 9.0/16.0);
 	gsl_vector* return_vec = gsl_vector_alloc(2);
 	gsl_vector_set(return_vec, 0, n0);
 	gsl_vector_set(return_vec, 1, n1);
@@ -2178,14 +2121,14 @@ gsl_vector* gradN8_o3_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN9_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = pow(l1, 2);
 	double x1 = pow(l2, 2);
 
-	double n0 = (-9.0/8.0*l1 - 81.0/16.0*x0 + 27.0/16.0)*((27.0/16.0)*pow(l2, 3) - 27.0/16.0*l2 - 9.0/16.0*x1 + 9.0/16.0);
-	double n1 = (-9.0/8.0*l2 + (81.0/16.0)*x1 - 27.0/16.0)*(-27.0/16.0*pow(l1, 3) + (27.0/16.0)*l1 - 9.0/16.0*x0 + 9.0/16.0);
+	double n0 = (-9.0/8.0*l1 + (81.0/16.0)*x0 - 27.0/16.0)*((9.0/16.0)*pow(l2, 3) - 1.0/16.0*l2 + (9.0/16.0)*x1 - 1.0/16.0);
+	double n1 = ((9.0/8.0)*l2 + (27.0/16.0)*x1 - 1.0/16.0)*((27.0/16.0)*pow(l1, 3) - 27.0/16.0*l1 - 9.0/16.0*x0 + 9.0/16.0);
 	gsl_vector* return_vec = gsl_vector_alloc(2);
 	gsl_vector_set(return_vec, 0, n0);
 	gsl_vector_set(return_vec, 1, n1);
@@ -2197,26 +2140,7 @@ gsl_vector* gradN9_o3_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_vector* gradN10_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
-	double l2 = va_arg(args, double);
-
-	double x0 = pow(l1, 2);
-	double x1 = pow(l2, 2);
-
-	double n0 = ((9.0/8.0)*l1 - 27.0/16.0*x0 + 1.0/16.0)*((9.0/16.0)*pow(l2, 3) - 1.0/16.0*l2 + (1.0/16.0)*x1 - 1.0/16.0);
-	double n1 = ((1.0/8.0)*l2 + (27.0/16.0)*x1 - 1.0/16.0)*(-9.0/16.0*pow(l1, 3) + (1.0/16.0)*l1 + (9.0/16.0)*x0 - 1.0/16.0);
-	gsl_vector* return_vec = gsl_vector_alloc(2);
-	gsl_vector_set(return_vec, 0, n0);
-	gsl_vector_set(return_vec, 1, n1);
-	va_end(args);
-
-	return return_vec;
-}
-
-gsl_vector* gradN11_o3_quad(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = pow(l1, 2);
@@ -2232,10 +2156,67 @@ gsl_vector* gradN11_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	return return_vec;
 }
 
+gsl_vector* gradN11_o3_quad(struct Sec_Element* e, double zeta, ...) {
+	va_list args;
+	va_start(args, zeta);
+	double l1 = zeta;
+	double l2 = va_arg(args, double);
+
+	double x0 = pow(l1, 2);
+	double x1 = pow(l2, 2);
+
+	double n0 = ((9.0/8.0)*l1 - 27.0/16.0*x0 + 1.0/16.0)*((27.0/16.0)*pow(l2, 3) - 27.0/16.0*l2 - 9.0/16.0*x1 + 9.0/16.0);
+	double n1 = (-9.0/8.0*l2 + (81.0/16.0)*x1 - 27.0/16.0)*(-9.0/16.0*pow(l1, 3) + (1.0/16.0)*l1 + (9.0/16.0)*x0 - 1.0/16.0);
+	gsl_vector* return_vec = gsl_vector_alloc(2);
+	gsl_vector_set(return_vec, 0, n0);
+	gsl_vector_set(return_vec, 1, n1);
+	va_end(args);
+
+	return return_vec;
+}
+
 gsl_vector* gradN12_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
+	double l2 = va_arg(args, double);
+
+	double x0 = pow(l1, 2);
+	double x1 = pow(l2, 2);
+
+	double n0 = (-9.0/8.0*l1 + (81.0/16.0)*x0 - 27.0/16.0)*((27.0/16.0)*pow(l2, 3) - 27.0/16.0*l2 - 9.0/16.0*x1 + 9.0/16.0);
+	double n1 = (-9.0/8.0*l2 + (81.0/16.0)*x1 - 27.0/16.0)*((27.0/16.0)*pow(l1, 3) - 27.0/16.0*l1 - 9.0/16.0*x0 + 9.0/16.0);
+	gsl_vector* return_vec = gsl_vector_alloc(2);
+	gsl_vector_set(return_vec, 0, n0);
+	gsl_vector_set(return_vec, 1, n1);
+	va_end(args);
+
+	return return_vec;
+}
+
+gsl_vector* gradN13_o3_quad(struct Sec_Element* e, double zeta, ...) {
+	va_list args;
+	va_start(args, zeta);
+	double l1 = zeta;
+	double l2 = va_arg(args, double);
+
+	double x0 = pow(l1, 2);
+	double x1 = pow(l2, 2);
+
+	double n0 = (-9.0/8.0*l1 - 81.0/16.0*x0 + 27.0/16.0)*((27.0/16.0)*pow(l2, 3) - 27.0/16.0*l2 - 9.0/16.0*x1 + 9.0/16.0);
+	double n1 = (-9.0/8.0*l2 + (81.0/16.0)*x1 - 27.0/16.0)*(-27.0/16.0*pow(l1, 3) + (27.0/16.0)*l1 - 9.0/16.0*x0 + 9.0/16.0);
+	gsl_vector* return_vec = gsl_vector_alloc(2);
+	gsl_vector_set(return_vec, 0, n0);
+	gsl_vector_set(return_vec, 1, n1);
+	va_end(args);
+
+	return return_vec;
+}
+
+gsl_vector* gradN14_o3_quad(struct Sec_Element* e, double zeta, ...) {
+	va_list args;
+	va_start(args, zeta);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = pow(l1, 2);
@@ -2251,55 +2232,17 @@ gsl_vector* gradN12_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	return return_vec;
 }
 
-gsl_vector* gradN13_o3_quad(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l1 = va_arg(args, double);
-	double l2 = va_arg(args, double);
-
-	double x0 = pow(l1, 2);
-	double x1 = pow(l2, 2);
-
-	double n0 = ((1.0/8.0)*l1 + (27.0/16.0)*x0 - 1.0/16.0)*(-27.0/16.0*pow(l2, 3) + (27.0/16.0)*l2 - 9.0/16.0*x1 + 9.0/16.0);
-	double n1 = (-9.0/8.0*l2 - 81.0/16.0*x1 + 27.0/16.0)*((9.0/16.0)*pow(l1, 3) - 1.0/16.0*l1 + (1.0/16.0)*x0 - 1.0/16.0);
-	gsl_vector* return_vec = gsl_vector_alloc(2);
-	gsl_vector_set(return_vec, 0, n0);
-	gsl_vector_set(return_vec, 1, n1);
-	va_end(args);
-
-	return return_vec;
-}
-
-gsl_vector* gradN14_o3_quad(struct Sec_Element* e, double zeta, ...) {
-	va_list args;
-	va_start(args, zeta);
-	double l1 = va_arg(args, double);
-	double l2 = va_arg(args, double);
-
-	double x0 = pow(l1, 2);
-	double x1 = pow(l2, 2);
-
-	double n0 = ((1.0/8.0)*l1 + (27.0/16.0)*x0 - 1.0/16.0)*((9.0/16.0)*pow(l2, 3) - 1.0/16.0*l2 + (1.0/16.0)*x1 - 1.0/16.0);
-	double n1 = ((1.0/8.0)*l2 + (27.0/16.0)*x1 - 1.0/16.0)*((9.0/16.0)*pow(l1, 3) - 1.0/16.0*l1 + (1.0/16.0)*x0 - 1.0/16.0);
-	gsl_vector* return_vec = gsl_vector_alloc(2);
-	gsl_vector_set(return_vec, 0, n0);
-	gsl_vector_set(return_vec, 1, n1);
-	va_end(args);
-
-	return return_vec;
-}
-
 gsl_vector* gradN15_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double x0 = pow(l1, 2);
 	double x1 = pow(l2, 2);
 
-	double n0 = (-9.0/8.0*l1 - 81.0/16.0*x0 + 27.0/16.0)*((9.0/16.0)*pow(l2, 3) - 1.0/16.0*l2 + (1.0/16.0)*x1 - 1.0/16.0);
-	double n1 = ((1.0/8.0)*l2 + (27.0/16.0)*x1 - 1.0/16.0)*(-27.0/16.0*pow(l1, 3) + (27.0/16.0)*l1 - 9.0/16.0*x0 + 9.0/16.0);
+	double n0 = (-9.0/8.0*l1 + (81.0/16.0)*x0 - 27.0/16.0)*(-27.0/16.0*pow(l2, 3) + (27.0/16.0)*l2 - 9.0/16.0*x1 + 9.0/16.0);
+	double n1 = (-9.0/8.0*l2 - 81.0/16.0*x1 + 27.0/16.0)*((27.0/16.0)*pow(l1, 3) - 27.0/16.0*l1 - 9.0/16.0*x0 + 9.0/16.0);
 	gsl_vector* return_vec = gsl_vector_alloc(2);
 	gsl_vector_set(return_vec, 0, n0);
 	gsl_vector_set(return_vec, 1, n1);
@@ -2312,7 +2255,7 @@ gsl_vector* gradN15_o3_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_matrix* J_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	double l_1, e_1;
@@ -2361,28 +2304,28 @@ gsl_matrix* J_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	double x9 = -x6 - x8 - 1.0/16.0;
 	double x10 = x3*x9;
 	double x11 = (81.0/16.0)*x1;
-	double x12 = -x0 - x11 + 27.0/16.0;
-	double x13 = -27.0/16.0*l2 + (27.0/16.0)*x7;
-	double x14 = x13 + x6 + 9.0/16.0;
-	double x15 = x12*x14;
-	double x16 = (1.0/16.0)*x4 + x8 - 1.0/16.0;
+	double x12 = -x0 + x11 - 27.0/16.0;
+	double x13 = x5 + x8 - 1.0/16.0;
+	double x14 = x12*x13;
+	double x15 = -27.0/16.0*l2 + (27.0/16.0)*x7;
+	double x16 = -x15 - x5 + 9.0/16.0;
 	double x17 = x16*x3;
-	double x18 = -x13 - x5 + 9.0/16.0;
+	double x18 = x15 + x6 + 9.0/16.0;
 	double x19 = x18*x3;
 	double x20 = x12*x18;
-	double x21 = (1.0/8.0)*l1 + x2 - 1.0/16.0;
+	double x21 = -x0 - x11 + 27.0/16.0;
 	double x22 = x18*x21;
 	double x23 = x16*x21;
 	double x24 = x12*x16;
-	double x25 = -x0 + x11 - 27.0/16.0;
+	double x25 = x0 + x2 - 1.0/16.0;
 	double x26 = x25*x9;
-	double x27 = x14*x25;
-	double x28 = x14*x3;
+	double x27 = x13*x25;
+	double x28 = x13*x3;
 	double x29 = x12*x9;
 	double x30 = x21*x9;
 	double x31 = x18*x25;
 	double x32 = x16*x25;
-	double x33 = x14*x21;
+	double x33 = x13*x21;
 	double x34 = (9.0/8.0)*l2;
 	double x35 = (27.0/16.0)*x4;
 	double x36 = x34 - x35 + 1.0/16.0;
@@ -2392,34 +2335,34 @@ gsl_matrix* J_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	double x40 = -1.0/16.0*l1 + (9.0/16.0)*x39;
 	double x41 = -x38 - x40 - 1.0/16.0;
 	double x42 = x36*x41;
-	double x43 = (81.0/16.0)*x4;
-	double x44 = -x34 + x43 - 27.0/16.0;
-	double x45 = -27.0/16.0*l1 + (27.0/16.0)*x39;
-	double x46 = -x37 - x45 + 9.0/16.0;
-	double x47 = x44*x46;
-	double x48 = (1.0/8.0)*l2 + x35 - 1.0/16.0;
+	double x43 = x34 + x35 - 1.0/16.0;
+	double x44 = -27.0/16.0*l1 + (27.0/16.0)*x39;
+	double x45 = x38 + x44 + 9.0/16.0;
+	double x46 = x43*x45;
+	double x47 = (81.0/16.0)*x4;
+	double x48 = -x34 - x47 + 27.0/16.0;
 	double x49 = x41*x48;
-	double x50 = -x34 - x43 + 27.0/16.0;
+	double x50 = -x34 + x47 - 27.0/16.0;
 	double x51 = x41*x50;
-	double x52 = x46*x50;
-	double x53 = (1.0/16.0)*x1 + x40 - 1.0/16.0;
+	double x52 = x45*x50;
+	double x53 = -x37 - x44 + 9.0/16.0;
 	double x54 = x50*x53;
 	double x55 = x48*x53;
-	double x56 = x46*x48;
-	double x57 = x38 + x45 + 9.0/16.0;
+	double x56 = x45*x48;
+	double x57 = x37 + x40 - 1.0/16.0;
 	double x58 = x36*x57;
-	double x59 = x44*x57;
-	double x60 = x41*x44;
-	double x61 = x36*x46;
+	double x59 = x43*x57;
+	double x60 = x41*x43;
+	double x61 = x36*x45;
 	double x62 = x36*x53;
 	double x63 = x50*x57;
 	double x64 = x48*x57;
-	double x65 = x44*x53;
+	double x65 = x43*x53;
 
-	double n0 = l_1*x10 + l_10*x15 + l_11*x17 + l_12*x19 + l_13*x20 + l_14*x22 + l_15*x23 + l_16*x24 + l_2*x26 + l_3*x27 + l_4*x28 + l_5*x29 + l_6*x30 + l_7*x31 + l_8*x32 + l_9*x33;
-	double n1 = e_1*x10 + e_10*x15 + e_11*x17 + e_12*x19 + e_13*x20 + e_14*x22 + e_15*x23 + e_16*x24 + e_2*x26 + e_3*x27 + e_4*x28 + e_5*x29 + e_6*x30 + e_7*x31 + e_8*x32 + e_9*x33;
-	double n2 = l_1*x42 + l_10*x47 + l_11*x49 + l_12*x51 + l_13*x52 + l_14*x54 + l_15*x55 + l_16*x56 + l_2*x58 + l_3*x59 + l_4*x60 + l_5*x61 + l_6*x62 + l_7*x63 + l_8*x64 + l_9*x65;
-	double n3 = e_1*x42 + e_10*x47 + e_11*x49 + e_12*x51 + e_13*x52 + e_14*x54 + e_15*x55 + e_16*x56 + e_2*x58 + e_3*x59 + e_4*x60 + e_5*x61 + e_6*x62 + e_7*x63 + e_8*x64 + e_9*x65;
+	double n0 = l_1*x10 + l_10*x14 + l_11*x17 + l_12*x19 + l_13*x20 + l_14*x22 + l_15*x23 + l_16*x24 + l_2*x26 + l_3*x27 + l_4*x28 + l_5*x29 + l_6*x30 + l_7*x31 + l_8*x32 + l_9*x33;
+	double n1 = e_1*x10 + e_10*x14 + e_11*x17 + e_12*x19 + e_13*x20 + e_14*x22 + e_15*x23 + e_16*x24 + e_2*x26 + e_3*x27 + e_4*x28 + e_5*x29 + e_6*x30 + e_7*x31 + e_8*x32 + e_9*x33;
+	double n2 = l_1*x42 + l_10*x46 + l_11*x49 + l_12*x51 + l_13*x52 + l_14*x54 + l_15*x55 + l_16*x56 + l_2*x58 + l_3*x59 + l_4*x60 + l_5*x61 + l_6*x62 + l_7*x63 + l_8*x64 + l_9*x65;
+	double n3 = e_1*x42 + e_10*x46 + e_11*x49 + e_12*x51 + e_13*x52 + e_14*x54 + e_15*x55 + e_16*x56 + e_2*x58 + e_3*x59 + e_4*x60 + e_5*x61 + e_6*x62 + e_7*x63 + e_8*x64 + e_9*x65;
 	gsl_matrix* return_mat = gsl_matrix_alloc(2, 2);
 	gsl_matrix_set(return_mat, 0, 0, n0);
 	gsl_matrix_set(return_mat, 0, 1, n1);
@@ -2434,11 +2377,19 @@ gsl_matrix* J_o3_quad(struct Sec_Element* e, double zeta, ...) {
 gsl_matrix* Jinv_o3_quad(struct Sec_Element* e, double zeta, ...) {
 	va_list args;
 	va_start(args, zeta);
-	double l1 = va_arg(args, double);
+	double l1 = zeta;
 	double l2 = va_arg(args, double);
 
 	gsl_matrix* jac_mat = J_o3_quad(e, l1, l2);
-	gsl_linalg_LU_invx(jac_mat, _default_identity_perm);
+	double n0 = gsl_matrix_get(jac_mat, 0, 0);
+	double n1 = gsl_matrix_get(jac_mat, 0, 1);
+	double n2 = gsl_matrix_get(jac_mat, 1, 0);
+	double n3 = gsl_matrix_get(jac_mat, 1, 1);
+	double det = n0*n3 - n1*n2;
+	gsl_matrix_set(jac_mat, 0, 0, n3/det);
+	gsl_matrix_set(jac_mat, 0, 1, -n1/det);
+	gsl_matrix_set(jac_mat, 1, 0, -n2/det);
+	gsl_matrix_set(jac_mat, 1, 1, n0/det);
 	va_end(args);
 
 	return jac_mat;
@@ -2453,7 +2404,8 @@ double x_iso_general(struct Sec_Element* e, double zeta, ...) {
     double p[3] = {0, 0, 0};
 
     // Iterate according to dimension number
-    for (int i = 0; i < e->dim; i++) {
+    p[0] = zeta;
+    for (int i = 1; i < e->dim; i++) {
         p[i] = va_arg(args, double);
     }
 
@@ -2478,7 +2430,8 @@ double y_iso_general(struct Sec_Element* e, double zeta, ...) {
     double p[3] = {0, 0, 0};
 
     // Iterate according to dimension number
-    for (int i = 0; i < e->dim; i++) {
+    p[0] = zeta;
+    for (int i = 1; i < e->dim; i++) {
         p[i] = va_arg(args, double);
     }
 
@@ -2503,7 +2456,8 @@ double z_iso_general(struct Sec_Element* e, double zeta, ...) {
     double p[3] = {0, 0, 0};
 
     // Iterate according to dimension number
-    for (int i = 0; i < e->dim; i++) {
+    p[0] = zeta;
+    for (int i = 1; i < e->dim; i++) {
         p[i] = va_arg(args, double);
     }
 

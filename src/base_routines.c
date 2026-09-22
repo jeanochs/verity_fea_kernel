@@ -23,6 +23,20 @@ size_t node_count_by_element[][4] = {
 
 };
 
+// TODO: Deprecate soon
+void init_solver() {
+    _default_identity_perm_2D = gsl_permutation_calloc(2);
+
+}
+
+// TODO: Deprecate soon
+void deinit_solver() {
+    // Free up the permutation
+    gsl_permutation_free(_default_identity_perm_2D);
+    _default_identity_perm_2D = NULL;
+
+}
+
 // Element Creation Routine
 // This function takes an (ideally) empty Element object, the type of element, and an array of nodes and the array size.
 // The function returns nothing, but populates the passed elemtn struct
@@ -64,14 +78,14 @@ void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, struc
     // Assign shape functions, shape function gradients, and Jacobians and their inverses based upon element case
     switch (ele_type) {
         case SEC_ELE_LINEAR_LINE:
-            e->shape_func[0] = N0_o1_line;
-            e->shape_func[1] = N1_o1_line;
+            e->shape_func[0] = &N0_o1_line;
+            e->shape_func[1] = &N1_o1_line;
 
-            e->shape_derv[0] = gradN0_o1_line;
-            e->shape_derv[1] = gradN1_o1_line;
+            e->shape_derv[0] = &gradN0_o1_line;
+            e->shape_derv[1] = &gradN1_o1_line;
 
-            e->jacobian = J_o1_line;
-            e->jacobian_inv = Jinv_o1_line;
+            e->jacobian = &J_o1_line;
+            e->jacobian_inv = &Jinv_o1_line;
             break;
         case SEC_ELE_QUADRATIC_LINE:
             e->shape_func[0] = N0_o2_line;
@@ -208,6 +222,8 @@ void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, struc
             e->shape_func[11] = N11_o3_quad;
             e->shape_func[12] = N12_o3_quad;
             e->shape_func[13] = N13_o3_quad;
+            e->shape_func[14] = N14_o3_quad;
+            e->shape_func[15] = N15_o3_quad;
 
             e->shape_derv[0] = gradN0_o3_quad;
             e->shape_derv[1] = gradN1_o3_quad;
@@ -223,6 +239,8 @@ void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, struc
             e->shape_derv[11] = gradN11_o3_quad;
             e->shape_derv[12] = gradN12_o3_quad;
             e->shape_derv[13] = gradN13_o3_quad;
+            e->shape_derv[14] = gradN14_o3_quad;
+            e->shape_derv[15] = gradN15_o3_quad;
 
             e->jacobian = J_o3_quad;
             e->jacobian_inv = Jinv_o3_quad;
@@ -234,6 +252,97 @@ void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, struc
     e->x_iso = x_iso_general;
     e->y_iso = y_iso_general;
     e->z_iso = z_iso_general;
+
+}
+
+// Boundary Condition Create Routines
+// Given the amount of slight machinery, it is best to provide functions to create the boundary conditions
+// Small anciliary functions that simply return 0 and 1.
+// They will be deprecated upon upgrade of the general Function Object
+static inline double __return_1(double x, double y) { return 1; }
+static inline double __return_0(double x, double y) { return 0; }
+
+struct Sec_BC_Def create_bc_dirichlet(char* region_name, double (*objective_func) (double, double)) {
+    struct Sec_BC_Def bc_def;
+
+    bc_def.bc_type = SEC_BC_DIRICHLET;
+    strcpy(bc_def.region_name, region_name);
+
+    // Create the Function Objects
+    FObj_2D alpha, beta, boundary_func;
+    create_function_field_2D(&alpha, -50, 50, 5000, &__return_1);
+    create_function_field_2D(&beta, -50, 50, 5000, &__return_0);
+    create_function_field_2D(&boundary_func, -50, 50, 5000, objective_func);
+
+    bc_def.alpha = alpha;
+    bc_def.beta = beta;
+    bc_def.boundary_func = boundary_func;
+
+    return bc_def;
+
+}
+
+struct Sec_BC_Def create_bc_neumann(char* region_name, double (*normal_gradient) (double, double)) {
+    struct Sec_BC_Def bc_def;
+
+    bc_def.bc_type = SEC_BC_NEUMANN;
+    strcpy(bc_def.region_name, region_name);
+
+    // Create the Function Objects
+    FObj_2D alpha, beta, boundary_func;
+    create_function_field_2D(&alpha, -50, 50, 5000, &__return_0);
+    create_function_field_2D(&beta, -50, 50, 5000, &__return_1);
+    create_function_field_2D(&boundary_func, -50, 50, 5000, normal_gradient);
+
+    bc_def.alpha = alpha;
+    bc_def.beta = beta;
+    bc_def.boundary_func = boundary_func;
+
+    return bc_def;
+
+}
+
+struct Sec_BC_Def create_bc_robin(char* region_name, double (*alpha_func) (double, double), double (*beta_func) (double, double), double (*normal_gradient) (double, double)) {
+    struct Sec_BC_Def bc_def;
+
+    bc_def.bc_type = SEC_BC_ROBIN;
+    strcpy(bc_def.region_name, region_name);
+
+    // Create the Function Objects
+    FObj_2D alpha, beta, boundary_func;
+    create_function_field_2D(&alpha, -50, 50, 5000, alpha_func);
+    create_function_field_2D(&beta, -50, 50, 5000, beta_func);
+    create_function_field_2D(&boundary_func, -50, 50, 5000, normal_gradient);
+
+    bc_def.alpha = alpha;
+    bc_def.beta = beta;
+    bc_def.boundary_func = boundary_func;
+
+    return bc_def;
+
+}
+
+// Free Functions
+// Always got to avoid memory leaks.
+void free_mesh_object(struct Sec_Mesh* m) {
+    // Freeing node and element information
+    free(m->node_list);
+    free(m->element_list);
+    free(m->boundary_indices);
+    free(m->surface_indices);
+    free(m->volume_indices);
+
+    // Freeing Mesh Connectivity data
+    free(m->mesh_conn.connectivity);
+    free(m->mesh_conn.offsets);
+
+}
+
+void free_mesh_region_object(struct Sec_Mesh_Region* r) {
+    // Freeing region list, and node/element-to-region mappings
+    free(r->region_list);
+    free(r->node_to_region);
+    free(r->ele_to_region);
 
 }
 

@@ -28,8 +28,6 @@ START_TEST(beam_test_order_1) {
     int status = parse_msh4(mesh_file, mesh_name, &m, &r);
 
     if (status) ck_abort_msg("Parser returned errors.");
-    FILE* check_file = fopen("beam_test_order_1.txt", "w");
-    fclose(check_file);
 
     // Time to check the mesh against the answer table
     // First check the counts
@@ -148,8 +146,6 @@ START_TEST(beam_test_order_2) {
     int status = parse_msh4(mesh_file, mesh_name, &m, &r);
 
     if (status) ck_abort_msg("Parser returned errors.");
-    FILE* check_file = fopen("beam_test_order_2.txt", "w");
-    fclose(check_file);
 
     // Time to check the mesh against the answer table
     // First check the counts
@@ -268,8 +264,6 @@ START_TEST(beam_test_order_3) {
     int status = parse_msh4(mesh_file, mesh_name, &m, &r);
 
     if (status) ck_abort_msg("Parser returned errors.");
-    FILE* check_file = fopen("beam_test_order_3.txt", "w");
-    fclose(check_file);
 
     // Time to check the mesh against the answer table
     // First check the counts
@@ -388,8 +382,6 @@ START_TEST(plate_test_order_1) {
     int status = parse_msh4(mesh_file, mesh_name, &m, &r);
 
     if (status) ck_abort_msg("Parser returned errors.");
-    FILE* check_file = fopen("plate_test_order_1.txt", "w");
-    fclose(check_file);
 
     // Time to check the mesh against the answer table
     // First check the counts
@@ -508,8 +500,6 @@ START_TEST(plate_test_order_2) {
     int status = parse_msh4(mesh_file, mesh_name, &m, &r);
 
     if (status) ck_abort_msg("Parser returned errors.");
-    FILE* check_file = fopen("plate_test_order_2.txt", "w");
-    fclose(check_file);
 
     // Time to check the mesh against the answer table
     // First check the counts
@@ -627,8 +617,6 @@ START_TEST(plate_test_order_3) {
     int status = parse_msh4(mesh_file, mesh_name, &m, &r);
 
     if (status) ck_abort_msg("Parser returned errors.");
-    FILE* check_file = fopen("plate_test_order_3.txt", "w");
-    fclose(check_file);
 
     // Time to check the mesh against the answer table
     // First check the counts
@@ -747,8 +735,6 @@ START_TEST(surface_test_order_1) {
     int status = parse_msh4(mesh_file, mesh_name, &m, &r);
 
     if (status) ck_abort_msg("Parser returned errors.");
-    FILE* check_file = fopen("surface_test_order_1.txt", "w");
-    fclose(check_file);
 
     // Time to check the mesh against the answer table
     // First check the counts

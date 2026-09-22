@@ -5,9 +5,14 @@ AR_FLAGS = rcs
 SRC_DIR = src
 BUILD_DIR = build
 TEST_DIR = test
+FUNC_OBJ_DIR = third_party/function_field
 
-INCLUDE_PATH = -I./include
-LIB_PATH = -L./$(BUILD_DIR)
+INCLUDE_PATH = -I./include -I./$(FUNC_OBJ_DIR)/include
+
+LIB_PATH = -L./$(BUILD_DIR) 
+
+FUNC_OBJ_LIB_PATH = -L./$(FUNC_OBJ_DIR)
+FUNC_OBJ_LIB = -lfuncobj
 
 LIB_OUTPUT = $(BUILD_DIR)/libverity.a
 
@@ -26,7 +31,7 @@ CC_FLAGS = -c -g -O0
 all: lib
 
 # Library build rules
-lib: tests $(LIB_OUTPUT)
+lib: $(SOURCE_DEP) tests $(LIB_OUTPUT)
 
 # Call the test directory Makefile
 tests:
@@ -35,12 +40,17 @@ tests:
 $(LIB_OUTPUT): $(BUILD_OBJ)
 	$(AR) $(AR_FLAGS) $@ $^
 
-./$(BUILD_DIR)/%.o: ./$(SRC_DIR)/%.c | $(BUILD_DIR) $(SOURCE_DEP)
-	$(CC) $(INCLUDE_PATH) $(CC_FLAGS) $^ -o $@
+./$(BUILD_DIR)/%.o: ./$(SRC_DIR)/%.c | $(BUILD_DIR)
+	$(CC) $(INCLUDE_PATH) $(FUNC_OBJ_LIB_PATH) $(CC_FLAGS) $^ -o $@ $(FUNC_OBJ_LIB)
 
 # Ensure that the build directory exists
 $(BUILD_DIR):
 	mkdir -p $@
+
+# Check to see if the Python shape function code has changed
+# If so, regenerate the element kernel C source.
+$(SOURCE_DEP): ./Notebooks/element_kernel_gen.py ./Notebooks/element_listing.py
+	./Notebooks/generate_element_kernel_equations.sh
 
 clean_all: clean clean_tests
 

@@ -6,8 +6,13 @@
 #include <gsl/gsl_math.h>
 #include <gsl/gsl_matrix.h>
 
+#include "fobj.h"
+
 // Maximum number of nodes the Sec_Element object can support
 #define MAX_NODE_COUNT 64 // This is good up to the third order hexahedral element and below
+
+// This macro defines the size of the flat static arrays that store the results during local element matrix/vector assembly
+#define FLAT_ARRAY_STORAGE 70
 
 enum Sec_Dimension {
     SEC_DIM_ZERO,
@@ -18,6 +23,7 @@ enum Sec_Dimension {
 
 enum Sec_Element_Type {
     // 1D Elements
+    // Line Elements
     SEC_ELE_LINEAR_LINE,
     SEC_ELE_QUADRATIC_LINE,
     SEC_ELE_CUBIC_LINE,
@@ -72,6 +78,7 @@ struct Sec_Mesh_Topology {
 struct Sec_Mesh_Metadata {
     char mesh_format[60];
     char org_mesh_file[600];
+
 };
 
 struct Sec_Mesh {
@@ -85,7 +92,7 @@ struct Sec_Mesh {
      struct Sec_Mesh_Topology mesh_conn;
      struct Sec_Mesh_Metadata metadata;
 
- };
+};
 
 struct Sec_Region_Def {
     uint16_t region_id;
@@ -101,13 +108,54 @@ struct Sec_Mesh_Region {
 
 };
 
+// Boundary Condition Struct
+enum Sec_BC_Type {
+    SEC_BC_DIRICHLET,
+    SEC_BC_NEUMANN,
+    SEC_BC_ROBIN
+};
+
+struct Sec_BC_Def {
+    enum Sec_BC_Type bc_type;
+    char region_name[127];
+    FObj_2D alpha, beta;
+    FObj_2D boundary_func;
+};
+
+
+/* Solver Routine Structs
+ *
+ */
+struct Sec_Poisson_Setup {
+    FObj_2D driving_func;
+    size_t num_bcs;
+    struct Sec_BC_Def* bc_list;
+
+};
+
+
 
 // Element Creation Routines
+void init_solver();
+void deinit_solver();
 void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, struct Sec_Node node_list[], size_t size);
+
+// Freeing Functions
+void free_mesh_object(struct Sec_Mesh* m);
+void free_mesh_region_object(struct Sec_Mesh_Region* r);
 
 // Parsing Routines
 int parse_msh4(FILE* mesh_file, char* mesh_name, struct Sec_Mesh* m, struct Sec_Mesh_Region* r);
 int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FILE* output_stream);
 
+// Boundary Condition Creation Routines
+struct Sec_BC_Def create_bc_dirichlet(char* region_name, double (*objective_func) (double, double));
+struct Sec_BC_Def create_bc_neumann(char* region_name, double (*normal_gradient) (double, double));
+struct Sec_BC_Def create_bc_robin(char* region_name, double (*alpha_func) (double, double), double (*beta_func) (double, double), double (*normal_gradient) (double, double));
+
+// Solver Routines Section
+/* Section 1: The Poisson Equation
+ */
+int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, struct Sec_Poisson_Setup* data, gsl_vector* solution_vector);
 
 #endif /* SECONDARY_H */
