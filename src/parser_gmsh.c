@@ -508,6 +508,10 @@ static struct Parser_Token_Msh4 tokenize_msh4(FILE* mesh_file) {
 
 }
 
+static void free_token_list(struct Parser_Token_Msh4* token_obj) {
+    free(token_obj->token_list);
+}
+
 // Test/Debug functions
 static char* return_enum_string(enum Token_Type_Msh4 token_type) {
     switch (token_type) {
@@ -1274,6 +1278,9 @@ int parse_msh4(FILE* mesh_file, char* mesh_name, struct Sec_Mesh* m, struct Sec_
         token_type = peek_msh4(&token_list);
 
     }
+
+    // Done with the token list, free it here
+    free_token_list(&token_list);
 
     // With the intermediate forms assembled, process them into the final mesh and mesh region objects
     // The Physical Groups will be resolved into the general mesh regions
