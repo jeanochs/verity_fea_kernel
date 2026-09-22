@@ -252,6 +252,18 @@ START_TEST(full_poisson_solve_coarse) {
 
     gsl_vector_fwrite(output_file, sol_vector);
 
+    // Free up the boundary condition definitions
+    for (int i = 0; i < 4; i++) {
+        free_bc_def(&bc_listing[i]);
+    }
+
+    // Free up the driving function object
+    free_function_field_2D(&driving_func);
+
+    // Free up the mesh and mesh region objects
+    free_mesh_object(&m_coarse);
+    free_mesh_region_object(&r_coarse);
+
     printf("Done.\n");
 
 

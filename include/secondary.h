@@ -143,6 +143,7 @@ void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, struc
 // Freeing Functions
 void free_mesh_object(struct Sec_Mesh* m);
 void free_mesh_region_object(struct Sec_Mesh_Region* r);
+void free_bc_def(struct Sec_BC_Def* bc_def);
 
 // Parsing Routines
 int parse_msh4(FILE* mesh_file, char* mesh_name, struct Sec_Mesh* m, struct Sec_Mesh_Region* r);
