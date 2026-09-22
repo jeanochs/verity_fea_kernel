@@ -131,6 +131,10 @@ START_TEST(beam_test_order_1) {
 
     }
 
+    // Free up stuff
+    free_mesh_object(&m);
+    free_mesh_region_object(&r);
+
 }
 END_TEST
 
@@ -248,6 +252,10 @@ START_TEST(beam_test_order_2) {
         ck_assert_str_eq(region_name, b1o2_elements[i].physical_group_name);
 
     }
+
+    // Free up stuff
+    free_mesh_object(&m);
+    free_mesh_region_object(&r);
 
 }
 END_TEST
@@ -367,6 +375,10 @@ START_TEST(beam_test_order_3) {
 
     }
 
+    // Free up stuff
+    free_mesh_object(&m);
+    free_mesh_region_object(&r);
+
 }
 END_TEST
 
@@ -485,6 +497,10 @@ START_TEST(plate_test_order_1) {
 
     }
 
+    // Free up stuff
+    free_mesh_object(&m);
+    free_mesh_region_object(&r);
+
 }
 END_TEST
 
@@ -602,6 +618,11 @@ START_TEST(plate_test_order_2) {
         ck_assert_str_eq(region_name, p2o2_elements[i].physical_group_name);
 
     }
+
+    // Free up stuff
+    free_mesh_object(&m);
+    free_mesh_region_object(&r);
+
 }
 END_TEST
 
@@ -719,6 +740,10 @@ START_TEST(plate_test_order_3) {
         ck_assert_str_eq(region_name, p2o3_elements[i].physical_group_name);
 
     }
+
+    // Free up stuff
+    free_mesh_object(&m);
+    free_mesh_region_object(&r);
 
 }
 END_TEST
@@ -845,6 +870,10 @@ START_TEST(surface_test_order_1) {
             ck_assert_str_eq(region_name, s2o1_elements[i].physical_group_name);
         }
     }
+
+    // Free up stuff
+    free_mesh_object(&m);
+    free_mesh_region_object(&r);
 
 }
 END_TEST

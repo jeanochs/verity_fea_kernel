@@ -495,7 +495,9 @@ START_TEST(shape_function_gradient_line_linear) {
         gsl_vector* shp_vec = line_linear->shape_derv[i](line_linear, p);
         double actual_ans = line_ele_linear_shp_grad[i];
         double expected_ans = gsl_vector_get(shp_vec, 0);
+        gsl_vector_free(shp_vec);
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
+
 
     }
 
@@ -508,7 +510,9 @@ START_TEST(shape_function_gradient_line_quadratic) {
         gsl_vector* shp_vec = line_quadratic->shape_derv[i](line_quadratic, p);
         double actual_ans = line_ele_quadratic_shp_grad[i];
         double expected_ans = gsl_vector_get(shp_vec, 0);
+        gsl_vector_free(shp_vec);
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
+
 
     }
 }
@@ -520,7 +524,9 @@ START_TEST(shape_function_gradient_line_cubic) {
         gsl_vector* shp_vec = line_cubic->shape_derv[i](line_cubic, p);
         double actual_ans = line_ele_cubic_shp_grad[i];
         double expected_ans = gsl_vector_get(shp_vec, 0);
+        gsl_vector_free(shp_vec);
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
+
 
     }
 }
@@ -536,6 +542,8 @@ START_TEST(shape_function_gradient_tria_linear) {
             double expected_ans = gsl_vector_get(shp_vec, j);
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
+        gsl_vector_free(shp_vec);
+
 
     }
 }
@@ -552,6 +560,8 @@ START_TEST(shape_function_gradient_tria_quadratic) {
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
 
+        gsl_vector_free(shp_vec);
+
     }
 }
 END_TEST
@@ -566,6 +576,8 @@ START_TEST(shape_function_gradient_tria_cubic) {
             double expected_ans = gsl_vector_get(shp_vec, j);
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
+
+        gsl_vector_free(shp_vec);
 
     }
 }
@@ -582,6 +594,8 @@ START_TEST(shape_function_gradient_quad_linear) {
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
 
+        gsl_vector_free(shp_vec);
+
     }
 }
 END_TEST
@@ -596,6 +610,8 @@ START_TEST(shape_function_gradient_quad_quadratic) {
             double expected_ans = gsl_vector_get(shp_vec, j);
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
+
+        gsl_vector_free(shp_vec);
 
     }
 }
@@ -612,6 +628,8 @@ START_TEST(shape_function_gradient_quad_cubic) {
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
 
+        gsl_vector_free(shp_vec);
+
     }
 }
 END_TEST
@@ -623,7 +641,9 @@ START_TEST(jacobian_line_linear) {
         gsl_matrix* jac = line_linear->jacobian(line_linear, p);
         double actual_ans = line_ele_linear_jac[i];
         double expected_ans = gsl_matrix_get(jac, 0, 0);
+        gsl_matrix_free(jac);
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
+
 
     }
 }
@@ -635,7 +655,9 @@ START_TEST(jacobian_line_quadratic) {
         gsl_matrix* jac = line_quadratic->jacobian(line_quadratic, p);
         double actual_ans = line_ele_quadratic_jac[i];
         double expected_ans = gsl_matrix_get(jac, 0, 0);
+        gsl_matrix_free(jac);
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
+
 
     }
 }
@@ -647,7 +669,9 @@ START_TEST(jacobian_line_cubic) {
         gsl_matrix* jac = line_cubic->jacobian(line_cubic, p);
         double actual_ans = line_ele_cubic_jac[i];
         double expected_ans = gsl_matrix_get(jac, 0, 0);
+        gsl_matrix_free(jac);
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
+
 
     }
 }
@@ -666,6 +690,8 @@ START_TEST(jacobian_tria_linear) {
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
 
+        gsl_matrix_free(jac);
+
     }
 }
 END_TEST
@@ -682,6 +708,8 @@ START_TEST(jacobian_tria_quadratic) {
             double expected_ans = gsl_matrix_get(jac, idx_i, idx_j);
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
+
+        gsl_matrix_free(jac);
 
     }
 }
@@ -700,6 +728,8 @@ START_TEST(jacobian_tria_cubic) {
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
 
+        gsl_matrix_free(jac);
+
     }
 }
 END_TEST
@@ -716,6 +746,8 @@ START_TEST(jacobian_quad_linear) {
             double expected_ans = gsl_matrix_get(jac, idx_i, idx_j);
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
+
+        gsl_matrix_free(jac);
 
     }
 }
@@ -734,6 +766,8 @@ START_TEST(jacobian_quad_quadratic) {
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
 
+        gsl_matrix_free(jac);
+
     }
 }
 END_TEST
@@ -751,6 +785,8 @@ START_TEST(jacobian_quad_cubic) {
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
 
+        gsl_matrix_free(jac);
+
     }
 }
 END_TEST
@@ -762,7 +798,9 @@ START_TEST(jacobian_inv_line_linear) {
         gsl_matrix* jac = line_linear->jacobian_inv(line_linear, p);
         double actual_ans = line_ele_linear_jac_inv[i];
         double expected_ans = gsl_matrix_get(jac, 0, 0);
+        gsl_matrix_free(jac);
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
+
 
     }
 }
@@ -774,7 +812,9 @@ START_TEST(jacobian_inv_line_quadratic) {
         gsl_matrix* jac = line_quadratic->jacobian_inv(line_quadratic, p);
         double actual_ans = line_ele_quadratic_jac_inv[i];
         double expected_ans = gsl_matrix_get(jac, 0, 0);
+        gsl_matrix_free(jac);
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
+
 
     }
 }
@@ -786,7 +826,9 @@ START_TEST(jacobian_inv_line_cubic) {
         gsl_matrix* jac = line_cubic->jacobian_inv(line_cubic, p);
         double actual_ans = line_ele_cubic_jac_inv[i];
         double expected_ans = gsl_matrix_get(jac, 0, 0);
+        gsl_matrix_free(jac);
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
+
 
     }
 }
@@ -805,6 +847,8 @@ START_TEST(jacobian_inv_tria_linear) {
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
 
+        gsl_matrix_free(jac);
+
     }
 }
 END_TEST
@@ -821,6 +865,8 @@ START_TEST(jacobian_inv_tria_quadratic) {
             double expected_ans = gsl_matrix_get(jac, idx_i, idx_j);
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
+
+        gsl_matrix_free(jac);
 
     }
 }
@@ -859,6 +905,8 @@ START_TEST(jacobian_inv_quad_linear) {
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
 
+        gsl_matrix_free(jac);
+
     }
 }
 END_TEST
@@ -876,6 +924,8 @@ START_TEST(jacobian_inv_quad_quadratic) {
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
 
+        gsl_matrix_free(jac);
+
     }
 }
 END_TEST
@@ -892,6 +942,8 @@ START_TEST(jacobian_inv_quad_cubic) {
             double expected_ans = gsl_matrix_get(jac, idx_i, idx_j);
             ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
         }
+
+        gsl_matrix_free(jac);
 
     }
 }

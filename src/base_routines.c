@@ -346,6 +346,14 @@ void free_mesh_region_object(struct Sec_Mesh_Region* r) {
 
 }
 
+void free_bc_def(struct Sec_BC_Def* bc_def) {
+    // Free all of the associated function objects
+    free_function_field_2D(&bc_def->alpha);
+    free_function_field_2D(&bc_def->beta);
+    free_function_field_2D(&bc_def->boundary_func);
+
+}
+
 // Mesh Information Printing Function
 int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FILE* output_stream) {
     // Holds the length of the main format string

@@ -143,8 +143,8 @@ int main() {
     tria_ele = NULL;
     quad_ele = NULL;
 
-    free_function_field(func_x);
-    free_function_field_2D(func_xy);
+    // free_function_field(func_x);
+    // free_function_field_2D(func_xy);
     free(func_x);
     free(func_xy);
     func_x = NULL;
