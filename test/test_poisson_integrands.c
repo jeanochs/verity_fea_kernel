@@ -181,6 +181,8 @@ START_TEST(K_ij_element) {
     gsl_matrix* receiving_matrix = gsl_matrix_alloc(6, 6);
     Poisson_K_ij(obj_ele, receiving_matrix);
 
+    gsl_matrix_free(receiving_matrix);
+
     printf("Done.\n");
 
 
@@ -192,6 +194,8 @@ START_TEST(F_i_element) {
     gsl_vector* receiving_vector = gsl_vector_alloc(3);
     Poisson_F_i(obj_ele_lin, obj_func, receiving_vector);
 
+    gsl_vector_free(receiving_vector);
+
     printf("Done.\n");
 
 
@@ -202,6 +206,8 @@ START_TEST(K_ij_bound_element) {
     gsl_matrix* receiving_matrix = gsl_matrix_alloc(3, 3);
     Poisson_K_ij_boundary(obj_ele_bound, alpha_func, beta_func, receiving_matrix);
 
+    gsl_matrix_free(receiving_matrix);
+
     printf("Done.\n");
 
 
@@ -211,6 +217,8 @@ END_TEST
 START_TEST(F_i_bound_element) {
     gsl_vector* receiving_vector = gsl_vector_alloc(3);
     Poisson_F_i_boundary(obj_ele_bound, bound_func, beta_func, receiving_vector);
+
+    gsl_vector_free(receiving_vector);
 
     printf("Done.\n");
 
@@ -263,6 +271,14 @@ START_TEST(full_poisson_solve_coarse) {
     // Free up the mesh and mesh region objects
     free_mesh_object(&m_coarse);
     free_mesh_region_object(&r_coarse);
+
+    // Free up the solution vector
+    gsl_vector_free(sol_vector);
+
+    // Close all file descriptors
+    fclose(mesh_file);
+    fclose(output_file);
+    fclose(log_file);
 
     printf("Done.\n");
 
