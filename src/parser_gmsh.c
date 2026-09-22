@@ -512,6 +512,44 @@ static void free_token_list(struct Parser_Token_Msh4* token_obj) {
     free(token_obj->token_list);
 }
 
+static void free_phy_group_section(struct Physical_Group_Section_Parser* obj) {
+    // Free up the lists in the entity_id first
+    for (int i = 0; i < obj->num_groups; i++) {
+        free(obj->group_list[i].entity_id_list);
+    }
+
+    // Free up the group list itself now.
+    free(obj->group_list);
+
+}
+
+static void free_node_section(struct Node_Section_Parser* obj) {
+    // Free up each node block first
+    for (int i = 0; i < obj->num_blocks; i++) {
+        free(obj->node_block_list[i].node_list);
+    }
+
+    // Free up the node block list itself now
+    free(obj->node_block_list);
+
+}
+
+static void free_element_section(struct Element_Section_Parser* obj) {
+    // Free up each element block first
+    for (int i = 0; i < obj->num_blocks; i++) {
+        // For each element block, iterate through each element and free up the node list
+        for (int j = 0; j < obj->element_block_list[i].num_elements; j++) {
+            free(obj->element_block_list[i].element_list[j].node_list);
+        }
+        // Free up the element list itself now
+        free(obj->element_block_list[i].element_list);
+    }
+
+    // Finally free up the element block list
+    free(obj->element_block_list);
+
+}
+
 // Test/Debug functions
 static char* return_enum_string(enum Token_Type_Msh4 token_type) {
     switch (token_type) {
@@ -1590,6 +1628,13 @@ int parse_msh4(FILE* mesh_file, char* mesh_name, struct Sec_Mesh* m, struct Sec_
     }
 
     // Mesh object assembled.
+
+
+    // Free up intermediate forms
+    free_phy_group_section(&phy_grp_section);
+    free_node_section(&node_section);
+    free_element_section(&element_section);
+
     // Parsing complete.
 
     return 0;
