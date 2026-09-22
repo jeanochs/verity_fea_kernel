@@ -21,9 +21,10 @@ SOURCE = src/base_routines.c \
 SOURCE_DEP = src/element_kernel_gen.c
 BUILD_OBJ = $(SOURCE:src/%.c=./$(BUILD_DIR)/%.o)
 
-LINK_FLAG = -lgsl -lm
+LINK_FLAG = -lgsl -lm -fsanitize=address,undefined 
 
 CC_FLAGS = -c -g -O0
+CC_FLAGS = -Wall -Wextra -fsanitize=address,undefined -c -g -O0 
 
 .PHONY = all lib clean tests
 

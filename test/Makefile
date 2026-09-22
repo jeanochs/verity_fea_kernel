@@ -23,7 +23,8 @@ SOURCE_DEP = ../src/element_kernel_gen.c
 BUILD_OBJ = $(SOURCE:../src/%.c=./$(BUILD_DIR)/%.o)
 
 CC_FLAGS = -c -g -O0
-LINK_FLAGS = -lcheck -lsubunit -lrt -lm -lpthread -lgsl -lm -lfuncobj
+CC_FLAGS = -fsanitize=address,undefined -c -g -O0 
+LINK_FLAGS = -lcheck -lsubunit -lrt -lm -lpthread -lgsl -lm -lfuncobj -fsanitize=address,undefined 
 
 .PHONY = tests all
 

@@ -804,14 +804,17 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
                     phy_group_cont.group_list[j].num_of_applications += 1;
 
                     uint32_t* grp_ptr = phy_group_cont.group_list[j].entity_id_list;
-                    if (!grp_ptr) grp_ptr = (uint32_t*)malloc(phy_group_cont.group_list[j].num_of_applications*sizeof(uint32_t));
+                    if (!grp_ptr) { // Runs upon the first encountering of this list
+                        grp_ptr = (uint32_t*)malloc(phy_group_cont.group_list[j].num_of_applications*sizeof(uint32_t));
+                        phy_group_cont.group_list[j].entity_id_list = grp_ptr;
+                    }
                     else {
                         uint32_t* tmp = realloc(grp_ptr, phy_group_cont.group_list[j].num_of_applications*sizeof(uint32_t));
-                        // There needs to be an error condition here. 
-                        // if (tmp) error here
+                        // TODO: Need a more informative error condition stating realloc problem
+                        if (!tmp) return (struct Physical_Group_Section_Parser){0};
+
                         phy_group_cont.group_list[j].entity_id_list = tmp;
                     }
-                    phy_group_cont.group_list[j].entity_id_list = grp_ptr;
                     phy_group_cont.group_list[j].entity_id_list[phy_group_cont.group_list[j].num_of_applications - 1] = entity_id;
                     break;
                 }
