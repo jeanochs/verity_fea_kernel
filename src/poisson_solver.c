@@ -67,8 +67,8 @@ static double integrand_K_ij(double x1, double x2, void* integrand_params) {
 
     struct Sec_Element* e = p->element;
 
-    Sec_FlatArray gradNi_arr = e->shape_derv[p->i](e, x1, x2);
-    Sec_FlatArray gradNj_arr = e->shape_derv[p->j](e, x1, x2);
+    Sec_FlatArray gradNi_arr = e->shape_derv[p->i](x1, x2);
+    Sec_FlatArray gradNj_arr = e->shape_derv[p->j](x1, x2);
     Sec_FlatArray t2_arr = e->jacobian_inv(e, x1, x2);
 
     // Produce vector and matrix views to interface with BLAS
@@ -102,7 +102,7 @@ static double integrand_F_i(double x1, double x2, void* integrand_params) {
 
     struct Sec_Element* e = p->element;
 
-    double Ni = e->shape_func[p->i](e, x1, x2);
+    double Ni = e->shape_func[p->i](x1, x2);
     double f_value;
 
     // Get the physical points here
@@ -133,8 +133,8 @@ static double integrand_boundary_K_ij(double x1, void* integrand_params) {
     f_eval_2D(p->alpha, x_phy, y_phy, &alpha_value);
     f_eval_2D(p->beta, x_phy, y_phy, &beta_value);
 
-    double Ni = e->shape_func[p->i](e, x1);
-    double Nj = e->shape_func[p->j](e, x1);
+    double Ni = e->shape_func[p->i](x1);
+    double Nj = e->shape_func[p->j](x1);
 
     result = (alpha_value/beta_value)*Ni*Nj;
 
@@ -158,7 +158,7 @@ static double integrand_boundary_F_i(double x1, void* integrand_params) {
     f_eval_2D(p->beta, x_phy, y_phy, &beta_value);
     f_eval_2D(p->gradient_normal, x_phy, y_phy, &grad_value);
 
-    double Ni = e->shape_func[p->i](e, x1);
+    double Ni = e->shape_func[p->i](x1);
 
     result = grad_value*Ni/beta_value;
 

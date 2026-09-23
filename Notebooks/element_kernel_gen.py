@@ -32,9 +32,9 @@ orders = {1: "linear", 2: "quadratic", 3: "cubic"}
 arg_list_common = "(struct Sec_Element* e, double zeta, ...)"
 
 # Shape functions
-shp_func_sigs = Template("double N${num}_o${order}_${element_name}(struct Sec_Element* e, double zeta, ...)")
+shp_func_sigs = Template("double N${num}_o${order}_${element_name}(double zeta, ...)")
 # Shape functions derivatives/gradients
-shp_func_grad_sigs = Template("Sec_FlatArray gradN${num}_o${order}_${element_name}(struct Sec_Element* e, double zeta, ...)")
+shp_func_grad_sigs = Template("Sec_FlatArray gradN${num}_o${order}_${element_name}(double zeta, ...)")
 # Shape functions
 jac_func_sigs = Template("Sec_FlatArray J_o${order}_${element_name}(struct Sec_Element* e, double zeta, ...)")
 # Shape functions
@@ -432,7 +432,7 @@ double {coor}_iso_general(struct Sec_Element* e, double zeta, ...) {{
     // Now, iterate through all of the shape functions
     double sum = 0;
     for (int i = 0; i < e->num_of_nodes; i++) {{
-        sum += e->shape_func[i](e, p[0], p[1], p[2])*e->node_list[i].{coor};
+        sum += e->shape_func[i](p[0], p[1], p[2])*e->node_list[i].{coor};
     }}
 
     va_end(args);
