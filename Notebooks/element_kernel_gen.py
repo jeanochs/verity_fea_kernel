@@ -32,13 +32,13 @@ orders = {1: "linear", 2: "quadratic", 3: "cubic"}
 arg_list_common = "(struct Sec_Element* e, double zeta, ...)"
 
 # Shape functions
-shp_func_sigs = Template("double N${num}_o${order}_${element_name}(double zeta, ...)")
+shp_func_sigs = Template("static double N${num}_o${order}_${element_name}(const double zeta, ...)")
 # Shape functions derivatives/gradients
-shp_func_grad_sigs = Template("Sec_FlatArray gradN${num}_o${order}_${element_name}(double zeta, ...)")
+shp_func_grad_sigs = Template("static Sec_FlatArray gradN${num}_o${order}_${element_name}(const double zeta, ...)")
 # Shape functions
-jac_func_sigs = Template("Sec_FlatArray J_o${order}_${element_name}(struct Sec_Element* e, double zeta, ...)")
+jac_func_sigs = Template("static Sec_FlatArray J_o${order}_${element_name}(const struct Sec_Element* e, const double zeta, ...)")
 # Shape functions
-jac_inv_func_sigs = Template("Sec_FlatArray Jinv_o${order}_${element_name}(struct Sec_Element* e, double zeta, ...)")
+jac_inv_func_sigs = Template("static Sec_FlatArray Jinv_o${order}_${element_name}(const struct Sec_Element* e, const double zeta, ...)")
 
 # License header here first.
 license_header = """\
@@ -401,7 +401,7 @@ source_file_string = source_file_string.replace("L_1", "l1").replace("L_2", "l2"
 # At the end of the file now, add the three isoparamtric functions
 # NOTE: I plan to condense the three functions down to one.
 isoparametric_function = """\
-double {coor}_iso_general(struct Sec_Element* e, double zeta, ...) {{
+double {coor}_iso_general(const struct Sec_Element* e, const double zeta, ...) {{
     va_list args;
     va_start(args, zeta);
 

@@ -88,15 +88,15 @@ struct Sec_Element {
     // Node and Shape Function Arrays
     uint16_t num_of_nodes, num_vertex_nodes, num_boundary_nodes, num_face_nodes, num_volume_nodes;
     struct Sec_Node node_list[MAX_NODE_COUNT];
-    double (*shape_func[MAX_NODE_COUNT]) (double, ...);
-    Sec_FlatArray (*shape_derv[MAX_NODE_COUNT]) (double, ...);
+    double (*shape_func[MAX_NODE_COUNT]) (const double, ...);
+    Sec_FlatArray (*shape_derv[MAX_NODE_COUNT]) (const double, ...);
 
     // Jacobian and Isoparametric-to-Physical Utility Functions
-    Sec_FlatArray (*jacobian) (struct Sec_Element*, double, ...);
-    Sec_FlatArray (*jacobian_inv) (struct Sec_Element*, double, ...);
-    double (*x_iso) (struct Sec_Element*, double, ...);
-    double (*y_iso) (struct Sec_Element*, double, ...);
-    double (*z_iso) (struct Sec_Element*, double, ...);
+    Sec_FlatArray (*jacobian) (const struct Sec_Element*, const double, ...);
+    Sec_FlatArray (*jacobian_inv) (const struct Sec_Element*, const double, ...);
+    double (*x_iso) (const struct Sec_Element*, const double, ...);
+    double (*y_iso) (const struct Sec_Element*, const double, ...);
+    double (*z_iso) (const struct Sec_Element*, const double, ...);
 
 
 };
