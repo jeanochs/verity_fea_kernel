@@ -1,3 +1,21 @@
+/*
+ * Verity - A first-principles finite element analysis solver
+ * Copyright (C) 2026  Jalani Ziad Eanochs
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
 #include <gsl/gsl_vector.h>
 #include <gsl/gsl_matrix.h>
 #include <gsl/gsl_cblas.h>
@@ -150,7 +168,7 @@ static double integrand_boundary_F_i(double x1, void* integrand_params) {
 
 
 // Element-Wise Assembly Functions
-void Poisson_K_ij(struct Sec_Element* element, gsl_matrix* local_matrix) {
+void Poisson_K_ij(struct Sec_Element* element, gsl_matrix* local_matrix, enum Sec_Integration_Order ord) {
     // The flat array of elements will be copied into the local gsl_matrix's data field. 
     // Is more efficient to returning another matrix
     // Fixed array here - upper limit set to 70, 64 (upper limit - number of nodes for order 3 quad element plus 6)
@@ -179,7 +197,7 @@ void Poisson_K_ij(struct Sec_Element* element, gsl_matrix* local_matrix) {
 
 }
 
-void Poisson_F_i(struct Sec_Element* element, FObj_2D* driving_func, gsl_vector* local_vector) {
+void Poisson_F_i(struct Sec_Element* element, FObj_2D* driving_func, gsl_vector* local_vector, enum Sec_Integration_Order ord) {
     // The flat array of elements will be copied into the local gsl_matrix's data field. 
     // Is more efficient to returning another matrix
     // Fixed array here - upper limit set to 70, 64 (upper limit - number of nodes for order 3 quad element plus 6)
@@ -201,7 +219,7 @@ void Poisson_F_i(struct Sec_Element* element, FObj_2D* driving_func, gsl_vector*
 
 }
 
-void Poisson_K_ij_boundary(struct Sec_Element* element, FObj_2D* alpha, FObj_2D* beta, gsl_matrix* local_matrix) {
+void Poisson_K_ij_boundary(struct Sec_Element* element, FObj_2D* alpha, FObj_2D* beta, gsl_matrix* local_matrix, enum Sec_Integration_Order ord) {
     // The flat array of elements will be copied into the local gsl_matrix's data field. 
     // Is more efficient to returning another matrix
     // Fixed array here - upper limit set to 70, 64 (upper limit - number of nodes for order 3 quad element plus 6)
@@ -227,7 +245,7 @@ void Poisson_K_ij_boundary(struct Sec_Element* element, FObj_2D* alpha, FObj_2D*
 
 }
 
-void Poisson_F_i_boundary(struct Sec_Element* element, FObj_2D* gradient_normal, FObj_2D* beta, gsl_vector* local_vector) {
+void Poisson_F_i_boundary(struct Sec_Element* element, FObj_2D* gradient_normal, FObj_2D* beta, gsl_vector* local_vector, enum Sec_Integration_Order ord) {
     double vector_flat[FLAT_ARRAY_STORAGE] = {0};
 
     for (int i = 0; i < element->num_of_nodes; i++) {
@@ -249,7 +267,7 @@ void Poisson_F_i_boundary(struct Sec_Element* element, FObj_2D* gradient_normal,
 
 
 
-int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, struct Sec_Poisson_Setup* data, gsl_vector* solution_vector) {
+int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, enum Sec_Integration_Order ord, struct Sec_Poisson_Setup* data, gsl_vector* solution_vector) {
     /* TODO: Pre-solve checks here
      * 1. Check if the mesh is 2D
      * 2. Check if all provided boundary condition mesh regions match exactly with the mesh regions provided in the struct
@@ -270,8 +288,8 @@ int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, struct Sec_P
         gsl_matrix* K_local = gsl_matrix_alloc(e.num_of_nodes, e.num_of_nodes);
         gsl_vector* F_local = gsl_vector_alloc(e.num_of_nodes);
 
-        Poisson_K_ij(&e, K_local);
-        Poisson_F_i(&e, &data->driving_func, F_local);
+        Poisson_K_ij(&e, K_local, ord);
+        Poisson_F_i(&e, &data->driving_func, F_local, ord);
 
         // Scatter the matrices
         int start_idx = m->mesh_conn.offsets[ele_idx];
@@ -352,7 +370,7 @@ int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, struct Sec_P
                 continue;
 
             case SEC_BC_NEUMANN: {
-                Poisson_F_i_boundary(&e, &bc_def.boundary_func, &bc_def.beta, F_bound_local); // Note that the beta field needs to be equal to 1
+                Poisson_F_i_boundary(&e, &bc_def.boundary_func, &bc_def.beta, F_bound_local, ord); // Note that the beta field needs to be equal to 1
 
                 // Scatter the matrices
                 int start_idx = m->mesh_conn.offsets[ele_idx];
@@ -374,8 +392,8 @@ int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, struct Sec_P
             // Note that the Robin boundary condition affects both sides of the equation. 
             // Here, beta can be arbitrary.
             case SEC_BC_ROBIN: {
-                Poisson_K_ij_boundary(&e, &bc_def.alpha, &bc_def.beta, K_bound_local);
-                Poisson_F_i_boundary(&e, &bc_def.boundary_func, &bc_def.beta, F_bound_local);
+                Poisson_K_ij_boundary(&e, &bc_def.alpha, &bc_def.beta, K_bound_local, ord);
+                Poisson_F_i_boundary(&e, &bc_def.boundary_func, &bc_def.beta, F_bound_local, ord);
 
                 // Scatter the matrices
                 int start_idx = m->mesh_conn.offsets[ele_idx];

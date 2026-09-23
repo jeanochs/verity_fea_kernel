@@ -1,3 +1,20 @@
+# Verily - A algebraically-derived finite element framework in Python
+# Copyright (C) 2026  Jalani Ziad Eanochs
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published
+# by the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+
 """
 This file uses the symbolic equations from `element_listing.py` to define actual element objects for usage in solver loops.
 It will also help when attempting to design test cases for element kernel functions.
@@ -475,3 +492,4 @@ class Cubic_Quad_Element:
         y = sum(self.shp_func(i, Q1, Q2)*self.nodes[i].y for i in range(self.n_nodes))
         z = sum(self.shp_func(i, Q1, Q2)*self.nodes[i].z for i in range(self.n_nodes))
         return (x, y, z)
+

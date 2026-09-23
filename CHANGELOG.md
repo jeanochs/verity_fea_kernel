@@ -9,10 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - New `Sec_FlatArray` object; fully static object that can be easily used with the GSL matrices and vector objects and views. Using this object with GSL matrix/vector views allows for static allocation and cleanup.
+- The `Sec_Integration_Order` enum. Allows the user to select the integration order for solver routines.
 
 ### Fixed
 - Fixed some non-performant `free` function calls in the quadrature loop and the Poisson K_ij integrand function.
+- Fixed the order selection for the integration order in the Poisson solver and quadrature test files.
 
 
 ### Changed
 - All element kernel functions (shape function gradients, Jacobian and its inverse) all return the `Sec_FlatArray` object instead of a `gsl_matrix` or `gsl_vector`.
+- Updated to the full triangular quadrature tables up to order 5
+- Extended the Gauss-Legendre rules up to order 5
+- Changed the local element assembly functions and the main Poisson solver routine function to be able to take the integration order from the user.

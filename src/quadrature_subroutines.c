@@ -1,3 +1,22 @@
+/*
+ * Verity - A first-principles finite element analysis solver
+ * Copyright (C) 2026  Jalani Ziad Eanochs
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+
 // Internal file that contains the quadrature subroutines
 #include <stdlib.h>
 #include <gsl/gsl_matrix.h>
@@ -7,16 +26,24 @@
 
 #include "secondary.h"
 
+// Array length equals the highest order provided
+// Up to Order 5
+#define ORDER_MAX 5
+
 /* Quadrature Tables Here
  * - 1D Rectalinear Quadrature Tables
  * The dimension of each array is [<number of points>][2];
  * the latter dimension is 2 because each entry is {<gauss point>, <weight>}
+ * Due to the fact that Gauss-Legendre rules exactly evalute polynomials of order 2(num_gauss_points) - 1 or less, note that some of the arrays are copied.
  *
+ * - 2D Triangular Quadrature Tables
+ * These are pulled from Dunavant's 1985 paper "High Degree Efficient Symmetrical Gaussian Quadrature Rules for the Triangle."
+ * Because these rules are symmetric, the nodes count does not increment by 1, but are instead directly grouped by which polynomial order (and below) that they exactly integrate.
  */
 
 // 1D Rectalinear Section
-#define NUM_POINTS_RECT_1D 3
 struct Sec_Internal_Quad_Rect_1D {
+    const size_t num_points;
     const double* points;
     const double* weights;
 
@@ -31,10 +58,13 @@ static const double _linear2_weights[2] = {1, 1};
 static const double _linear3_weights[3] = {0.8888889, 0.5555556, 0.5555556};
 
 // NOTE: The index of each struct gives the number of points/weights in each struct
-static const struct Sec_Internal_Quad_Rect_1D linear_quad_table[NUM_POINTS_RECT_1D] = {
-    { _linear1_points, _linear1_weights },
-    { _linear2_points, _linear2_weights },
-    { _linear3_points, _linear3_weights },
+static const struct Sec_Internal_Quad_Rect_1D linear_quad_table[ORDER_MAX] = {
+    {1, _linear1_points, _linear1_weights },
+    {2, _linear2_points, _linear2_weights },
+    {2, _linear2_points, _linear2_weights },
+    {3, _linear3_points, _linear3_weights },
+    {3, _linear3_points, _linear3_weights },
+
 };
 
 // 2D Triangular Section
@@ -44,16 +74,31 @@ struct Sec_Internal_Quad_Tria_2D {
     const double* weights;
 };
 
+static const double _tria1_points[1][2] = {
+    {0.3333333333, 0.33333333}
+};
+
+
 static const double _tria3_points[3][2] = {
     {0.1666667, 0.1666667},
     {0.6666667, 0.1666667},
     {0.1666667, 0.6666667}
 };
 
-static const double _tria3_weights[3] = {
-    0.1666667,
-    0.1666667,
-    0.1666667
+static const double _tria4_points[4][2] = {
+    {0.33333333, 0.33333333},
+    {0.6, 0.2},
+    {0.2, 0.2},
+    {0.2, 0.2}
+};
+
+static const double _tria6_points[6][2] = {
+    {0.1081030182, 0.4459484909},
+    {0.4459484909, 0.1081030182},
+    {0.4459484909, 0.4459484909},
+    {0.81684757298, 0.0915762135},
+    {0.0915762135, 0.0915762135},
+    {0.0915762135, 0.81684757298}
 };
 
 static const double _tria7_points[7][2] = {
@@ -66,6 +111,32 @@ static const double _tria7_points[7][2] = {
     {0.3333333333, 0.3333333333}
 };
 
+static const double _tria1_weights[1] = {
+    1
+};
+
+static const double _tria3_weights[3] = {
+    0.1666667,
+    0.1666667,
+    0.1666667
+};
+
+static const double _tria4_weights[4] = {
+    -0.5625,
+    0.52083333,
+    0.52083333,
+    0.52083333
+};
+
+static const double _tria6_weights[6] = {
+    0.2233815897,
+    0.2233815897,
+    0.2233815897,
+    0.109951744,
+    0.109951744,
+    0.109951744
+};
+
 static const double _tria7_weights[7] = {
     0.1259391805,
     0.1259391805,
@@ -76,28 +147,24 @@ static const double _tria7_weights[7] = {
     0.225
 };
 
-static const struct Sec_Internal_Quad_Tria_2D tria_quad_table[2] = {
+static const struct Sec_Internal_Quad_Tria_2D tria_quad_table[ORDER_MAX] = {
+    {1, _tria1_points, _tria1_weights},
     {3, _tria3_points, _tria3_weights},
+    {4, _tria4_points, _tria4_weights},
+    {6, _tria6_points, _tria6_weights},
     {7, _tria7_points, _tria7_weights}
-};
-
-// Currently only used for the tria elements right now
-// TODO: Need to rename
-enum Sec_Internal_Quad_Tria_Order {
-    ORDER_1,
-    ORDER_2
 };
 
 
 // Individual subroutines
 // Note that the `integrand_params` field can take a NULL pointer
-static double quad_rectilinear_1D(double (*integrand) (double, void*), void* integrand_params, struct Sec_Element* e, size_t num_gauss_points) {
+static double quad_rectilinear_1D(double (*integrand) (double, void*), void* integrand_params, struct Sec_Element* e, enum Sec_Integration_Order ord) {
     double result = 0;
 
+    int num_gauss_points = linear_quad_table[ord].num_points;
     for (int i = 0; i < num_gauss_points; i++) {
-        // TODO: Don't really like the minus 1, need to change the entire order choosing scheme (mentioned in points (2) and (5) in the notes document).
-        double p = linear_quad_table[num_gauss_points - 1].points[i];
-        double w = linear_quad_table[num_gauss_points - 1].weights[i];
+        double p = linear_quad_table[num_gauss_points].points[i];
+        double w = linear_quad_table[num_gauss_points].weights[i];
 
         // Get the Jacobian
         Sec_FlatArray jac = e->jacobian(e, p);
@@ -116,15 +183,15 @@ static double quad_rectilinear_1D(double (*integrand) (double, void*), void* int
 }
 
 // The element is needed in this function to get a Jacobian
-static double quad_triangular_2D(double (*integrand) (double, double, void*), void* integrand_params, struct Sec_Element* e, enum Sec_Internal_Quad_Tria_Order order) {
+static double quad_triangular_2D(double (*integrand) (double, double, void*), void* integrand_params, struct Sec_Element* e, enum Sec_Integration_Order ord) {
     double result = 0;
 
-    size_t num_gauss_points = tria_quad_table[order].num_points;
+    size_t num_gauss_points = tria_quad_table[ord].num_points;
 
     for (int i = 0; i < num_gauss_points; i++) {
-        double w = tria_quad_table[order].weights[i];
-        double p_i = tria_quad_table[order].points[i][0];
-        double p_j = tria_quad_table[order].points[i][1];
+        double w = tria_quad_table[ord].weights[i];
+        double p_i = tria_quad_table[ord].points[i][0];
+        double p_j = tria_quad_table[ord].points[i][1];
 
         Sec_FlatArray jac = e->jacobian(e, p_i, p_j);
         double n0 = jac.flat_array[0];
@@ -147,18 +214,17 @@ static double quad_triangular_2D(double (*integrand) (double, double, void*), vo
 
 }
 
-static double quad_rectilinear_2D(double (*integrand) (double, double, void*), void* integrand_params, struct Sec_Element* e, size_t num_gauss_points) {
+static double quad_rectilinear_2D(double (*integrand) (double, double, void*), void* integrand_params, struct Sec_Element* e, enum Sec_Integration_Order ord) {
     double result = 0;
 
-    // Check 
+    int num_gauss_points = linear_quad_table[ord].num_points;
     for (int i = 0; i < num_gauss_points; i++) {
-        // TODO: Don't really like the minus 1, need to change the entire order choosing scheme (mentioned in points (2) and (5) in the notes document).
-        double p_i = linear_quad_table[num_gauss_points - 1].points[i];
-        double w_i = linear_quad_table[num_gauss_points - 1].weights[i];
+        double p_i = linear_quad_table[num_gauss_points].points[i];
+        double w_i = linear_quad_table[num_gauss_points].weights[i];
 
         for (int j = 0; j < num_gauss_points; j++) {
-            double p_j = linear_quad_table[num_gauss_points - 1].points[j];
-            double w_j = linear_quad_table[num_gauss_points - 1].weights[j];
+            double p_j = linear_quad_table[num_gauss_points].points[j];
+            double w_j = linear_quad_table[num_gauss_points].weights[j];
 
             Sec_FlatArray jac = e->jacobian(e, p_i, p_j);
             double n0 = jac.flat_array[0];

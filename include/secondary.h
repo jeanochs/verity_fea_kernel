@@ -1,3 +1,21 @@
+/*
+ * Verity - A first-principles finite element analysis solver
+ * Copyright (C) 2026  Jalani Ziad Eanochs
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
 #ifndef SECONDARY_H
 #define SECONDARY_H
 
@@ -40,6 +58,14 @@ enum Sec_Element_Type {
     SEC_ELE_QUADRATIC_QUAD,
     SEC_ELE_CUBIC_QUAD,
 
+};
+
+enum Sec_Integration_Order {
+    SEC_INT_ORDER_1,
+    SEC_INT_ORDER_2,
+    SEC_INT_ORDER_3,
+    SEC_INT_ORDER_4,
+    SEC_INT_ORDER_5
 };
 
 typedef struct {
@@ -164,6 +190,6 @@ struct Sec_BC_Def create_bc_robin(char* region_name, double (*alpha_func) (doubl
 // Solver Routines Section
 /* Section 1: The Poisson Equation
  */
-int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, struct Sec_Poisson_Setup* data, gsl_vector* solution_vector);
+int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, enum Sec_Integration_Order ord, struct Sec_Poisson_Setup* data, gsl_vector* solution_vector);
 
 #endif /* SECONDARY_H */
