@@ -346,6 +346,9 @@ int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, struct Sec_P
         switch (bc_def.bc_type) {
             case SEC_BC_DIRICHLET:
                 // If this region is a Dirichlet region, ignore it since Dirchlet BC are considered at the nodes
+                // TODO: This pass-through needs to be handled further up so the free only occurs at the end of this loop. Related to the earlier TODO.
+                gsl_matrix_free(K_bound_local);
+                gsl_vector_free(F_bound_local);
                 continue;
 
             case SEC_BC_NEUMANN: {
