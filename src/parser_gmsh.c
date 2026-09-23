@@ -616,11 +616,14 @@ static char* return_enum_string(enum Token_Type_Msh4 token_type) {
         case MSH4_EOF:
             return "MSH4_EOF";
             break;
+        default:
+            return "Unknown token";
+            break;
     }
 
 }
 
-static void print_token_list(struct Parser_Token_Msh4* token_set) {
+static void print_token_list(const struct Parser_Token_Msh4* token_set) {
     for (int i = 0; i < token_set->size; i++) {
         char* type_str;
 
@@ -1281,7 +1284,7 @@ struct Element_Section_Parser parse_element_msh4(struct Parser_Token_Msh4* token
 
 }
 
-int parse_msh4(FILE* mesh_file, char* mesh_name, struct Sec_Mesh* m, struct Sec_Mesh_Region* r) {
+int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struct Sec_Mesh_Region* r) {
     // Tokenize the input file first
     struct Parser_Token_Msh4 token_list = tokenize_msh4(mesh_file);
 

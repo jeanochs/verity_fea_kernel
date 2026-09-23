@@ -29,46 +29,46 @@
 
 // Integrand parameter structures here
 struct Sec_Internal_Poisson_Integrand_K_ij_Params {
-    struct Sec_Element* element;
-    int i;
-    int j;
+    const struct Sec_Element* element;
+    const int i;
+    const int j;
 
 };
 
 struct Sec_Internal_Poisson_Integrand_F_i_Params {
-    struct Sec_Element* element;
-    FObj_2D* driving_func;
-    int i;
+    const struct Sec_Element* element;
+    const FObj_2D* driving_func;
+    const int i;
 
 };
 
 struct Sec_Internal_Poisson_Integrand_Boundary_K_ij_Params {
-    struct Sec_Element* element;
-    FObj_2D *alpha, *beta;
-    int i;
-    int j;
+    const struct Sec_Element* element;
+    const FObj_2D *alpha, *beta;
+    const int i;
+    const int j;
 
 };
 
 struct Sec_Internal_Poisson_Integrand_Boundary_F_i_Params {
-    struct Sec_Element* element;
-    FObj_2D* beta;
-    FObj_2D* gradient_normal;
-    int i;
+    const struct Sec_Element* element;
+    const FObj_2D* beta;
+    const FObj_2D* gradient_normal;
+    const int i;
 
 };
 
 // Integrands here
-static double integrand_K_ij(double x1, double x2, void* integrand_params) {
+static double integrand_K_ij(const double x1, const double x2, const void* integrand_params) {
     double result = 0;
 
     // Cast to the correct struct type
     struct Sec_Internal_Poisson_Integrand_K_ij_Params* p = (struct Sec_Internal_Poisson_Integrand_K_ij_Params*)integrand_params;
 
-    struct Sec_Element* e = p->element;
+    const struct Sec_Element* e = p->element;
 
-    Sec_FlatArray gradNi_arr = e->shape_derv[p->i](e, x1, x2);
-    Sec_FlatArray gradNj_arr = e->shape_derv[p->j](e, x1, x2);
+    Sec_FlatArray gradNi_arr = e->shape_derv[p->i](x1, x2);
+    Sec_FlatArray gradNj_arr = e->shape_derv[p->j](x1, x2);
     Sec_FlatArray t2_arr = e->jacobian_inv(e, x1, x2);
 
     // Produce vector and matrix views to interface with BLAS
@@ -94,15 +94,15 @@ static double integrand_K_ij(double x1, double x2, void* integrand_params) {
 
 }
 
-static double integrand_F_i(double x1, double x2, void* integrand_params) {
+static double integrand_F_i(const double x1, const double x2, const void* integrand_params) {
     double result = 0;
 
     // Cast to the correct struct type
     struct Sec_Internal_Poisson_Integrand_F_i_Params* p = (struct Sec_Internal_Poisson_Integrand_F_i_Params*)integrand_params;
 
-    struct Sec_Element* e = p->element;
+    const struct Sec_Element* e = p->element;
 
-    double Ni = e->shape_func[p->i](e, x1, x2);
+    double Ni = e->shape_func[p->i](x1, x2);
     double f_value;
 
     // Get the physical points here
@@ -117,13 +117,13 @@ static double integrand_F_i(double x1, double x2, void* integrand_params) {
 
 }
 
-static double integrand_boundary_K_ij(double x1, void* integrand_params) {
+static double integrand_boundary_K_ij(const double x1, const void* integrand_params) {
     double result = 0;
 
     // Cast to the correct struct type
     struct Sec_Internal_Poisson_Integrand_Boundary_K_ij_Params* p = (struct Sec_Internal_Poisson_Integrand_Boundary_K_ij_Params*)integrand_params;
 
-    struct Sec_Element* e = p->element;
+    const struct Sec_Element* e = p->element;
 
     // Get the physical variables for the line element
     double x_phy = e->x_iso(e, x1);
@@ -133,8 +133,8 @@ static double integrand_boundary_K_ij(double x1, void* integrand_params) {
     f_eval_2D(p->alpha, x_phy, y_phy, &alpha_value);
     f_eval_2D(p->beta, x_phy, y_phy, &beta_value);
 
-    double Ni = e->shape_func[p->i](e, x1);
-    double Nj = e->shape_func[p->j](e, x1);
+    double Ni = e->shape_func[p->i](x1);
+    double Nj = e->shape_func[p->j](x1);
 
     result = (alpha_value/beta_value)*Ni*Nj;
 
@@ -142,13 +142,13 @@ static double integrand_boundary_K_ij(double x1, void* integrand_params) {
 
 }
 
-static double integrand_boundary_F_i(double x1, void* integrand_params) {
+static double integrand_boundary_F_i(const double x1, const void* integrand_params) {
     double result = 0;
 
     // Cast to the correct struct type
     struct Sec_Internal_Poisson_Integrand_Boundary_F_i_Params* p = (struct Sec_Internal_Poisson_Integrand_Boundary_F_i_Params*)integrand_params;
 
-    struct Sec_Element* e = p->element;
+    const struct Sec_Element* e = p->element;
 
     // Get the physical variables for the line element
     double x_phy = e->x_iso(e, x1);
@@ -158,7 +158,7 @@ static double integrand_boundary_F_i(double x1, void* integrand_params) {
     f_eval_2D(p->beta, x_phy, y_phy, &beta_value);
     f_eval_2D(p->gradient_normal, x_phy, y_phy, &grad_value);
 
-    double Ni = e->shape_func[p->i](e, x1);
+    double Ni = e->shape_func[p->i](x1);
 
     result = grad_value*Ni/beta_value;
 
@@ -168,7 +168,7 @@ static double integrand_boundary_F_i(double x1, void* integrand_params) {
 
 
 // Element-Wise Assembly Functions
-void Poisson_K_ij(struct Sec_Element* element, gsl_matrix* local_matrix, enum Sec_Integration_Order ord) {
+void Poisson_K_ij(const struct Sec_Element* element, gsl_matrix* local_matrix, enum Sec_Integration_Order ord) {
     // The flat array of elements will be copied into the local gsl_matrix's data field. 
     // Is more efficient to returning another matrix
     // Fixed array here - upper limit set to 70, 64 (upper limit - number of nodes for order 3 quad element plus 6)
@@ -197,7 +197,7 @@ void Poisson_K_ij(struct Sec_Element* element, gsl_matrix* local_matrix, enum Se
 
 }
 
-void Poisson_F_i(struct Sec_Element* element, FObj_2D* driving_func, gsl_vector* local_vector, enum Sec_Integration_Order ord) {
+void Poisson_F_i(const struct Sec_Element* element, const FObj_2D* driving_func, gsl_vector* local_vector, enum Sec_Integration_Order ord) {
     // The flat array of elements will be copied into the local gsl_matrix's data field. 
     // Is more efficient to returning another matrix
     // Fixed array here - upper limit set to 70, 64 (upper limit - number of nodes for order 3 quad element plus 6)
@@ -219,7 +219,7 @@ void Poisson_F_i(struct Sec_Element* element, FObj_2D* driving_func, gsl_vector*
 
 }
 
-void Poisson_K_ij_boundary(struct Sec_Element* element, FObj_2D* alpha, FObj_2D* beta, gsl_matrix* local_matrix, enum Sec_Integration_Order ord) {
+void Poisson_K_ij_boundary(const struct Sec_Element* element, const FObj_2D* alpha, const FObj_2D* beta, gsl_matrix* local_matrix, enum Sec_Integration_Order ord) {
     // The flat array of elements will be copied into the local gsl_matrix's data field. 
     // Is more efficient to returning another matrix
     // Fixed array here - upper limit set to 70, 64 (upper limit - number of nodes for order 3 quad element plus 6)
@@ -245,14 +245,14 @@ void Poisson_K_ij_boundary(struct Sec_Element* element, FObj_2D* alpha, FObj_2D*
 
 }
 
-void Poisson_F_i_boundary(struct Sec_Element* element, FObj_2D* gradient_normal, FObj_2D* beta, gsl_vector* local_vector, enum Sec_Integration_Order ord) {
+void Poisson_F_i_boundary(const struct Sec_Element* element, const FObj_2D* gradient_normal, const FObj_2D* beta, gsl_vector* local_vector, enum Sec_Integration_Order ord) {
     double vector_flat[FLAT_ARRAY_STORAGE] = {0};
 
     for (int i = 0; i < element->num_of_nodes; i++) {
         double F_i = 0;
 
         // Integrate across the element
-        struct Sec_Internal_Poisson_Integrand_Boundary_F_i_Params params = {element, beta, gradient_normal, i};
+        const struct Sec_Internal_Poisson_Integrand_Boundary_F_i_Params params = {element, beta, gradient_normal, i};
 
         F_i = quad_rectilinear_1D(&integrand_boundary_F_i, &params, element, 1);
 
@@ -267,7 +267,7 @@ void Poisson_F_i_boundary(struct Sec_Element* element, FObj_2D* gradient_normal,
 
 
 
-int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, enum Sec_Integration_Order ord, struct Sec_Poisson_Setup* data, gsl_vector* solution_vector) {
+int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, enum Sec_Integration_Order ord, const struct Sec_Poisson_Setup* data, gsl_vector* solution_vector) {
     /* TODO: Pre-solve checks here
      * 1. Check if the mesh is 2D
      * 2. Check if all provided boundary condition mesh regions match exactly with the mesh regions provided in the struct
@@ -342,8 +342,7 @@ int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, enum Sec_Int
 
         
         // Iterate through the defined BCs to match the region name
-        // Note that the boundary conditions will have been checked already by this point
-        // TODO: Clean up redudant code since the switch statement below passes Dirichlet conditions through.
+        // Note that the boundary conditions will have been checked already by this point (TODO: This needs to be done)
         struct Sec_BC_Def bc_def;
         for (struct Sec_BC_Def* ptr = data->bc_list; ptr < (data->bc_list + data->num_bcs); ptr++) {
             bool name_match = !strcmp(msh_reg->region_name, ptr->region_name);
@@ -364,10 +363,8 @@ int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, enum Sec_Int
         switch (bc_def.bc_type) {
             case SEC_BC_DIRICHLET:
                 // If this region is a Dirichlet region, ignore it since Dirchlet BC are considered at the nodes
-                // TODO: This pass-through needs to be handled further up so the free only occurs at the end of this loop. Related to the earlier TODO.
-                gsl_matrix_free(K_bound_local);
-                gsl_vector_free(F_bound_local);
-                continue;
+                // This break just has the condition pass through and move on while still freeing the boundary matrices
+                break;
 
             case SEC_BC_NEUMANN: {
                 Poisson_F_i_boundary(&e, &bc_def.boundary_func, &bc_def.beta, F_bound_local, ord); // Note that the beta field needs to be equal to 1
@@ -427,8 +424,9 @@ int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, enum Sec_Int
            }
 
             default:
-                // TODO; Need a better error condition, but honestly, this can be checked beforehand
-                // This error comes up if a Dirichlet BC is somehow defined on an element, which isn't matematically consistent
+                // This condition is only triggered if some weird value is passed
+                // This is a very hard error, since Dirichlet BCs are passed through.
+                // TODO: Need an informative error condition here
                 return 1;
         }
 
@@ -461,9 +459,7 @@ int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, enum Sec_Int
             }
         }
 
-        // TODO: (DONE: VERIFY LATER) By this writing, I realize that the BC defintions are kinda broken. They are defined as the 1D Function Field, but, at least for Dirichlet conditions, they needs to be two-dimenational Function Objects.
-        // I will deal with it for now by simply analyzing at the x-point, but upon the standardization rewrite, I need to change this. 
-        // This is probably the most critical rewrite as it is actually an error in implementation.
+        // Evaluate the boundary condition at the node coordinates
         double essential_value;
         f_eval_2D(&bc_def.boundary_func, nde.x, nde.y, &essential_value);
 

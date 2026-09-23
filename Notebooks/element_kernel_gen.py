@@ -32,13 +32,13 @@ orders = {1: "linear", 2: "quadratic", 3: "cubic"}
 arg_list_common = "(struct Sec_Element* e, double zeta, ...)"
 
 # Shape functions
-shp_func_sigs = Template("double N${num}_o${order}_${element_name}(struct Sec_Element* e, double zeta, ...)")
+shp_func_sigs = Template("static double N${num}_o${order}_${element_name}(const double zeta, ...)")
 # Shape functions derivatives/gradients
-shp_func_grad_sigs = Template("Sec_FlatArray gradN${num}_o${order}_${element_name}(struct Sec_Element* e, double zeta, ...)")
+shp_func_grad_sigs = Template("static Sec_FlatArray gradN${num}_o${order}_${element_name}(const double zeta, ...)")
 # Shape functions
-jac_func_sigs = Template("Sec_FlatArray J_o${order}_${element_name}(struct Sec_Element* e, double zeta, ...)")
+jac_func_sigs = Template("static Sec_FlatArray J_o${order}_${element_name}(const struct Sec_Element* e, const double zeta, ...)")
 # Shape functions
-jac_inv_func_sigs = Template("Sec_FlatArray Jinv_o${order}_${element_name}(struct Sec_Element* e, double zeta, ...)")
+jac_inv_func_sigs = Template("static Sec_FlatArray Jinv_o${order}_${element_name}(const struct Sec_Element* e, const double zeta, ...)")
 
 # License header here first.
 license_header = """\
@@ -106,20 +106,6 @@ static void mapping_2D(const struct Sec_Node n, double* x_trans, double* y_trans
     *y_trans = sqrt(y_sq + z_sq);
 
 }
-"""
-
-# Add the default permutation variable
-source_file_string += """
-/* This is the default permutation object.
- * It is initialized by the `init` function defined in the `base_routines.c` file.
- * `init` must be called *before anything else* when Secondary is used.
- */
-
- """
-source_file_string += """
-gsl_permutation* _default_identity_perm_2D = NULL;
-gsl_permutation* _default_identity_perm_3D = NULL;
-
 """
 
 # Logic starts here
@@ -415,7 +401,7 @@ source_file_string = source_file_string.replace("L_1", "l1").replace("L_2", "l2"
 # At the end of the file now, add the three isoparamtric functions
 # NOTE: I plan to condense the three functions down to one.
 isoparametric_function = """\
-double {coor}_iso_general(struct Sec_Element* e, double zeta, ...) {{
+double {coor}_iso_general(const struct Sec_Element* e, const double zeta, ...) {{
     va_list args;
     va_start(args, zeta);
 
@@ -432,7 +418,7 @@ double {coor}_iso_general(struct Sec_Element* e, double zeta, ...) {{
     // Now, iterate through all of the shape functions
     double sum = 0;
     for (int i = 0; i < e->num_of_nodes; i++) {{
-        sum += e->shape_func[i](e, p[0], p[1], p[2])*e->node_list[i].{coor};
+        sum += e->shape_func[i](p[0], p[1], p[2])*e->node_list[i].{coor};
     }}
 
     va_end(args);

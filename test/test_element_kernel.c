@@ -424,7 +424,7 @@ void teardown_quad_elements() {
 START_TEST(shape_function_line_linear) {
     for (int i = 0; i < line_linear->num_of_nodes; i++) {
         double p = line_ele_linear_points[i];
-        double ans = line_linear->shape_func[i](line_linear, p);
+        double ans = line_linear->shape_func[i](p);
         ck_assert_float_eq_tol(ans, 1, TOL);
     }
 }
@@ -433,7 +433,7 @@ END_TEST
 START_TEST(shape_function_line_quadratic) {
     for (int i = 0; i < line_quadratic->num_of_nodes; i++) {
         double p = line_ele_quadratic_points[i];
-        double ans = line_quadratic->shape_func[i](line_quadratic, p);
+        double ans = line_quadratic->shape_func[i](p);
         ck_assert_float_eq_tol(ans, 1, TOL);
     }
 }
@@ -442,7 +442,7 @@ END_TEST
 START_TEST(shape_function_line_cubic) {
     for (int i = 0; i < line_cubic->num_of_nodes; i++) {
         double p = line_ele_cubic_points[i];
-        double ans = line_cubic->shape_func[i](line_cubic, p);
+        double ans = line_cubic->shape_func[i](p);
         ck_assert_float_eq_tol(ans, 1, TOL);
     }
 }
@@ -452,7 +452,7 @@ START_TEST(shape_function_tria_linear) {
     for (int i = 0; i < tria_linear->num_of_nodes; i++) {
         double p1 = tria_ele_linear_points[i][0];
         double p2 = tria_ele_linear_points[i][1];
-        double ans = tria_linear->shape_func[i](tria_linear, p1, p2);
+        double ans = tria_linear->shape_func[i](p1, p2);
         ck_assert_float_eq_tol(ans, 1, TOL);
     }
 }
@@ -462,7 +462,7 @@ START_TEST(shape_function_tria_quadratic) {
     for (int i = 0; i < tria_quadratic->num_of_nodes; i++) {
         double p1 = tria_ele_quadratic_points[i][0];
         double p2 = tria_ele_quadratic_points[i][1];
-        double ans = tria_quadratic->shape_func[i](tria_quadratic, p1, p2);
+        double ans = tria_quadratic->shape_func[i](p1, p2);
         ck_assert_float_eq_tol(ans, 1, TOL);
     }
 }
@@ -472,7 +472,7 @@ START_TEST(shape_function_tria_cubic) {
     for (int i = 0; i < tria_cubic->num_of_nodes; i++) {
         double p1 = tria_ele_cubic_points[i][0];
         double p2 = tria_ele_cubic_points[i][1];
-        double ans = tria_cubic->shape_func[i](tria_cubic, p1, p2);
+        double ans = tria_cubic->shape_func[i](p1, p2);
         ck_assert_float_eq_tol(ans, 1, TOL);
     }
 }
@@ -482,7 +482,7 @@ START_TEST(shape_function_quad_linear) {
     for (int i = 0; i < quad_linear->num_of_nodes; i++) {
         double p1 = quad_ele_linear_points[i][0];
         double p2 = quad_ele_linear_points[i][1];
-        double ans = quad_linear->shape_func[i](quad_linear, p1, p2);
+        double ans = quad_linear->shape_func[i](p1, p2);
         ck_assert_float_eq_tol(ans, 1, TOL);
     }
 }
@@ -492,7 +492,7 @@ START_TEST(shape_function_quad_quadratic) {
     for (int i = 0; i < quad_quadratic->num_of_nodes; i++) {
         double p1 = quad_ele_quadratic_points[i][0];
         double p2 = quad_ele_quadratic_points[i][1];
-        double ans = quad_quadratic->shape_func[i](quad_quadratic, p1, p2);
+        double ans = quad_quadratic->shape_func[i](p1, p2);
         ck_assert_float_eq_tol(ans, 1, TOL);
     }
 }
@@ -502,7 +502,7 @@ START_TEST(shape_function_quad_cubic) {
     for (int i = 0; i < quad_cubic->num_of_nodes; i++) {
         double p1 = quad_ele_cubic_points[i][0];
         double p2 = quad_ele_cubic_points[i][1];
-        double ans = quad_cubic->shape_func[i](quad_cubic, p1, p2);
+        double ans = quad_cubic->shape_func[i](p1, p2);
         ck_assert_float_eq_tol(ans, 1, TOL);
     }
 }
@@ -511,7 +511,7 @@ END_TEST
 START_TEST(shape_function_gradient_line_linear) {
     for (int i = 0; i < line_linear->num_of_nodes; i++) {
         double p = line_ele_linear_points[i];
-        Sec_FlatArray shp_vec = line_linear->shape_derv[i](line_linear, p);
+        Sec_FlatArray shp_vec = line_linear->shape_derv[i](p);
         double actual_ans = line_ele_linear_shp_grad[i];
         double expected_ans = shp_vec.flat_array[0];
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
@@ -524,7 +524,7 @@ END_TEST
 START_TEST(shape_function_gradient_line_quadratic) {
     for (int i = 0; i < line_quadratic->num_of_nodes; i++) {
         double p = line_ele_quadratic_points[i];
-        Sec_FlatArray shp_vec = line_quadratic->shape_derv[i](line_quadratic, p);
+        Sec_FlatArray shp_vec = line_quadratic->shape_derv[i](p);
         double actual_ans = line_ele_quadratic_shp_grad[i];
         double expected_ans = shp_vec.flat_array[0];
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
@@ -537,7 +537,7 @@ END_TEST
 START_TEST(shape_function_gradient_line_cubic) {
     for (int i = 0; i < line_cubic->num_of_nodes; i++) {
         double p = line_ele_cubic_points[i];
-        Sec_FlatArray shp_vec = line_cubic->shape_derv[i](line_cubic, p);
+        Sec_FlatArray shp_vec = line_cubic->shape_derv[i](p);
         double actual_ans = line_ele_cubic_shp_grad[i];
         double expected_ans = shp_vec.flat_array[0];
         ck_assert_float_eq_tol(actual_ans, expected_ans, TOL);
@@ -551,7 +551,7 @@ START_TEST(shape_function_gradient_tria_linear) {
     for (int i = 0; i < tria_linear->num_of_nodes; i++) {
         double p1 = tria_ele_linear_points[i][0];
         double p2 = tria_ele_linear_points[i][1];
-        Sec_FlatArray shp_vec = tria_linear->shape_derv[i](tria_linear, p1, p2);
+        Sec_FlatArray shp_vec = tria_linear->shape_derv[i](p1, p2);
         for (int j = 0; j < 2; j++) {
             double actual_ans = tria_ele_linear_shp_grad[i][j];
             double expected_ans = shp_vec.flat_array[j];
@@ -567,7 +567,7 @@ START_TEST(shape_function_gradient_tria_quadratic) {
     for (int i = 0; i < tria_quadratic->num_of_nodes; i++) {
         double p1 = tria_ele_quadratic_points[i][0];
         double p2 = tria_ele_quadratic_points[i][1];
-        Sec_FlatArray shp_vec = tria_quadratic->shape_derv[i](tria_quadratic, p1, p2);
+        Sec_FlatArray shp_vec = tria_quadratic->shape_derv[i](p1, p2);
         for (int j = 0; j < 2; j++) {
             double actual_ans = tria_ele_quadratic_shp_grad[i][j];
             double expected_ans = shp_vec.flat_array[j];
@@ -582,7 +582,7 @@ START_TEST(shape_function_gradient_tria_cubic) {
     for (int i = 0; i < tria_cubic->num_of_nodes; i++) {
         double p1 = tria_ele_cubic_points[i][0];
         double p2 = tria_ele_cubic_points[i][1];
-        Sec_FlatArray shp_vec = tria_cubic->shape_derv[i](tria_cubic, p1, p2);
+        Sec_FlatArray shp_vec = tria_cubic->shape_derv[i](p1, p2);
         for (int j = 0; j < 2; j++) {
             double actual_ans = tria_ele_cubic_shp_grad[i][j];
             double expected_ans = shp_vec.flat_array[j];
@@ -597,7 +597,7 @@ START_TEST(shape_function_gradient_quad_linear) {
     for (int i = 0; i < quad_linear->num_of_nodes; i++) {
         double p1 = quad_ele_linear_points[i][0];
         double p2 = quad_ele_linear_points[i][1];
-        Sec_FlatArray shp_vec = quad_linear->shape_derv[i](quad_linear, p1, p2);
+        Sec_FlatArray shp_vec = quad_linear->shape_derv[i](p1, p2);
         for (int j = 0; j < 2; j++) {
             double actual_ans = quad_ele_linear_shp_grad[i][j];
             double expected_ans = shp_vec.flat_array[j];
@@ -612,7 +612,7 @@ START_TEST(shape_function_gradient_quad_quadratic) {
     for (int i = 0; i < quad_quadratic->num_of_nodes; i++) {
         double p1 = quad_ele_quadratic_points[i][0];
         double p2 = quad_ele_quadratic_points[i][1];
-        Sec_FlatArray shp_vec = quad_quadratic->shape_derv[i](quad_quadratic, p1, p2);
+        Sec_FlatArray shp_vec = quad_quadratic->shape_derv[i](p1, p2);
         for (int j = 0; j < 2; j++) {
             double actual_ans = quad_ele_quadratic_shp_grad[i][j];
             double expected_ans = shp_vec.flat_array[j];
@@ -627,7 +627,7 @@ START_TEST(shape_function_gradient_quad_cubic) {
     for (int i = 0; i < quad_cubic->num_of_nodes; i++) {
         double p1 = quad_ele_cubic_points[i][0];
         double p2 = quad_ele_cubic_points[i][1];
-        Sec_FlatArray shp_vec = quad_cubic->shape_derv[i](quad_cubic, p1, p2);
+        Sec_FlatArray shp_vec = quad_cubic->shape_derv[i](p1, p2);
         for (int j = 0; j < 2; j++) {
             double actual_ans = quad_ele_cubic_shp_grad[i][j];
             double expected_ans = shp_vec.flat_array[j];
@@ -1013,8 +1013,6 @@ Suite* quad_element_test_suite() {
 }
 
 int main() {
-    // Initialize the solver
-    init_solver();
 
     Suite* line_ele_suite = line_element_test_suite();
     Suite* tria_ele_suite = tria_element_test_suite();
@@ -1029,8 +1027,6 @@ int main() {
     int failures = srunner_ntests_failed(sr);
     srunner_free(sr);
     
-    deinit_solver();
-
     return (failures == 0) ? EXIT_SUCCESS : EXIT_FAILURE;
 
     return 0;

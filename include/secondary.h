@@ -88,15 +88,15 @@ struct Sec_Element {
     // Node and Shape Function Arrays
     uint16_t num_of_nodes, num_vertex_nodes, num_boundary_nodes, num_face_nodes, num_volume_nodes;
     struct Sec_Node node_list[MAX_NODE_COUNT];
-    double (*shape_func[MAX_NODE_COUNT]) (struct Sec_Element*, double, ...);
-    Sec_FlatArray (*shape_derv[MAX_NODE_COUNT]) (struct Sec_Element*, double, ...);
+    double (*shape_func[MAX_NODE_COUNT]) (const double, ...);
+    Sec_FlatArray (*shape_derv[MAX_NODE_COUNT]) (const double, ...);
 
     // Jacobian and Isoparametric-to-Physical Utility Functions
-    Sec_FlatArray (*jacobian) (struct Sec_Element*, double, ...);
-    Sec_FlatArray (*jacobian_inv) (struct Sec_Element*, double, ...);
-    double (*x_iso) (struct Sec_Element*, double, ...);
-    double (*y_iso) (struct Sec_Element*, double, ...);
-    double (*z_iso) (struct Sec_Element*, double, ...);
+    Sec_FlatArray (*jacobian) (const struct Sec_Element*, const double, ...);
+    Sec_FlatArray (*jacobian_inv) (const struct Sec_Element*, const double, ...);
+    double (*x_iso) (const struct Sec_Element*, const double, ...);
+    double (*y_iso) (const struct Sec_Element*, const double, ...);
+    double (*z_iso) (const struct Sec_Element*, const double, ...);
 
 
 };
@@ -169,9 +169,7 @@ struct Sec_Poisson_Setup {
 
 
 // Element Creation Routines
-void init_solver();
-void deinit_solver();
-void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, struct Sec_Node node_list[], size_t size);
+void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, const struct Sec_Node node_list[], const size_t size);
 
 // Freeing Functions
 void free_mesh_object(struct Sec_Mesh* m);
@@ -179,17 +177,17 @@ void free_mesh_region_object(struct Sec_Mesh_Region* r);
 void free_bc_def(struct Sec_BC_Def* bc_def);
 
 // Parsing Routines
-int parse_msh4(FILE* mesh_file, char* mesh_name, struct Sec_Mesh* m, struct Sec_Mesh_Region* r);
+int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struct Sec_Mesh_Region* r);
 int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FILE* output_stream);
 
 // Boundary Condition Creation Routines
-struct Sec_BC_Def create_bc_dirichlet(char* region_name, double (*objective_func) (double, double));
-struct Sec_BC_Def create_bc_neumann(char* region_name, double (*normal_gradient) (double, double));
-struct Sec_BC_Def create_bc_robin(char* region_name, double (*alpha_func) (double, double), double (*beta_func) (double, double), double (*normal_gradient) (double, double));
+struct Sec_BC_Def create_bc_dirichlet(const char* region_name, double (*objective_func) (double, double));
+struct Sec_BC_Def create_bc_neumann(const char* region_name, double (*normal_gradient) (double, double));
+struct Sec_BC_Def create_bc_robin(const char* region_name, double (*alpha_func) (double, double), double (*beta_func) (double, double), double (*normal_gradient) (double, double));
 
 // Solver Routines Section
 /* Section 1: The Poisson Equation
  */
-int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, enum Sec_Integration_Order ord, struct Sec_Poisson_Setup* data, gsl_vector* solution_vector);
+int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, enum Sec_Integration_Order ord, const struct Sec_Poisson_Setup* data, gsl_vector* solution_vector);
 
 #endif /* SECONDARY_H */

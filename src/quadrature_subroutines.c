@@ -158,7 +158,7 @@ static const struct Sec_Internal_Quad_Tria_2D tria_quad_table[ORDER_MAX] = {
 
 // Individual subroutines
 // Note that the `integrand_params` field can take a NULL pointer
-static double quad_rectilinear_1D(double (*integrand) (double, void*), void* integrand_params, struct Sec_Element* e, enum Sec_Integration_Order ord) {
+static double quad_rectilinear_1D(double (*integrand) (const double, const void*), const void* integrand_params, const struct Sec_Element* e, enum Sec_Integration_Order ord) {
     double result = 0;
 
     int num_gauss_points = linear_quad_table[ord].num_points;
@@ -170,9 +170,6 @@ static double quad_rectilinear_1D(double (*integrand) (double, void*), void* int
         Sec_FlatArray jac = e->jacobian(e, p);
         double jac_deter = fabs(jac.flat_array[0]);
 
-        // Get the physical point from the isoparametric point
-        double p_phy = e->x_iso(e, p);
-
         // Evaluate the integrand at the given points
         result += w*integrand(p, integrand_params)*jac_deter;
 
@@ -183,7 +180,7 @@ static double quad_rectilinear_1D(double (*integrand) (double, void*), void* int
 }
 
 // The element is needed in this function to get a Jacobian
-static double quad_triangular_2D(double (*integrand) (double, double, void*), void* integrand_params, struct Sec_Element* e, enum Sec_Integration_Order ord) {
+static double quad_triangular_2D(double (*integrand) (const double, const double, const void*), const void* integrand_params, const struct Sec_Element* e, enum Sec_Integration_Order ord) {
     double result = 0;
 
     size_t num_gauss_points = tria_quad_table[ord].num_points;
@@ -214,7 +211,7 @@ static double quad_triangular_2D(double (*integrand) (double, double, void*), vo
 
 }
 
-static double quad_rectilinear_2D(double (*integrand) (double, double, void*), void* integrand_params, struct Sec_Element* e, enum Sec_Integration_Order ord) {
+static double quad_rectilinear_2D(double (*integrand) (const double, const double, const void*), const void* integrand_params, const struct Sec_Element* e, enum Sec_Integration_Order ord) {
     double result = 0;
 
     int num_gauss_points = linear_quad_table[ord].num_points;
@@ -233,11 +230,6 @@ static double quad_rectilinear_2D(double (*integrand) (double, double, void*), v
             double n3 = jac.flat_array[3];
             double det = n0*n3 - n1*n2;
 
-            // Get the physical point from the isoparametric point
-            // Not using anymore, I think
-            double p_i_phy = e->x_iso(e, p_i, p_j);
-            double p_j_phy = e->y_iso(e, p_i, p_j);
-
             result += w_i*w_j*integrand(p_i, p_j, integrand_params)*det;
 
 
@@ -249,7 +241,7 @@ static double quad_rectilinear_2D(double (*integrand) (double, double, void*), v
 
 }
 
-static double quad_2D(double (*integrand) (double, double, void*), void* integrand_params, struct Sec_Element* e, size_t num_gauss_points) {
+static double quad_2D(double (*integrand) (const double, const double, const void*), const void* integrand_params, const struct Sec_Element* e, size_t num_gauss_points) {
     double result = 0;
 
     // Switch table that depends upon element type
@@ -257,8 +249,6 @@ static double quad_2D(double (*integrand) (double, double, void*), void* integra
         case SEC_ELE_LINEAR_TRIA:
         case SEC_ELE_QUADRATIC_TRIA:
         case SEC_ELE_CUBIC_TRIA:
-            // TODO: VERY broken Gauss point selection here.
-            // Note that, if any other number other than 0 or 1 is passed to the main function, that the triangular subroutine would freak out since it designed for an enum. REALLY HAVE TO TAKE CARE OF THIS.
             result = quad_triangular_2D(integrand, integrand_params, e, num_gauss_points);
             break;
 
@@ -269,7 +259,7 @@ static double quad_2D(double (*integrand) (double, double, void*), void* integra
             break;
 
         default:
-            // Need an error condition here
+            // TODO: Need an error condition here
             return 0;
     }
 
