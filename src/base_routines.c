@@ -44,7 +44,7 @@ size_t node_count_by_element[][4] = {
 // Element Creation Routine
 // This function takes an (ideally) empty Element object, the type of element, and an array of nodes and the array size.
 // The function returns nothing, but populates the passed elemtn struct
-void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, struct Sec_Node node_list[], size_t size) {
+void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, const struct Sec_Node node_list[], const size_t size) {
     e->type = ele_type;
 
     // Set the dimension
@@ -266,7 +266,7 @@ void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, struc
 static inline double __return_1(double x, double y) { return 1; }
 static inline double __return_0(double x, double y) { return 0; }
 
-struct Sec_BC_Def create_bc_dirichlet(char* region_name, double (*objective_func) (double, double)) {
+struct Sec_BC_Def create_bc_dirichlet(const char* region_name, double (*objective_func) (double, double)) {
     struct Sec_BC_Def bc_def;
 
     bc_def.bc_type = SEC_BC_DIRICHLET;
@@ -286,7 +286,7 @@ struct Sec_BC_Def create_bc_dirichlet(char* region_name, double (*objective_func
 
 }
 
-struct Sec_BC_Def create_bc_neumann(char* region_name, double (*normal_gradient) (double, double)) {
+struct Sec_BC_Def create_bc_neumann(const char* region_name, double (*normal_gradient) (double, double)) {
     struct Sec_BC_Def bc_def;
 
     bc_def.bc_type = SEC_BC_NEUMANN;
@@ -306,7 +306,7 @@ struct Sec_BC_Def create_bc_neumann(char* region_name, double (*normal_gradient)
 
 }
 
-struct Sec_BC_Def create_bc_robin(char* region_name, double (*alpha_func) (double, double), double (*beta_func) (double, double), double (*normal_gradient) (double, double)) {
+struct Sec_BC_Def create_bc_robin(const char* region_name, double (*alpha_func) (double, double), double (*beta_func) (double, double), double (*normal_gradient) (double, double)) {
     struct Sec_BC_Def bc_def;
 
     bc_def.bc_type = SEC_BC_ROBIN;

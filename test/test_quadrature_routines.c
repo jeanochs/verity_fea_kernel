@@ -34,11 +34,11 @@ struct Sec_Element* quad_ele = NULL;
 Function_Field* func_x = NULL;
 FObj_2D* func_xy = NULL;
 
-double func_x_1D(double x, void* params) {
+double func_x_1D(const double x, const void* params) {
     return 3*pow(x, 3) - 1.7*(x*x) + 4;
 }
 
-double func_xy_2D(double x, double y, void* params) {
+double func_xy_2D(const double x, const double y, const void* params) {
     return (x + y)*(x + y);
 }
 

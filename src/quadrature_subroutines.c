@@ -158,7 +158,7 @@ static const struct Sec_Internal_Quad_Tria_2D tria_quad_table[ORDER_MAX] = {
 
 // Individual subroutines
 // Note that the `integrand_params` field can take a NULL pointer
-static double quad_rectilinear_1D(double (*integrand) (double, void*), void* integrand_params, struct Sec_Element* e, enum Sec_Integration_Order ord) {
+static double quad_rectilinear_1D(double (*integrand) (const double, const void*), const void* integrand_params, const struct Sec_Element* e, enum Sec_Integration_Order ord) {
     double result = 0;
 
     int num_gauss_points = linear_quad_table[ord].num_points;
@@ -183,7 +183,7 @@ static double quad_rectilinear_1D(double (*integrand) (double, void*), void* int
 }
 
 // The element is needed in this function to get a Jacobian
-static double quad_triangular_2D(double (*integrand) (double, double, void*), void* integrand_params, struct Sec_Element* e, enum Sec_Integration_Order ord) {
+static double quad_triangular_2D(double (*integrand) (const double, const double, const void*), const void* integrand_params, const struct Sec_Element* e, enum Sec_Integration_Order ord) {
     double result = 0;
 
     size_t num_gauss_points = tria_quad_table[ord].num_points;
@@ -214,7 +214,7 @@ static double quad_triangular_2D(double (*integrand) (double, double, void*), vo
 
 }
 
-static double quad_rectilinear_2D(double (*integrand) (double, double, void*), void* integrand_params, struct Sec_Element* e, enum Sec_Integration_Order ord) {
+static double quad_rectilinear_2D(double (*integrand) (const double, const double, const void*), const void* integrand_params, const struct Sec_Element* e, enum Sec_Integration_Order ord) {
     double result = 0;
 
     int num_gauss_points = linear_quad_table[ord].num_points;
@@ -249,7 +249,7 @@ static double quad_rectilinear_2D(double (*integrand) (double, double, void*), v
 
 }
 
-static double quad_2D(double (*integrand) (double, double, void*), void* integrand_params, struct Sec_Element* e, size_t num_gauss_points) {
+static double quad_2D(double (*integrand) (const double, const double, const void*), const void* integrand_params, const struct Sec_Element* e, size_t num_gauss_points) {
     double result = 0;
 
     // Switch table that depends upon element type

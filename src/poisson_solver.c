@@ -29,43 +29,43 @@
 
 // Integrand parameter structures here
 struct Sec_Internal_Poisson_Integrand_K_ij_Params {
-    struct Sec_Element* element;
-    int i;
-    int j;
+    const struct Sec_Element* element;
+    const int i;
+    const int j;
 
 };
 
 struct Sec_Internal_Poisson_Integrand_F_i_Params {
-    struct Sec_Element* element;
-    FObj_2D* driving_func;
-    int i;
+    const struct Sec_Element* element;
+    const FObj_2D* driving_func;
+    const int i;
 
 };
 
 struct Sec_Internal_Poisson_Integrand_Boundary_K_ij_Params {
-    struct Sec_Element* element;
-    FObj_2D *alpha, *beta;
-    int i;
-    int j;
+    const struct Sec_Element* element;
+    const FObj_2D *alpha, *beta;
+    const int i;
+    const int j;
 
 };
 
 struct Sec_Internal_Poisson_Integrand_Boundary_F_i_Params {
-    struct Sec_Element* element;
-    FObj_2D* beta;
-    FObj_2D* gradient_normal;
-    int i;
+    const struct Sec_Element* element;
+    const FObj_2D* beta;
+    const FObj_2D* gradient_normal;
+    const int i;
 
 };
 
 // Integrands here
-static double integrand_K_ij(double x1, double x2, void* integrand_params) {
+static double integrand_K_ij(const double x1, const double x2, const void* integrand_params) {
     double result = 0;
 
     // Cast to the correct struct type
     struct Sec_Internal_Poisson_Integrand_K_ij_Params* p = (struct Sec_Internal_Poisson_Integrand_K_ij_Params*)integrand_params;
 
-    struct Sec_Element* e = p->element;
+    const struct Sec_Element* e = p->element;
 
     Sec_FlatArray gradNi_arr = e->shape_derv[p->i](x1, x2);
     Sec_FlatArray gradNj_arr = e->shape_derv[p->j](x1, x2);
@@ -94,13 +94,13 @@ static double integrand_K_ij(double x1, double x2, void* integrand_params) {
 
 }
 
-static double integrand_F_i(double x1, double x2, void* integrand_params) {
+static double integrand_F_i(const double x1, const double x2, const void* integrand_params) {
     double result = 0;
 
     // Cast to the correct struct type
     struct Sec_Internal_Poisson_Integrand_F_i_Params* p = (struct Sec_Internal_Poisson_Integrand_F_i_Params*)integrand_params;
 
-    struct Sec_Element* e = p->element;
+    const struct Sec_Element* e = p->element;
 
     double Ni = e->shape_func[p->i](x1, x2);
     double f_value;
@@ -117,13 +117,13 @@ static double integrand_F_i(double x1, double x2, void* integrand_params) {
 
 }
 
-static double integrand_boundary_K_ij(double x1, void* integrand_params) {
+static double integrand_boundary_K_ij(const double x1, const void* integrand_params) {
     double result = 0;
 
     // Cast to the correct struct type
     struct Sec_Internal_Poisson_Integrand_Boundary_K_ij_Params* p = (struct Sec_Internal_Poisson_Integrand_Boundary_K_ij_Params*)integrand_params;
 
-    struct Sec_Element* e = p->element;
+    const struct Sec_Element* e = p->element;
 
     // Get the physical variables for the line element
     double x_phy = e->x_iso(e, x1);
@@ -142,13 +142,13 @@ static double integrand_boundary_K_ij(double x1, void* integrand_params) {
 
 }
 
-static double integrand_boundary_F_i(double x1, void* integrand_params) {
+static double integrand_boundary_F_i(const double x1, const void* integrand_params) {
     double result = 0;
 
     // Cast to the correct struct type
     struct Sec_Internal_Poisson_Integrand_Boundary_F_i_Params* p = (struct Sec_Internal_Poisson_Integrand_Boundary_F_i_Params*)integrand_params;
 
-    struct Sec_Element* e = p->element;
+    const struct Sec_Element* e = p->element;
 
     // Get the physical variables for the line element
     double x_phy = e->x_iso(e, x1);
@@ -168,7 +168,7 @@ static double integrand_boundary_F_i(double x1, void* integrand_params) {
 
 
 // Element-Wise Assembly Functions
-void Poisson_K_ij(struct Sec_Element* element, gsl_matrix* local_matrix, enum Sec_Integration_Order ord) {
+void Poisson_K_ij(const struct Sec_Element* element, gsl_matrix* local_matrix, enum Sec_Integration_Order ord) {
     // The flat array of elements will be copied into the local gsl_matrix's data field. 
     // Is more efficient to returning another matrix
     // Fixed array here - upper limit set to 70, 64 (upper limit - number of nodes for order 3 quad element plus 6)
@@ -197,7 +197,7 @@ void Poisson_K_ij(struct Sec_Element* element, gsl_matrix* local_matrix, enum Se
 
 }
 
-void Poisson_F_i(struct Sec_Element* element, FObj_2D* driving_func, gsl_vector* local_vector, enum Sec_Integration_Order ord) {
+void Poisson_F_i(const struct Sec_Element* element, const FObj_2D* driving_func, gsl_vector* local_vector, enum Sec_Integration_Order ord) {
     // The flat array of elements will be copied into the local gsl_matrix's data field. 
     // Is more efficient to returning another matrix
     // Fixed array here - upper limit set to 70, 64 (upper limit - number of nodes for order 3 quad element plus 6)
@@ -219,7 +219,7 @@ void Poisson_F_i(struct Sec_Element* element, FObj_2D* driving_func, gsl_vector*
 
 }
 
-void Poisson_K_ij_boundary(struct Sec_Element* element, FObj_2D* alpha, FObj_2D* beta, gsl_matrix* local_matrix, enum Sec_Integration_Order ord) {
+void Poisson_K_ij_boundary(const struct Sec_Element* element, const FObj_2D* alpha, const FObj_2D* beta, gsl_matrix* local_matrix, enum Sec_Integration_Order ord) {
     // The flat array of elements will be copied into the local gsl_matrix's data field. 
     // Is more efficient to returning another matrix
     // Fixed array here - upper limit set to 70, 64 (upper limit - number of nodes for order 3 quad element plus 6)
@@ -245,14 +245,14 @@ void Poisson_K_ij_boundary(struct Sec_Element* element, FObj_2D* alpha, FObj_2D*
 
 }
 
-void Poisson_F_i_boundary(struct Sec_Element* element, FObj_2D* gradient_normal, FObj_2D* beta, gsl_vector* local_vector, enum Sec_Integration_Order ord) {
+void Poisson_F_i_boundary(const struct Sec_Element* element, const FObj_2D* gradient_normal, const FObj_2D* beta, gsl_vector* local_vector, enum Sec_Integration_Order ord) {
     double vector_flat[FLAT_ARRAY_STORAGE] = {0};
 
     for (int i = 0; i < element->num_of_nodes; i++) {
         double F_i = 0;
 
         // Integrate across the element
-        struct Sec_Internal_Poisson_Integrand_Boundary_F_i_Params params = {element, beta, gradient_normal, i};
+        const struct Sec_Internal_Poisson_Integrand_Boundary_F_i_Params params = {element, beta, gradient_normal, i};
 
         F_i = quad_rectilinear_1D(&integrand_boundary_F_i, &params, element, 1);
 
@@ -267,7 +267,7 @@ void Poisson_F_i_boundary(struct Sec_Element* element, FObj_2D* gradient_normal,
 
 
 
-int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, enum Sec_Integration_Order ord, struct Sec_Poisson_Setup* data, gsl_vector* solution_vector) {
+int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, enum Sec_Integration_Order ord, const struct Sec_Poisson_Setup* data, gsl_vector* solution_vector) {
     /* TODO: Pre-solve checks here
      * 1. Check if the mesh is 2D
      * 2. Check if all provided boundary condition mesh regions match exactly with the mesh regions provided in the struct
