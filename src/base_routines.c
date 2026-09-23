@@ -41,20 +41,6 @@ size_t node_count_by_element[][4] = {
 
 };
 
-// TODO: Deprecate soon
-void init_solver() {
-    _default_identity_perm_2D = gsl_permutation_calloc(2);
-
-}
-
-// TODO: Deprecate soon
-void deinit_solver() {
-    // Free up the permutation
-    gsl_permutation_free(_default_identity_perm_2D);
-    _default_identity_perm_2D = NULL;
-
-}
-
 // Element Creation Routine
 // This function takes an (ideally) empty Element object, the type of element, and an array of nodes and the array size.
 // The function returns nothing, but populates the passed elemtn struct

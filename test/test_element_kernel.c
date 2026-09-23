@@ -1013,8 +1013,6 @@ Suite* quad_element_test_suite() {
 }
 
 int main() {
-    // Initialize the solver
-    init_solver();
 
     Suite* line_ele_suite = line_element_test_suite();
     Suite* tria_ele_suite = tria_element_test_suite();
@@ -1029,8 +1027,6 @@ int main() {
     int failures = srunner_ntests_failed(sr);
     srunner_free(sr);
     
-    deinit_solver();
-
     return (failures == 0) ? EXIT_SUCCESS : EXIT_FAILURE;
 
     return 0;

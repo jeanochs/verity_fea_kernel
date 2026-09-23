@@ -348,7 +348,6 @@ Suite* full_poisson_solve_suite() {
 }
 
 int main() {
-    init_solver();
     create_test_elements();
     create_func_objs();
 
@@ -387,7 +386,6 @@ int main() {
     alpha_func = NULL;
     beta_func = NULL;
 
-    deinit_solver();
 
     return (failures == 0) ? EXIT_SUCCESS : EXIT_FAILURE;
 

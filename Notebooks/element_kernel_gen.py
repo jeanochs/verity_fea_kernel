@@ -108,20 +108,6 @@ static void mapping_2D(const struct Sec_Node n, double* x_trans, double* y_trans
 }
 """
 
-# Add the default permutation variable
-source_file_string += """
-/* This is the default permutation object.
- * It is initialized by the `init` function defined in the `base_routines.c` file.
- * `init` must be called *before anything else* when Secondary is used.
- */
-
- """
-source_file_string += """
-gsl_permutation* _default_identity_perm_2D = NULL;
-gsl_permutation* _default_identity_perm_3D = NULL;
-
-"""
-
 # Logic starts here
 # One-dimensional elements
 source_file_string += """

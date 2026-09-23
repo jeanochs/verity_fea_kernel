@@ -141,8 +141,7 @@ Suite* main_quadrature_suite() {
 }
 
 int main() {
-    // Initialize the solver, then create elements and function objects
-    init_solver();
+    // Create elements and function objects
     create_test_elements();
     create_func_objs();
 
@@ -167,7 +166,6 @@ int main() {
     free(func_xy);
     func_x = NULL;
     func_xy = NULL;
-    deinit_solver();
 
     return (failures == 0) ? EXIT_SUCCESS: EXIT_FAILURE;
 

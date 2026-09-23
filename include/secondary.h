@@ -169,8 +169,6 @@ struct Sec_Poisson_Setup {
 
 
 // Element Creation Routines
-void init_solver();
-void deinit_solver();
 void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, struct Sec_Node node_list[], size_t size);
 
 // Freeing Functions
