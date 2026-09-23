@@ -21,3 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated to the full triangular quadrature tables up to order 5
 - Extended the Gauss-Legendre rules up to order 5
 - Changed the local element assembly functions and the main Poisson solver routine function to be able to take the integration order from the user.
+- Remove the initial redundant `Sec_Element` argument from all shape function and shape function derivative/gradient functions
+- Updated multiple functions to now take `const` objects and values
+
+### Removed
+- `init_solvre()` and `deinit_solver()` functions; unneeded since the Jacobian inverse calculation is done directly. (Plus, the API was being used wrong regardless.)
