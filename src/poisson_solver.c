@@ -342,8 +342,7 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
 
         
         // Iterate through the defined BCs to match the region name
-        // Note that the boundary conditions will have been checked already by this point
-        // TODO: Clean up redudant code since the switch statement below passes Dirichlet conditions through.
+        // Note that the boundary conditions will have been checked already by this point (TODO: This needs to be done)
         struct Sec_BC_Def bc_def;
         for (struct Sec_BC_Def* ptr = data->bc_list; ptr < (data->bc_list + data->num_bcs); ptr++) {
             bool name_match = !strcmp(msh_reg->region_name, ptr->region_name);
@@ -364,10 +363,8 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
         switch (bc_def.bc_type) {
             case SEC_BC_DIRICHLET:
                 // If this region is a Dirichlet region, ignore it since Dirchlet BC are considered at the nodes
-                // TODO: This pass-through needs to be handled further up so the free only occurs at the end of this loop. Related to the earlier TODO.
-                gsl_matrix_free(K_bound_local);
-                gsl_vector_free(F_bound_local);
-                continue;
+                // This break just has the condition pass through and move on while still freeing the boundary matrices
+                break;
 
             case SEC_BC_NEUMANN: {
                 Poisson_F_i_boundary(&e, &bc_def.boundary_func, &bc_def.beta, F_bound_local, ord); // Note that the beta field needs to be equal to 1
@@ -427,8 +424,9 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
            }
 
             default:
-                // TODO; Need a better error condition, but honestly, this can be checked beforehand
-                // This error comes up if a Dirichlet BC is somehow defined on an element, which isn't matematically consistent
+                // This condition is only triggered if some weird value is passed
+                // This is a very hard error, since Dirichlet BCs are passed through.
+                // TODO: Need an informative error condition here
                 return 1;
         }
 
@@ -461,9 +459,7 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
             }
         }
 
-        // TODO: (DONE: VERIFY LATER) By this writing, I realize that the BC defintions are kinda broken. They are defined as the 1D Function Field, but, at least for Dirichlet conditions, they needs to be two-dimenational Function Objects.
-        // I will deal with it for now by simply analyzing at the x-point, but upon the standardization rewrite, I need to change this. 
-        // This is probably the most critical rewrite as it is actually an error in implementation.
+        // Evaluate the boundary condition at the node coordinates
         double essential_value;
         f_eval_2D(&bc_def.boundary_func, nde.x, nde.y, &essential_value);
 
