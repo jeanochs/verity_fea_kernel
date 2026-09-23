@@ -190,6 +190,6 @@ struct Sec_BC_Def create_bc_robin(char* region_name, double (*alpha_func) (doubl
 // Solver Routines Section
 /* Section 1: The Poisson Equation
  */
-int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, struct Sec_Poisson_Setup* data, gsl_vector* solution_vector);
+int solve_poisson_2d(struct Sec_Mesh* m, struct Sec_Mesh_Region* r, enum Sec_Integration_Order ord, struct Sec_Poisson_Setup* data, gsl_vector* solution_vector);
 
 #endif /* SECONDARY_H */
