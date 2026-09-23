@@ -616,6 +616,9 @@ static char* return_enum_string(enum Token_Type_Msh4 token_type) {
         case MSH4_EOF:
             return "MSH4_EOF";
             break;
+        default:
+            return "Unknown token";
+            break;
     }
 
 }
