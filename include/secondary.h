@@ -60,6 +60,14 @@ enum Sec_Element_Type {
 
 };
 
+enum Sec_Integration_Order {
+    SEC_INT_ORDER_1,
+    SEC_INT_ORDER_2,
+    SEC_INT_ORDER_3,
+    SEC_INT_ORDER_4,
+    SEC_INT_ORDER_5
+};
+
 typedef struct {
     size_t mem_count, row_count, column_count;
     double flat_array[FLAT_ARRAY_STORAGE];
