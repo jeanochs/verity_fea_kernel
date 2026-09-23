@@ -105,7 +105,7 @@ void create_func_objs() {
 }
 
 START_TEST(quadrature_test_1D) {
-    double result = quad_rectilinear_1D(func_x_1D, NULL, line_ele, 3);
+    double result = quad_rectilinear_1D(func_x_1D, NULL, line_ele, SEC_INT_ORDER_5);
 
     ck_assert_float_eq_tol(result, 417.91666667, TOL);
 
@@ -113,7 +113,7 @@ START_TEST(quadrature_test_1D) {
 END_TEST
 
 START_TEST(quadrature_test_tria) {
-    double result = quad_triangular_2D(func_xy_2D, NULL, tria_ele, ORDER_1);
+    double result = quad_triangular_2D(func_xy_2D, NULL, tria_ele, SEC_INT_ORDER_5);
 
     ck_assert_float_eq_tol(result, 61.25, TOL);
 
@@ -121,7 +121,7 @@ START_TEST(quadrature_test_tria) {
 END_TEST
 
 START_TEST(quadrature_test_2D) {
-    double result = quad_rectilinear_2D(func_xy_2D, NULL, quad_ele, 3);
+    double result = quad_rectilinear_2D(func_xy_2D, NULL, quad_ele, SEC_INT_ORDER_5);
 
     ck_assert_float_eq_tol(result, 282.5, TOL);
 

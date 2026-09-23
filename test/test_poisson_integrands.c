@@ -23,6 +23,9 @@
 
 #include "secondary.h"
 
+// Set the global integration order to order 5
+#define INT_ORDER_DEF SEC_INT_ORDER_5
+
 // Import the Poisson Solver source directly to get the static functions
 #include "../src/poisson_solver.c"
 
@@ -197,8 +200,7 @@ END_TEST
 
 START_TEST(K_ij_element) {
     gsl_matrix* receiving_matrix = gsl_matrix_alloc(6, 6);
-    Poisson_K_ij(obj_ele, receiving_matrix);
-
+    Poisson_K_ij(obj_ele, receiving_matrix, INT_ORDER_DEF);
     gsl_matrix_free(receiving_matrix);
 
     printf("Done.\n");
@@ -210,7 +212,7 @@ END_TEST
 
 START_TEST(F_i_element) {
     gsl_vector* receiving_vector = gsl_vector_alloc(3);
-    Poisson_F_i(obj_ele_lin, obj_func, receiving_vector);
+    Poisson_F_i(obj_ele_lin, obj_func, receiving_vector, INT_ORDER_DEF);
 
     gsl_vector_free(receiving_vector);
 
@@ -222,7 +224,7 @@ END_TEST
 
 START_TEST(K_ij_bound_element) {
     gsl_matrix* receiving_matrix = gsl_matrix_alloc(3, 3);
-    Poisson_K_ij_boundary(obj_ele_bound, alpha_func, beta_func, receiving_matrix);
+    Poisson_K_ij_boundary(obj_ele_bound, alpha_func, beta_func, receiving_matrix, INT_ORDER_DEF);
 
     gsl_matrix_free(receiving_matrix);
 
@@ -234,7 +236,7 @@ END_TEST
 
 START_TEST(F_i_bound_element) {
     gsl_vector* receiving_vector = gsl_vector_alloc(3);
-    Poisson_F_i_boundary(obj_ele_bound, bound_func, beta_func, receiving_vector);
+    Poisson_F_i_boundary(obj_ele_bound, bound_func, beta_func, receiving_vector, INT_ORDER_DEF);
 
     gsl_vector_free(receiving_vector);
 
@@ -274,7 +276,7 @@ START_TEST(full_poisson_solve_coarse) {
     gsl_vector* sol_vector = gsl_vector_alloc(m_coarse.num_nodes);
 
     // Solve!
-    solve_poisson_2d(&m_coarse, &r_coarse, &setup_params, sol_vector);
+    solve_poisson_2d(&m_coarse, &r_coarse, INT_ORDER_DEF, &setup_params, sol_vector);
 
     gsl_vector_fwrite(output_file, sol_vector);
 

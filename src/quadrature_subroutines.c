@@ -214,18 +214,17 @@ static double quad_triangular_2D(double (*integrand) (double, double, void*), vo
 
 }
 
-static double quad_rectilinear_2D(double (*integrand) (double, double, void*), void* integrand_params, struct Sec_Element* e, size_t num_gauss_points) {
+static double quad_rectilinear_2D(double (*integrand) (double, double, void*), void* integrand_params, struct Sec_Element* e, enum Sec_Integration_Order ord) {
     double result = 0;
 
-    // Check 
+    int num_gauss_points = linear_quad_table[ord].num_points;
     for (int i = 0; i < num_gauss_points; i++) {
-        // TODO: Don't really like the minus 1, need to change the entire order choosing scheme (mentioned in points (2) and (5) in the notes document).
-        double p_i = linear_quad_table[num_gauss_points - 1].points[i];
-        double w_i = linear_quad_table[num_gauss_points - 1].weights[i];
+        double p_i = linear_quad_table[num_gauss_points].points[i];
+        double w_i = linear_quad_table[num_gauss_points].weights[i];
 
         for (int j = 0; j < num_gauss_points; j++) {
-            double p_j = linear_quad_table[num_gauss_points - 1].points[j];
-            double w_j = linear_quad_table[num_gauss_points - 1].weights[j];
+            double p_j = linear_quad_table[num_gauss_points].points[j];
+            double w_j = linear_quad_table[num_gauss_points].weights[j];
 
             Sec_FlatArray jac = e->jacobian(e, p_i, p_j);
             double n0 = jac.flat_array[0];
