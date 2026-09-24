@@ -19,3 +19,4 @@ test/test_meshes/*.msh
 # Ignore the C source of the generated element kernel
 src/element_kernel_gen.c
 license_code_headers.txt
+verily_notebook.ipynb
