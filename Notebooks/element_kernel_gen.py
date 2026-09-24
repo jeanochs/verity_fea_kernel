@@ -189,7 +189,7 @@ for order, order_name in orders.items():
     source_file_string += "\t" + "double l_1 = 0;\n"
     for i in range(1, (order + 1)):
         source_file_string += "\t" + f"double l_{i + 1};\n"
-        source_file_string += "\t" + f"mapping_1D(e->node_list[{i - 1}], e->node_list[{i}], &l_{i + 1});\n"
+        source_file_string += "\t" + f"mapping_1D(e->node_list[0], e->node_list[{i}], &l_{i + 1});\n"
 
     source_file_string += "\n"
 
