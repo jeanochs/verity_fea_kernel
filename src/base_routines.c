@@ -249,6 +249,10 @@ void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, const
             e->jacobian = J_o3_quad;
             e->jacobian_inv = Jinv_o3_quad;
             break;
+        default:
+            fprintf(stderr, "Passed an unknown or unimplemented element type. Aborting element creation.\n");
+            return;
+            break;
 
     }
 
