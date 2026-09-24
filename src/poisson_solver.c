@@ -314,7 +314,7 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
 
     // Warn if that flag was never reset
     if (neumann_only) {
-        printf(stdout, "Solver warning: All boundary conditions provided are Neumann. This may result in a singular linear system.\n");
+        fprintf(stdout, "Solver warning: All boundary conditions provided are Neumann. This may result in a singular linear system.\n");
     }
 
     // Solver pre-checks complete.
