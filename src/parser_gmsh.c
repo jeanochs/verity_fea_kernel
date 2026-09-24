@@ -899,10 +899,13 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
                     break;
                 }
 
+                // TODO: This will have to be handled later. I forgot that the if statement is supposed to be tried multiple times. This else statement throws the error while checking. I need to remove this branch to check other things.
+                /*
                 else {
                     fprintf(stderr, "Parser error: The physical group ID %d attached to the point ID %d cannot be found.\n", phy_group_cont.group_list[i].physical_id, entity_id);
                     return (struct Physical_Group_Section_Parser){0};
                 }
+                */
             }
 
         }
@@ -968,10 +971,13 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
                     break;
                 }
 
+                // TODO: This will have to be handled later. I forgot that the if statement is supposed to be tried multiple times. This else statement throws the error while checking. I need to remove this branch to check other things.
+                /*
                 else {
                     fprintf(stderr, "Parser error: The physical group ID %d attached to the line ID %d cannot be found.\n", phy_group_cont.group_list[i].physical_id, entity_id);
                     return (struct Physical_Group_Section_Parser){0};
                 }
+                */
             }
 
         }
@@ -1043,10 +1049,13 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
                     break;
                 }
 
+                // TODO: This will have to be handled later. I forgot that the if statement is supposed to be tried multiple times. This else statement throws the error while checking. I need to remove this branch to check other things.
+                /*
                 else {
                     fprintf(stderr, "Parser error: The physical group ID %d attached to the surface ID %d cannot be found.\n", phy_group_cont.group_list[i].physical_id, entity_id);
                     return (struct Physical_Group_Section_Parser){0};
                 }
+                */
             }
 
         }
@@ -1117,10 +1126,13 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
                     break;
                 }
 
+                // TODO: This will have to be handled later. I forgot that the if statement is supposed to be tried multiple times. This else statement throws the error while checking. I need to remove this branch to check other things.
+                /*
                 else {
                     fprintf(stderr, "Parser error: The physical group ID %d attached to the volume ID %d cannot be found.\n", phy_group_cont.group_list[i].physical_id, entity_id);
                     return (struct Physical_Group_Section_Parser){0};
                 }
+                */
             
             }
 
