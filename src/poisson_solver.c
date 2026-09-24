@@ -268,11 +268,58 @@ void Poisson_F_i_boundary(const struct Sec_Element* element, const FObj_2D* grad
 
 
 int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, enum Sec_Integration_Order ord, const struct Sec_Poisson_Setup* data, gsl_vector* solution_vector) {
-    /* TODO: Pre-solve checks here
-     * 1. Check if the mesh is 2D
-     * 2. Check if all provided boundary condition mesh regions match exactly with the mesh regions provided in the struct
-     *
-     */
+    // Pre-solve checks
+    // 1. Check if the mesh is 2D
+    if (m->dimension != SEC_DIM_TWO) {
+        fprintf(stderr, "Solver error: The mesh must be two-dimensional.\n");
+        return 1;
+    }
+
+    // 2. Check if all provided boundary conditions are found in the mesh region object
+    for (struct Sec_BC_Def* bc_ptr = data->bc_list; bc_ptr < data->bc_list + data->num_bcs; bc_ptr++) {
+        // Iterate through each of the mesh regions and check for a match
+        bool match_found = false;
+        bool search_exhausted = false;
+        while (!match_found) {
+            // Ran first. If control comes back to this after the loop, it will be true, and an error will be triggered.
+            if (search_exhausted) {
+                fprintf(stderr, "Solver error: One of the provided boundary condition regions (region name: %s) could not be found in the provided mesh region. Please check.\n", bc_ptr->region_name);
+                return 1;
+
+            }
+
+            for (struct Sec_Region_Def* reg_ptr = r->region_list; reg_ptr < r->region_list + r->num_regions; reg_ptr++) {
+                if (!strcmp(bc_ptr->region_name, reg_ptr->region_name)) {
+                    match_found = true;
+                    break;
+                }
+
+            }
+
+            // Loop exited, no match found, set flag.
+            search_exhausted = true;
+        }
+
+    }
+
+    // 3. Give a warning if only Neumann conditions are found
+    // NOTE: Thought about interleaving this with the earlier loop, but did it this way for legibility over a slight performance boost.
+    bool neumann_only = true;
+    for (struct Sec_BC_Def* bc_ptr = data->bc_list; bc_ptr < data->bc_list + data->num_bcs; bc_ptr++) {
+        if (bc_ptr->bc_type != SEC_BC_NEUMANN) {
+            neumann_only = false; // Just need at least one condition that is NOT Neumann
+            break;
+        }
+    }
+
+    // Warn if that flag was never reset
+    if (neumann_only) {
+        printf(stdout, "Solver warning: All boundary conditions provided are Neumann. This may result in a singular linear system.\n");
+    }
+
+    // Solver pre-checks complete.
+    // Now running the main solver loop.
+    // This is where the math starts to happen.
 
     // Initializing the global matrix and vector
     gsl_matrix* K_global = gsl_matrix_calloc(m->num_nodes, m->num_nodes);
