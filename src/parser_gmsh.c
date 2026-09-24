@@ -798,7 +798,12 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
     // Allocate the array for the Physical Groups
     struct Physical_Group_Section_Parser phy_group_cont;
     phy_group_cont.num_groups = num_of_groups;
-    phy_group_cont.group_list = (struct Group_Info*)malloc(num_of_groups*sizeof(struct Group_Info)); // TODO: Need to do the error check
+    struct Group_Info* tmp1 = malloc(num_of_groups*sizeof(struct Group_Info));
+    if (!tmp1) {
+        fprintf(stderr, "Parser error: Could not allocate list for physical groups (number of groups: %d).\b", num_of_groups);
+        return (struct Physical_Group_Section_Parser){0};
+    }
+    phy_group_cont.group_list = tmp1;
 
     // 
     for (int i = 0; i < num_of_groups; i++) {
@@ -847,9 +852,13 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
 
         // Check if either the token is an integer or a float
         // These coordinates are ignored.
-        for (int i = 1; i <= 3; i++) {
+        for (int i = 1; i <= 3; i++) { // TODO; Fix this variable masking. Not a huge concern.
             enum Token_Type_Msh4 tkn = peek_msh4(token_cont);
             if (tkn == MSH4_INTEGER || tkn == MSH4_FLOAT) expect_msh4(token_cont, tkn, &current_tkn);
+            else {
+                fprintf(stderr, "Parser error: When resolving the point ID %d, instead of an integer or a float, a weird value was passed when a coordinate was expected.\n", entity_id);
+                return (struct Physical_Group_Section_Parser){0};
+            }
         }
 
         // Get the number of physical groups
@@ -869,19 +878,31 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
                     uint32_t* grp_ptr = phy_group_cont.group_list[j].entity_id_list;
                     if (!grp_ptr) { // Runs upon the first encountering of this list
                         grp_ptr = (uint32_t*)malloc(phy_group_cont.group_list[j].num_of_applications*sizeof(uint32_t));
+
+                        if (!grp_ptr) {
+                            fprintf(stderr, "Parser error: Could not allocated space for the number of physical group applications.\n");
+                            return (struct Physical_Group_Section_Parser){0};
+                        }
+
                         phy_group_cont.group_list[j].entity_id_list = grp_ptr;
                     }
                     else {
                         uint32_t* tmp = realloc(grp_ptr, phy_group_cont.group_list[j].num_of_applications*sizeof(uint32_t));
-                        // TODO: Need a more informative error condition stating realloc problem
-                        if (!tmp) return (struct Physical_Group_Section_Parser){0};
+                        if (!tmp) {
+                            fprintf(stderr, "Parser error: Could not reallocate list for physical groups applicated number (number of applications: %d).\b", phy_group_cont.group_list[i].num_of_applications);
+                            return (struct Physical_Group_Section_Parser){0};
+                        }
 
                         phy_group_cont.group_list[j].entity_id_list = tmp;
                     }
                     phy_group_cont.group_list[j].entity_id_list[phy_group_cont.group_list[j].num_of_applications - 1] = entity_id;
                     break;
                 }
-                // TODO: Error out if the physical group can't be found
+
+                else {
+                    fprintf(stderr, "Parser error: The physical group ID %d attached to the point ID %d cannot be found.\n", phy_group_cont.group_list[i].physical_id, entity_id);
+                    return (struct Physical_Group_Section_Parser){0};
+                }
             }
 
         }
@@ -892,16 +913,20 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
     }
 
     // Lines Section
-    for (int i = 0; i < num_lines; i++) {
+    for (int i = 0; i < num_lines; i++) { 
         // Entity ID
         EXPECT_VALUE_ERROR_CHECK(expect_msh4(token_cont, MSH4_INTEGER, &current_tkn), struct Physical_Group_Section_Parser)
         int entity_id = current_tkn.value.ival;
 
         // Check if either the token is an integer or a float
         // These coordinates are ignored.
-        for (int i = 1; i <= 6; i++) {
+        for (int i = 1; i <= 6; i++) {// TODO: Fix this variable masking. Not a huge concern.
             enum Token_Type_Msh4 tkn = peek_msh4(token_cont);
             if (tkn == MSH4_INTEGER || tkn == MSH4_FLOAT) expect_msh4(token_cont, tkn, &current_tkn);
+            else {
+                fprintf(stderr, "Parser error: When resolving the line ID %d, instead of an integer or a float, a weird value was passed when a coordinate was expected.\n", entity_id);
+                return (struct Physical_Group_Section_Parser){0};
+            }
         }
 
         // Get the number of physical groups
@@ -921,18 +946,32 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
                     uint32_t* grp_ptr = phy_group_cont.group_list[j].entity_id_list;
                     if (!grp_ptr) {
                         grp_ptr = (uint32_t*)malloc(phy_group_cont.group_list[j].num_of_applications*sizeof(uint32_t));
+
+                        if (!grp_ptr) {
+                            fprintf(stderr, "Parser error: Could not allocated space for the number of physical group applications.\n");
+                            return (struct Physical_Group_Section_Parser){0};
+                        }
+
                         phy_group_cont.group_list[j].entity_id_list = grp_ptr;
                     }
                     else {
                         uint32_t* tmp = realloc(grp_ptr, phy_group_cont.group_list[j].num_of_applications*sizeof(uint32_t));
-                        // There needs to be an error condition here. 
-                        // if (tmp) error here
+
+                        if (!tmp) {
+                            fprintf(stderr, "Parser error: Could not reallocate list for physical groups applicated number (number of applications: %d).\b", phy_group_cont.group_list[i].num_of_applications);
+                            return (struct Physical_Group_Section_Parser){0};
+                        }
+
                         phy_group_cont.group_list[j].entity_id_list = tmp;
                     }
                     phy_group_cont.group_list[j].entity_id_list[phy_group_cont.group_list[j].num_of_applications - 1] = entity_id;
                     break;
                 }
-                // TODO: Error out if the physical group can't be found
+
+                else {
+                    fprintf(stderr, "Parser error: The physical group ID %d attached to the line ID %d cannot be found.\n", phy_group_cont.group_list[i].physical_id, entity_id);
+                    return (struct Physical_Group_Section_Parser){0};
+                }
             }
 
         }
@@ -956,9 +995,13 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
 
         // Check if either the token is an integer or a float
         // These coordinates are ignored.
-        for (int i = 1; i <= 6; i++) {
+        for (int i = 1; i <= 6; i++) {// TODO: Fix this variable masking. Not a huge concern.
             enum Token_Type_Msh4 tkn = peek_msh4(token_cont);
             if (tkn == MSH4_INTEGER || tkn == MSH4_FLOAT) expect_msh4(token_cont, tkn, &current_tkn);
+            else {
+                fprintf(stderr, "Parser error: When resolving the surface ID %d, instead of an integer or a float, a weird value was passed when a coordinate was expected.\n", entity_id);
+                return (struct Physical_Group_Section_Parser){0};
+            }
         }
 
         // Get the number of physical groups
@@ -978,18 +1021,32 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
                     uint32_t* grp_ptr = phy_group_cont.group_list[j].entity_id_list;
                     if (!grp_ptr) {
                         grp_ptr = (uint32_t*)malloc(phy_group_cont.group_list[j].num_of_applications*sizeof(uint32_t));
+
+                        if (!grp_ptr) {
+                            fprintf(stderr, "Parser error: Could not allocated space for the number of physical group applications.\n");
+                            return (struct Physical_Group_Section_Parser){0};
+                        }
+
                         phy_group_cont.group_list[j].entity_id_list = grp_ptr;
                     }
                     else {
                         uint32_t* tmp = realloc(grp_ptr, phy_group_cont.group_list[j].num_of_applications*sizeof(uint32_t));
-                        // There needs to be an error condition here. 
-                        // if (tmp) error here
+
+                        if (!tmp) {
+                            fprintf(stderr, "Parser error: Could not reallocate list for physical groups applicated number (number of applications: %d).\b", phy_group_cont.group_list[i].num_of_applications);
+                            return (struct Physical_Group_Section_Parser){0};
+                        }
+
                         phy_group_cont.group_list[j].entity_id_list = tmp;
                     }
                     phy_group_cont.group_list[j].entity_id_list[phy_group_cont.group_list[j].num_of_applications - 1] = entity_id;
                     break;
                 }
-                // TODO: Error out if the physical group can't be found
+
+                else {
+                    fprintf(stderr, "Parser error: The physical group ID %d attached to the surface ID %d cannot be found.\n", phy_group_cont.group_list[i].physical_id, entity_id);
+                    return (struct Physical_Group_Section_Parser){0};
+                }
             }
 
         }
@@ -1004,7 +1061,9 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
         EXPECT_VALUE_ERROR_CHECK(expect_msh4(token_cont, MSH4_NEWLINE, &current_tkn), struct Physical_Group_Section_Parser)
 
     }
-    for (int i = 0; i < num_volumes; i++) {
+
+    // Volume Section
+    for (int i = 0; i < num_volumes; i++) {// TODO: Fix this variable masking. Not a huge concern.
         // Entity ID
         EXPECT_VALUE_ERROR_CHECK(expect_msh4(token_cont, MSH4_INTEGER, &current_tkn), struct Physical_Group_Section_Parser)
         int entity_id = current_tkn.value.ival;
@@ -1015,6 +1074,10 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
         for (int i = 1; i <= 6; i++) {
             enum Token_Type_Msh4 tkn = peek_msh4(token_cont);
             if (tkn == MSH4_INTEGER || tkn == MSH4_FLOAT) expect_msh4(token_cont, tkn, &current_tkn);
+            else {
+                fprintf(stderr, "Parser error: When resolving volume ID %d, instead of an integer or a float, a weird value was passed when a coordinate was expected.\n", entity_id);
+                return (struct Physical_Group_Section_Parser){0};
+            }
         }
 
         // Get the number of physical groups
@@ -1034,18 +1097,31 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
                     uint32_t* grp_ptr = phy_group_cont.group_list[j].entity_id_list;
                     if (!grp_ptr) {
                         grp_ptr = (uint32_t*)malloc(phy_group_cont.group_list[j].num_of_applications*sizeof(uint32_t));
+                        if (!grp_ptr) {
+                            fprintf(stderr, "Parser error: Could not allocated space for the number of physical group applications.\n");
+                            return (struct Physical_Group_Section_Parser){0};
+                        }
                         phy_group_cont.group_list[j].entity_id_list = grp_ptr;
                     }
                     else {
                         uint32_t* tmp = realloc(grp_ptr, phy_group_cont.group_list[j].num_of_applications*sizeof(uint32_t));
-                        // There needs to be an error condition here. 
-                        // if (tmp) error here
+
+                        if (!tmp) {
+                            fprintf(stderr, "Parser error: Could not reallocate list for physical groups applicated number (number of applications: %d).\b", phy_group_cont.group_list[i].num_of_applications);
+                            return (struct Physical_Group_Section_Parser){0};
+                        }
+
                         phy_group_cont.group_list[j].entity_id_list = tmp;
                     }
                     phy_group_cont.group_list[j].entity_id_list[phy_group_cont.group_list[j].num_of_applications - 1] = entity_id;
                     break;
                 }
-                // TODO: Error out if the physical group can't be found
+
+                else {
+                    fprintf(stderr, "Parser error: The physical group ID %d attached to the volume ID %d cannot be found.\n", phy_group_cont.group_list[i].physical_id, entity_id);
+                    return (struct Physical_Group_Section_Parser){0};
+                }
+            
             }
 
         }
@@ -1088,7 +1164,10 @@ struct Node_Section_Parser parse_node_msh4(struct Parser_Token_Msh4* token_cont)
 
     // Allocate the block list from the number of blocks
     struct Node_Block_Parser* block_list = malloc(num_blocks*sizeof(struct Node_Section_Parser));
-    if (!block_list) return (struct Node_Section_Parser){0}; // Think of a better error condition
+    if (!block_list) {
+        fprintf(stderr, "Parser error: Cannot allocate the requested number of node bloock (number of blocks: %d).\n", num_blocks);
+        return (struct Node_Section_Parser){0};
+    }
     
     struct Node_Section_Parser node_section_cont = {num_blocks, num_nodes, block_list};
 
@@ -1107,7 +1186,10 @@ struct Node_Section_Parser parse_node_msh4(struct Parser_Token_Msh4* token_cont)
 
         // Allocate the block list from the number of blocks
         struct Node_Entity_Parser* entity_list = malloc(num_nodes_block*sizeof(struct Node_Entity_Parser));
-        if (!entity_list) return (struct Node_Section_Parser){0}; // Think of a better error condition
+        if (!entity_list) {
+            fprintf(stderr, "Parser error: Cannot allocate the requested number of nodes per block (number of nodes in block %d: %d).\n", i, num_nodes_block);
+            return (struct Node_Section_Parser){0};
+        }
 
         // Produce the node block object
         struct Node_Block_Parser node_block = {dim, entity_tag, num_nodes_block, entity_list};
@@ -1132,7 +1214,6 @@ struct Node_Section_Parser parse_node_msh4(struct Parser_Token_Msh4* token_cont)
         }
 
         // Establishing the variables here
-        // TODO: Need error conditions for the if/else statement
         // Note that the token type is peeked before the token is consumed since this section can have either a float or an integer
         for (int j = 0; j < num_nodes_block; j++) {
             double x, y, z;
@@ -1143,7 +1224,7 @@ struct Node_Section_Parser parse_node_msh4(struct Parser_Token_Msh4* token_cont)
                 int* count = &token_cont->current_token;
                 char* actual = return_enum_string(token_cont->token_list[*count].type);
                 int line_num = token_cont->token_list[*count].line_num;
-                printf("Parsing Error, Node Section: Node coordinate expects \"MSH4_INTEGER\" or \"MSH4_FLOAT\", but got \"%s\".\nLine number %d\n", actual, line_num);
+                fprintf(stderr, "Parsing Error, Node Section: Node coordinate expects \"MSH4_INTEGER\" or \"MSH4_FLOAT\", but got \"%s\".\nLine number %d\n", actual, line_num);
                 return (struct Node_Section_Parser){0};
             }
             EXPECT_VALUE_ERROR_CHECK(expect_msh4(token_cont, tkn, &current_tkn), struct Node_Section_Parser)
@@ -1225,7 +1306,10 @@ struct Element_Section_Parser parse_element_msh4(struct Parser_Token_Msh4* token
 
     // Allocate the block list from the number of blocks
     struct Element_Block_Parser* block_list = malloc(num_blocks*sizeof(struct Element_Block_Parser));
-    if (!block_list) return (struct Element_Section_Parser){0}; // Think of a better error condition
+    if (!block_list) {
+        fprintf(stderr, "Parser error: Cannot allocate the given number of element blocks (number of blocks: %d).\n", num_blocks);
+        return (struct Element_Section_Parser){0};
+    }
     
     struct Element_Section_Parser element_section_cont = {num_blocks, num_elements, block_list};
 
@@ -1244,7 +1328,10 @@ struct Element_Section_Parser parse_element_msh4(struct Parser_Token_Msh4* token
 
         // Allocate the block list from the number of blocks
         struct Element_Entity_Parser* entity_list = malloc(num_elements_block*sizeof(struct Element_Entity_Parser));
-        if (!entity_list) return (struct Element_Section_Parser){0}; // Think of a better error condition
+        if (!entity_list) {
+            fprintf(stderr, "Parser error: Cannot allocate the given number of element per block number %d (number of elements in block: %d).\n", i, num_elements_block);
+            return (struct Element_Section_Parser){0};
+        }
 
         // Produce the element block object
         struct Element_Block_Parser element_block = {entity_tag, num_elements_block, element_type, dim, entity_list};
@@ -1258,7 +1345,10 @@ struct Element_Section_Parser parse_element_msh4(struct Parser_Token_Msh4* token
 
             // Allocate the element node array and the main object here
             uint32_t* node_list = malloc(number_of_nodes*sizeof(uint32_t));
-            if (!node_list) return (struct Element_Section_Parser){0}; // Think of a better error condition
+            if (!node_list) {
+                fprintf(stderr, "Parser error: Cannot allocate the given number of nodes per element under block number %d (number of nodes per element: %d).\n", i, number_of_nodes);
+                return (struct Element_Section_Parser){0};
+            }
 
             struct Element_Entity_Parser element_entity = {element_id, number_of_nodes, node_list};
 
@@ -1301,25 +1391,28 @@ int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struc
             case MSH4_MESH_FORMAT_START:
                 mesh_version = parse_mesh_version_msh4(&token_list);
                 if (mesh_version.mesh_version != 4.1) {
-                    printf("Error in parsing; mesh version is '%f' instead of '4.1'.\n", mesh_version.mesh_version);
+                    fprintf(stderr, "Error in parsing; mesh version is '%f' instead of '4.1'.\n", mesh_version.mesh_version);
                     return 1;
                 }
                 break;
             case MSH4_PHY_GROUP_START:
                 phy_grp_section = parse_phy_group_entity_msh4(&token_list);
                 if (phy_grp_section.num_groups == 0) {
+                    fprintf(stderr, "Error in parsing, physical group resolution error.\n");
                     return 1;
                 }
                 break;
             case MSH4_NODES_START:
                 node_section = parse_node_msh4(&token_list);
                 if (node_section.num_blocks == 0) {
+                    fprintf(stderr, "Error in parsing, node resolution error.\n");
                     return 1;
                 }
                 break;
             case MSH4_ELEMENTS_START:
                 element_section = parse_element_msh4(&token_list);
                 if (element_section.num_blocks == 0) {
+                    fprintf(stderr, "Error in parsing, elemen resolution error.\n");
                     return 1;
                 }
                 break;
@@ -1369,7 +1462,10 @@ int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struc
     struct Sec_Region_Def** tmp1 = calloc(node_section.num_nodes, sizeof(struct Sec_Region_Def*));
     struct Sec_Region_Def** tmp2 = calloc(element_section.num_elements - one_dim_element_count, sizeof(struct Sec_Region_Def*));
 
-    if (!tmp1 || !tmp2) return 1;
+    if (!tmp1 || !tmp2) {
+        fprintf(stderr, "Parser conversion error: Cannot allocate either the node or element array.\n");
+        return 1;
+    }
 
     r->node_to_region = tmp1;
     r->ele_to_region = tmp2;
@@ -1488,7 +1584,10 @@ int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struc
     uint32_t* temp13 = malloc(m->num_surface_ele*sizeof(uint32_t));
     uint32_t* temp14 = malloc(m->num_volume_ele*sizeof(uint32_t));
 
-    if (!temp10 || !temp11 || !temp12 || !temp13 || !temp14) return 1;
+    if (!temp10 || !temp11 || !temp12 || !temp13 || !temp14) {
+        fprintf(stderr, "Could not allocate arrays for either the node or element number types.\n");
+        return 1;
+    }
 
     m->node_list = temp10;
     m->element_list = temp11;
@@ -1499,7 +1598,10 @@ int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struc
     uint16_t* temp20 = malloc(connectivity_size*sizeof(uint16_t));
     uint32_t* temp21 = malloc((element_section.num_elements + 1)*sizeof(uint32_t));
 
-    if (!temp20 || !temp21) return 1;
+    if (!temp20 || !temp21) {
+        fprintf(stderr, "Could not allocate the connectivity or offset array for the mesh connectivity array.\n");
+        return 1;
+    }
 
     struct Sec_Mesh_Topology mesh_topo;
     mesh_topo.num_elements = element_section.num_elements - node_element_count;
@@ -1563,7 +1665,7 @@ int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struc
                             type_translation = SEC_ELE_CUBIC_LINE;
                             break;
                         default:
-                            printf("1D element type \"%d\", \"%s\" not implemented.\n", ele_blk.element_type, element_names_by_element_index[ele_blk.element_type - 1]);
+                            fprintf(stderr, "1D element type \"%d\", \"%s\" not implemented.\n", ele_blk.element_type, element_names_by_element_index[ele_blk.element_type - 1]);
                             return 1;
                             break;
                     }
@@ -1593,7 +1695,7 @@ int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struc
                             type_translation = SEC_ELE_CUBIC_QUAD;
                             break;
                         default:
-                            printf("2D element type \"%d\", \"%s\" not implemented.\n", ele_blk.element_type, element_names_by_element_index[ele_blk.element_type - 1]);
+                            fprintf(stderr, "2D element type \"%d\", \"%s\" not implemented.\n", ele_blk.element_type, element_names_by_element_index[ele_blk.element_type - 1]);
                             return 1;
                             break;
                     }
@@ -1603,7 +1705,7 @@ int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struc
                 case SEC_DIM_THREE:
                     switch(ele_blk.element_type) {
                         default:
-                            printf("3D element type \"%d\", \"%s\" not implemented.\n", ele_blk.element_type, element_names_by_element_index[ele_blk.element_type - 1]);
+                            fprintf(stderr, "3D element type \"%d\", \"%s\" not implemented.\n", ele_blk.element_type, element_names_by_element_index[ele_blk.element_type - 1]);
                             return 1;
                             break;
                     }

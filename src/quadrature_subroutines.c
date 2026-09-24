@@ -259,7 +259,7 @@ static double quad_2D(double (*integrand) (const double, const double, const voi
             break;
 
         default:
-            // TODO: Need an error condition here
+            fprintf(stderr, "Unknown or unimplemented element type passed. Aborting integration.\n");
             return 0;
     }
 
