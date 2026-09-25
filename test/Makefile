@@ -9,12 +9,12 @@ LIB_PATH = -L../third_party/function_field
 
 TEST_EXE_1 = test_element_kernel.out
 TEST_EXE_2 = test_parser_gmsh.out
-TEST_EXE_3 = test_poisson_integrands.out
+TEST_EXE_3 = test_poisson_routines.out
 TEST_EXE_4 = test_quadrature_routines.out
 
 TEST_SOURCE_1 = test_element_kernel.c
 TEST_SOURCE_2 = test_lexer_parser.c
-TEST_SOURCE_3 = test_poisson_integrands.c
+TEST_SOURCE_3 = test_poisson_routines.c
 TEST_SOURCE_4 = test_quadrature_routines.c
 
 SOURCE = ../src/base_routines.c \
@@ -75,4 +75,4 @@ $(SOURCE_DEP): ../Notebooks/element_kernel_gen.py ../Notebooks/element_listing.p
 	../Notebooks/generate_element_kernel_equations.sh
 
 clean:
-	rm -rf build $(TEST_EXE_1) $(TEST_EXE_2)
+	rm -rf build $(TEST_EXE_1) $(TEST_EXE_2) $(TEST_EXE_3) $(TEST_EXE_4)

@@ -183,7 +183,7 @@ void Poisson_K_ij(const struct Sec_Element* element, gsl_matrix* local_matrix, e
             // Integrate across the element
             struct Sec_Internal_Poisson_Integrand_K_ij_Params params = {element, i, j};
 
-            K_ij = quad_2D(&integrand_K_ij, &params, element, 1);
+            K_ij = quad_2D(&integrand_K_ij, &params, element, ord);
 
             // Add to the flat array
             matrix_flat[i*element->num_of_nodes + j] = K_ij;
@@ -209,7 +209,7 @@ void Poisson_F_i(const struct Sec_Element* element, const FObj_2D* driving_func,
         // Integrate across the element
         struct Sec_Internal_Poisson_Integrand_F_i_Params params = {element, driving_func, i};
 
-        F_i = quad_2D(&integrand_F_i, &params, element, 1);
+        F_i = quad_2D(&integrand_F_i, &params, element, ord);
 
         vector_flat[i] = F_i;
     }
@@ -232,7 +232,7 @@ void Poisson_K_ij_boundary(const struct Sec_Element* element, const FObj_2D* alp
             // Integrate across the element
             struct Sec_Internal_Poisson_Integrand_Boundary_K_ij_Params params = {element, alpha, beta, i, j};
 
-            K_ij = quad_rectilinear_1D(&integrand_boundary_K_ij, &params, element, 1);
+            K_ij = quad_rectilinear_1D(&integrand_boundary_K_ij, &params, element, ord);
 
             // Add to the flat array
             matrix_flat[i*element->num_of_nodes + j] = K_ij;
@@ -254,7 +254,7 @@ void Poisson_F_i_boundary(const struct Sec_Element* element, const FObj_2D* grad
         // Integrate across the element
         const struct Sec_Internal_Poisson_Integrand_Boundary_F_i_Params params = {element, beta, gradient_normal, i};
 
-        F_i = quad_rectilinear_1D(&integrand_boundary_F_i, &params, element, 1);
+        F_i = quad_rectilinear_1D(&integrand_boundary_F_i, &params, element, ord);
 
         vector_flat[i] = F_i;
 
@@ -496,14 +496,20 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
 
         // Iterate through the defined BCs to match the region name
         // Note that the boundary conditions will have been checked already by this point
+        bool found_match = false;
         struct Sec_BC_Def bc_def;
         for (struct Sec_BC_Def* ptr = data->bc_list; ptr < (data->bc_list + data->num_bcs); ptr++) {
             bool name_match = !strcmp(msh_reg->region_name, ptr->region_name);
             bool bc_match = ptr->bc_type == SEC_BC_DIRICHLET;
             if (name_match && bc_match) { // Match found
                 bc_def = *ptr;
+                found_match = true;
                 break;
             }
+        }
+
+        if (!found_match) { // No match was found, so control exited the loop until here
+            continue;
         }
 
         // Evaluate the boundary condition at the node coordinates

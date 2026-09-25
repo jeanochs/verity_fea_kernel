@@ -23,14 +23,15 @@
 
 #include "secondary.h"
 
-// Set the global integration order to order 5
-#define INT_ORDER_DEF SEC_INT_ORDER_5
+// Set the global integration order to order 4
+#define INT_ORDER_DEF SEC_INT_ORDER_4
 
 // Import the Poisson Solver source directly to get the static functions
 #include "../src/poisson_solver.c"
 
 #define TOL 1e-5
 #define PI (atan(1.0)*4)
+
 
 struct Sec_Element* obj_ele = NULL;
 struct Sec_Element* obj_ele_bound = NULL;
@@ -160,9 +161,79 @@ void create_func_objs() {
 
 }
 
+// Answer Arrays for Local Assembly Tests
+double K_ij_local_answers[36] = {
+3.45926062e-001,  5.04805771e-126,  1.76111213e-001,
+       -1.82407577e-001,  1.82407577e-001, -5.22037275e-001,
+        5.04805771e-126,  4.50000001e-001,  1.50000000e-001,
+       -1.33333334e-001, -6.00000001e-001,  1.33333334e-001,
+        1.76111213e-001,  1.50000000e-001,  1.07733417e+000,
+        7.51117444e-002, -5.41778411e-001, -9.36778717e-001,
+       -1.82407577e-001, -1.33333334e-001,  7.51117444e-002,
+        3.90659357e+000, -1.63992690e+000, -2.02603750e+000,
+        1.82407577e-001, -6.00000001e-001, -5.41778411e-001,
+       -1.63992690e+000,  2.83992690e+000, -2.40629167e-001,
+       -5.22037275e-001,  1.33333334e-001, -9.36778717e-001,
+       -2.02603750e+000, -2.40629167e-001,  3.59214933e+000
+};
+
+double F_i_local_answers[6] = {0.04312196, -0.02424519, -0.10812881, 0.73489194, 0.44907692, 0.61992262 };
+double K_ij_boundary_local_answers[9] = { 0.05163978, -0.20655911, -0.10327956, -0.20655911, 1.60083312, 0.929516, -0.10327956, 0.929516, 3.21749096};
+double F_i_boundary_local_answers[3] = { -0.75652275,  5.95664839,  3.80008376 };
+
+// Full Answer Array and Verily Mapping
+// Note that this answer array comes from Verily, where its mesh mapping is different from Gmsh's numbering.
+// The first array simply maps the Verily node index to the Gmsh/Verity node index, while the second array are the actual solution numbers from Verily. 
+// Note also that Gmsh node counts are 1-indexed.
+int node_mapping[25][2] = {
+    // Verily - Verity
+    { 0, 1 },
+    { 1, 5 },
+    { 2, 6 },
+    { 3, 7 },
+    { 4, 2 },
+    { 5, 16 },
+    { 6, 17 },
+    { 7, 20 },
+    { 8, 23 },
+    { 9, 8 },
+    { 10, 15 },
+    { 11, 18 },
+    { 12, 21 },
+    { 13, 24 },
+    { 14, 9 },
+    { 15, 14 },
+    { 16, 19 },
+    { 17, 22 },
+    { 18, 25 },
+    { 19, 10 },
+    { 20, 4 },
+    { 21, 13 },
+    { 22, 12 },
+    { 23, 11 }, 
+    { 24, 3 }
+
+};
+
+double full_poisson_solve_answers[25] = {
+    0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00,
+    0.00000000e+00, 0.00000000e+00, 4.73306049e-01, 6.79272080e-01,
+    4.87329740e-01, 8.65956056e-17, 0.00000000e+00, 6.86565666e-01,
+    9.69320639e-01, 6.84260728e-01, 1.22464680e-16, 0.00000000e+00,
+    5.16504082e-01, 7.14011481e-01, 4.93260638e-01, 8.65956056e-17,
+    0.00000000e+00, 7.96530292e-02, 8.98286700e-02, 4.73838942e-02,
+    1.49975978e-32
+};
+
+
+
+
+// The evaluation point for the integrands
+double eval_p[2] = {1.5, 2.3};
+
 START_TEST(K_ij_integrand) {
     struct Sec_Internal_Poisson_Integrand_K_ij_Params integrand_params = {obj_ele, 1, 1};
-    double res = integrand_K_ij(1.5, 2.3, &integrand_params);
+    double res = integrand_K_ij(eval_p[0], eval_p[1], &integrand_params);
 
     ck_assert_float_eq_tol(res, 16.810, TOL);
 
@@ -170,17 +241,17 @@ START_TEST(K_ij_integrand) {
 END_TEST
 
 START_TEST(F_i_integrand) {
-    struct Sec_Internal_Poisson_Integrand_F_i_Params integrand_params = {obj_ele_lin, obj_func, 1};
-    double res = integrand_F_i(1.5, 2.3, &integrand_params);
+    struct Sec_Internal_Poisson_Integrand_F_i_Params integrand_params = {obj_ele, obj_func, 1};
+    double res = integrand_F_i(eval_p[0], eval_p[1], &integrand_params);
 
-    ck_assert_float_eq_tol(res, 1.55720786, TOL);
+    ck_assert_float_eq_tol(res, 7.05053988, TOL);
 
 }
 END_TEST
 
 START_TEST(K_ij_bound_integrand) {
     struct Sec_Internal_Poisson_Integrand_Boundary_K_ij_Params integrand_params = {obj_ele_bound, alpha_func, beta_func, 0, 1};
-    double res = integrand_boundary_K_ij(1.5, &integrand_params);
+    double res = integrand_boundary_K_ij(eval_p[0], &integrand_params);
 
     ck_assert_float_eq_tol(res, 1.40625, TOL);
 
@@ -190,9 +261,9 @@ END_TEST
 
 START_TEST(F_i_bound_integrand) {
     struct Sec_Internal_Poisson_Integrand_Boundary_F_i_Params integrand_params = {obj_ele_bound, beta_func, bound_func, 0};
-    double res = integrand_boundary_F_i(1.5, &integrand_params);
+    double res = integrand_boundary_F_i(eval_p[0], &integrand_params);
 
-    ck_assert_float_eq_tol(res, 0.84375, TOL);
+    ck_assert_float_eq_tol(res, 9.375, TOL);
 
 
 }
@@ -201,22 +272,38 @@ END_TEST
 START_TEST(K_ij_element) {
     gsl_matrix* receiving_matrix = gsl_matrix_alloc(6, 6);
     Poisson_K_ij(obj_ele, receiving_matrix, INT_ORDER_DEF);
+
+    // Before checking, copy into local array 
+    double answer_array[36];
+    memcpy(answer_array, receiving_matrix->data, 36*sizeof(double));
+
+    // Free matrix object
     gsl_matrix_free(receiving_matrix);
 
-    printf("Done.\n");
+    // Now do the actual assertions
+    for (int i = 0; i < 36; i++) {
+        ck_assert_float_eq_tol(answer_array[i], K_ij_local_answers[i], TOL);
 
+    }
 
 
 }
 END_TEST
 
 START_TEST(F_i_element) {
-    gsl_vector* receiving_vector = gsl_vector_alloc(3);
-    Poisson_F_i(obj_ele_lin, obj_func, receiving_vector, INT_ORDER_DEF);
+    gsl_vector* receiving_vector = gsl_vector_alloc(6);
+    Poisson_F_i(obj_ele, obj_func, receiving_vector, INT_ORDER_DEF);
+
+    // Before checking, copy into local array 
+    double answer_array[6];
+    memcpy(answer_array, receiving_vector->data, 6*sizeof(double));
 
     gsl_vector_free(receiving_vector);
 
-    printf("Done.\n");
+    for (int i = 0; i < 6; i++) {
+        ck_assert_float_eq_tol(answer_array[i], F_i_local_answers[i], TOL);
+
+    }
 
 
 }
@@ -226,9 +313,16 @@ START_TEST(K_ij_bound_element) {
     gsl_matrix* receiving_matrix = gsl_matrix_alloc(3, 3);
     Poisson_K_ij_boundary(obj_ele_bound, alpha_func, beta_func, receiving_matrix, INT_ORDER_DEF);
 
+    // Before checking, copy into local array 
+    double answer_array[9];
+    memcpy(answer_array, receiving_matrix->data, 9*sizeof(double));
+
     gsl_matrix_free(receiving_matrix);
 
-    printf("Done.\n");
+    for (int i = 0; i < 9; i++) {
+        ck_assert_float_eq_tol(answer_array[i], K_ij_boundary_local_answers[i], TOL);
+
+    }
 
 
 }
@@ -238,10 +332,16 @@ START_TEST(F_i_bound_element) {
     gsl_vector* receiving_vector = gsl_vector_alloc(3);
     Poisson_F_i_boundary(obj_ele_bound, bound_func, beta_func, receiving_vector, INT_ORDER_DEF);
 
+    // Before checking, copy into local array 
+    double answer_array[3];
+    memcpy(answer_array, receiving_vector->data, 3*sizeof(double));
+
     gsl_vector_free(receiving_vector);
 
-    printf("Done.\n");
+    for (int i = 0; i < 3; i++) {
+        ck_assert_float_eq_tol(answer_array[i], F_i_boundary_local_answers[i], TOL);
 
+    }
 
 }
 END_TEST
@@ -252,12 +352,10 @@ START_TEST(full_poisson_solve_coarse) {
 
     // First, load the mesh
     FILE* mesh_file = fopen("test_meshes/poisson_solve_test_coarse.msh", "r");
-    FILE* output_file = fopen("solution_vector_file.bin", "wb");
-    FILE* log_file = fopen("log_file.txt", "w");
-    if (!mesh_file || !output_file || !log_file) ck_abort_msg("Couldn't open mesh file. Please check.");
+    FILE* output_file = fopen("solution_vector_file.txt", "w");
+    if (!mesh_file) ck_abort_msg("Couldn't open mesh file. Please check.");
     parse_msh4(mesh_file, "poisson_solve_coarse", &m_coarse, &r_coarse);
 
-    full_mesh_info(&m_coarse, &r_coarse, log_file);
 
     // Now, set up the boundary conditions
     struct Sec_BC_Def top_bc = create_bc_neumann("top", &gradient_func_top_region_field);
@@ -278,11 +376,18 @@ START_TEST(full_poisson_solve_coarse) {
     // Solve!
     solve_poisson_2d(&m_coarse, &r_coarse, INT_ORDER_DEF, &setup_params, sol_vector);
 
-    gsl_vector_fwrite(output_file, sol_vector);
+    // Copy the array into a solution array to compare
+    double answer_array[25];
+    memcpy(answer_array, sol_vector->data, 25*sizeof(double));
 
     // Free up the boundary condition definitions
     for (int i = 0; i < 4; i++) {
         free_bc_def(&bc_listing[i]);
+    }
+
+    // Write out
+    for (int i = 0; i < 25; i++) {
+        fprintf(output_file, "%d  %f\n", i + 1, answer_array[i]);
     }
 
     // Free up the driving function object
@@ -298,10 +403,15 @@ START_TEST(full_poisson_solve_coarse) {
     // Close all file descriptors
     fclose(mesh_file);
     fclose(output_file);
-    fclose(log_file);
 
-    printf("Done.\n");
+    // With everything cleaned up, check the answers
+    for (int i = 0; i < 25; i++) {
+        int verily_node_id = node_mapping[i][0];
+        int verity_node_id = node_mapping[i][1] - 1; // Gmsh nodes are 1-indexed
 
+        ck_assert_float_eq_tol(full_poisson_solve_answers[verily_node_id],
+                answer_array[verity_node_id], TOL);
+    }
 
 
 }

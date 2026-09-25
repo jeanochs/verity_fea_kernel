@@ -230,7 +230,7 @@ static double quad_rectilinear_2D(double (*integrand) (const double, const doubl
             double n3 = jac.flat_array[3];
             double det = n0*n3 - n1*n2;
 
-            result += w_i*w_j*integrand(p_i, p_j, integrand_params)*det;
+            result += w_i*w_j*integrand(p_i, p_j, integrand_params)*fabs(det);
 
 
         }
