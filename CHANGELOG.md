@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Fixed some non-performant `free` function calls in the quadrature loop and the Poisson K_ij integrand function.
 - Fixed the order selection for the integration order in the Poisson solver and quadrature test files.
+- Fixed a bug where the line element coordinate conversion was dones incorrectly. 
+- Fixed a bug where the integration order was not being passed to the 1D quadrature routine.
+- Fixed a bug where the Dirichlet conditions were applied to *every* node due to the physical group not being checked.
 
 
 ### Changed
@@ -26,5 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove the initial redundant `Sec_Element` argument from all shape function and shape function derivative/gradient functions
 - Updated multiple functions to now take `const` objects and values
 
+
 ### Removed
-- `init_solvre()` and `deinit_solver()` functions; unneeded since the Jacobian inverse calculation is done directly. (Plus, the API was being used wrong regardless.)
+- `init_solver()` and `deinit_solver()` functions; unneeded since the Jacobian inverse calculation is done directly. (Plus, the API was being used wrong regardless.)
+- Some error messages in the parser were removed since they triggered at the wrong times, causing a valid mesh file to be flagged as invalid.

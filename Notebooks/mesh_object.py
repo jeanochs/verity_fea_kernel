@@ -108,8 +108,6 @@ class Mesh2D:
             color = "r" if i%2 == 0 else "b"
             if type(ele) != eobj.Linear_Tria_Element: continue
             self._plot_tria(ele, i, ax_obj, color, alpha_tria, indices)
-
-        ax_obj.invert_yaxis()
             
 
 

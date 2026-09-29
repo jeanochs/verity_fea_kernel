@@ -13,7 +13,7 @@ Transfinite Curve {1, 3} = num_of_points Using Progression 1;
 //+
 Transfinite Curve {4, 2} = num_of_points Using Progression 1;
 //+
-Transfinite Surface {1} Right;
+Transfinite Surface {1} Left;
 //+
 Physical Surface("main", 5) = {1};
 //+
@@ -27,9 +27,12 @@ Physical Curve("bottom", 9) = {1};
 //+
 Physical Point("bottom", 10) = {1, 2};
 //+
-Physical Point("top", 11) = {4, 3};
+Physical Point("left", 11) = {4};
+//+
+Physical Point("right", 12) = {3};
 
 // Mesh Options
 Mesh 2;
 Save "poisson_solve_test_coarse.msh";
+
 
