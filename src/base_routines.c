@@ -270,6 +270,8 @@ void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, const
 static inline double __return_1(double x, double y) { return 1; }
 static inline double __return_0(double x, double y) { return 0; }
 
+// TODO: These need to be refitted as soon as the Function Object is updated to perform analytical evalutions.
+// Or at very least, they need to be changed to at least allow the range to be chosen. (Which I probably am not going to do because that make the function sigs clunky.)
 struct Sec_BC_Def create_bc_dirichlet(const char* region_name, double (*objective_func) (double, double)) {
     struct Sec_BC_Def bc_def;
 
