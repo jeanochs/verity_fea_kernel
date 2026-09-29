@@ -58,6 +58,16 @@ double return_num_1(double x, double y) {
     return 1;
 }
 
+// Alpha and beta functions used specifically for the creation of the function objects for the second coarse mesh test
+double alpha_func_robin(double x, double y) {
+    return 2*(x + y);
+}
+
+double beta_func_robin(double x, double y) {
+    return 4*x*x + 3*y;
+}
+
+
 // Method of Manufactured Solutions: Function Definition Section
 // This section defines the functions that will be passed into Verity's various functions to allow for the solution to this problem
 double main_sol_field(double x, double y) {
@@ -75,6 +85,26 @@ double gradient_func_top_region_field(double x, double y) {
     return PI*t1*t2;
 
 }
+
+double gradient_func_bottom_region_field(double x, double y) {
+    double t1 = sin(PI*x);
+    double t2 = cos(PI*y);
+
+    return -PI*t1*t2;
+
+}
+
+// Boundary function for the Robin condition
+double robin_boundary_func(double x, double y) {
+    double t1 = alpha_func_robin(x, y);
+    double t2 = main_sol_field(x, y);
+    double t3 = beta_func_robin(x, y);
+    double t4 = gradient_func_bottom_region_field(x, y);
+
+    return t1*t2 + t3*t4;
+
+}
+    
 
 double driving_func_field(double x, double y) {
     double t1 = 2*(PI*PI);
@@ -215,13 +245,25 @@ int node_mapping[25][2] = {
 
 };
 
-double full_poisson_solve_answers[25] = {
+// Answers from Verily for the Dirichlet/Neumann only conditions
+double full_poisson_solve_answers_1[25] = {
     0.00000000e+00, 0.00000000e+00, 0.00000000e+00, 0.00000000e+00,
     0.00000000e+00, 0.00000000e+00, 4.73306049e-01, 6.79272080e-01,
     4.87329740e-01, 8.65956056e-17, 0.00000000e+00, 6.86565666e-01,
     9.69320639e-01, 6.84260728e-01, 1.22464680e-16, 0.00000000e+00,
     5.16504082e-01, 7.14011481e-01, 4.93260638e-01, 8.65956056e-17,
     0.00000000e+00, 7.96530292e-02, 8.98286700e-02, 4.73838942e-02,
+    1.49975978e-32
+};
+
+// Answers from Verily with all three BCs applied
+double full_poisson_solve_answers_2[25] = {
+    0.00000000e+00, 3.56045214e-02, 7.70740926e-02, 7.18573928e-02,
+    0.00000000e+00, 0.00000000e+00, 4.94215036e-01, 7.15921144e-01,
+    5.17955991e-01, 8.65956056e-17, 0.00000000e+00, 6.97948029e-01,
+    9.87307560e-01, 6.98259278e-01, 1.22464680e-16, 0.00000000e+00,
+    5.23137627e-01, 7.23929190e-01, 5.00641665e-01, 8.65956056e-17,
+    0.00000000e+00, 8.48871382e-02, 9.74980147e-02, 5.29917441e-02,
     1.49975978e-32
 };
 
@@ -346,13 +388,13 @@ START_TEST(F_i_bound_element) {
 }
 END_TEST
 
-START_TEST(full_poisson_solve_coarse) {
+START_TEST(full_poisson_solve_coarse_1) { // This test only uses Neumann and Dirichlet conditions
     struct Sec_Mesh m_coarse;
     struct Sec_Mesh_Region r_coarse;
 
     // First, load the mesh
     FILE* mesh_file = fopen("test_meshes/poisson_solve_test_coarse.msh", "r");
-    FILE* output_file = fopen("solution_vector_file.txt", "w");
+    FILE* output_file = fopen("solution_vector_file_1.txt", "w");
     if (!mesh_file) ck_abort_msg("Couldn't open mesh file. Please check.");
     parse_msh4(mesh_file, "poisson_solve_coarse", &m_coarse, &r_coarse);
 
@@ -409,7 +451,78 @@ START_TEST(full_poisson_solve_coarse) {
         int verily_node_id = node_mapping[i][0];
         int verity_node_id = node_mapping[i][1] - 1; // Gmsh nodes are 1-indexed
 
-        ck_assert_float_eq_tol(full_poisson_solve_answers[verily_node_id],
+        ck_assert_float_eq_tol(full_poisson_solve_answers_1[verily_node_id],
+                answer_array[verity_node_id], TOL);
+    }
+
+
+}
+END_TEST
+
+START_TEST(full_poisson_solve_coarse_2) { // This test uses all three boundary conditions
+    struct Sec_Mesh m_coarse;
+    struct Sec_Mesh_Region r_coarse;
+
+    // First, load the mesh
+    FILE* mesh_file = fopen("test_meshes/poisson_solve_test_coarse.msh", "r");
+    FILE* output_file = fopen("solution_vector_file_2.txt", "w");
+    if (!mesh_file) ck_abort_msg("Couldn't open mesh file. Please check.");
+    parse_msh4(mesh_file, "poisson_solve_coarse", &m_coarse, &r_coarse);
+
+
+    // Now, set up the boundary conditions
+    struct Sec_BC_Def top_bc = create_bc_neumann("top", &gradient_func_top_region_field);
+    struct Sec_BC_Def bottom_bc = create_bc_robin("bottom", &alpha_func_robin, &beta_func_robin, &robin_boundary_func);
+    struct Sec_BC_Def right_bc = create_bc_dirichlet("right", &main_sol_field);
+    struct Sec_BC_Def left_bc = create_bc_dirichlet("left", &main_sol_field);
+
+    struct Sec_BC_Def bc_listing[4] = {top_bc, bottom_bc, right_bc, left_bc};
+
+    // Allocate the Poisson Setup
+    FObj_2D driving_func;
+    create_function_field_2D(&driving_func, -5, 5, 5000, driving_func_field);
+    struct Sec_Poisson_Setup setup_params = {driving_func, 4, bc_listing};
+
+    // Allocate the solution vector
+    gsl_vector* sol_vector = gsl_vector_alloc(m_coarse.num_nodes);
+
+    // Solve!
+    solve_poisson_2d(&m_coarse, &r_coarse, INT_ORDER_DEF, &setup_params, sol_vector);
+
+    // Copy the array into a solution array to compare
+    double answer_array[25];
+    memcpy(answer_array, sol_vector->data, 25*sizeof(double));
+
+    // Free up the boundary condition definitions
+    for (int i = 0; i < 4; i++) {
+        free_bc_def(&bc_listing[i]);
+    }
+
+    // Write out
+    for (int i = 0; i < 25; i++) {
+        fprintf(output_file, "%d  %f\n", i + 1, answer_array[i]);
+    }
+
+    // Free up the driving function object
+    free_function_field_2D(&driving_func);
+
+    // Free up the mesh and mesh region objects
+    free_mesh_object(&m_coarse);
+    free_mesh_region_object(&r_coarse);
+
+    // Free up the solution vector
+    gsl_vector_free(sol_vector);
+
+    // Close all file descriptors
+    fclose(mesh_file);
+    fclose(output_file);
+
+    // With everything cleaned up, check the answers
+    for (int i = 0; i < 25; i++) {
+        int verily_node_id = node_mapping[i][0];
+        int verity_node_id = node_mapping[i][1] - 1; // Gmsh nodes are 1-indexed
+
+        ck_assert_float_eq_tol(full_poisson_solve_answers_2[verily_node_id],
                 answer_array[verity_node_id], TOL);
     }
 
@@ -449,7 +562,8 @@ Suite* main_local_element_suite() {
 Suite* full_poisson_solve_suite() {
     Suite* s = suite_create("The Poission Equation, Full Solve");
     TCase* tc = tcase_create("Main");
-    tcase_add_test(tc, full_poisson_solve_coarse);
+    tcase_add_test(tc, full_poisson_solve_coarse_1);
+    tcase_add_test(tc, full_poisson_solve_coarse_2);
 
     suite_add_tcase(s, tc);
 
