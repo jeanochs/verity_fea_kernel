@@ -737,6 +737,7 @@ int output_verity_file(const char* output_filename, const struct Sec_Mesh* m, co
     // This is where the elements and their associated nodes are written out. 
     // Note that element type is also recorded by its corresponding enum integer. 
     // NOTE: This is the most volatile right now (and until further notice) since I will probably rearrgane the enum table as I add more elements for aestheic purposes.
+    fprintf(output_file, "--- Element Connectivity ---\n");
     size_t total_ele_num = m->num_bound_ele + m->num_surface_ele + m->num_volume_ele;
     for (int i = 0; i < total_ele_num; i++) {
         struct Sec_Element e = m->element_list[i];
@@ -765,7 +766,7 @@ int output_verity_file(const char* output_filename, const struct Sec_Mesh* m, co
 
         // Elements will be done first. 
         // Write out the header first
-        fprintf(output_file, "--- Mesh Regions, by Element ---");
+        fprintf(output_file, "--- Mesh Regions, by Element ---\n");
 
         // Go ahead and just allocate space for 20 scratchpad structs. It can be resized if necessary
         int num_regions_count = 0;
@@ -784,19 +785,20 @@ int output_verity_file(const char* output_filename, const struct Sec_Mesh* m, co
 
             // Iterate through to see if the region already exists
             bool existing_region = false;
-            for (int j = 0; j < cont_size; j++) { // TODO: Need to add lines that resize the mapping container
-                struct Sec_Internal_Mesh_Region_Holder cont = region_mapping[j];
-                if (!strcmp(cont.region_name, reg_e->region_name)) {
-                    int* num_entities = &cont.num_of_entities;
+            for (int j = 0; j < num_regions_count; j++) { // TODO: Need to add lines that resize the mapping container
+                struct Sec_Internal_Mesh_Region_Holder* cont = &region_mapping[j];
+                if (!strcmp(cont->region_name, reg_e->region_name)) {
+                    int* num_entities = &cont->num_of_entities;
                     *num_entities += 1;
-                    int* tmp = realloc(cont.entity_id_list, *num_entities);
+                    int* tmp = realloc(cont->entity_id_list, *num_entities*sizeof(int));
                     if (!tmp) {
                         fprintf(stderr, "Error when reallocating the internal container array.\n");
                         return 1;
                     }
-                    cont.entity_id_list = tmp;
-                    cont.entity_id_list[*num_entities - 1] = i;
+                    cont->entity_id_list = tmp;
+                    cont->entity_id_list[*num_entities - 1] = i;
                     existing_region = true;
+                    break;
                 }
 
             }
@@ -844,7 +846,7 @@ int output_verity_file(const char* output_filename, const struct Sec_Mesh* m, co
     {
         // Nodes are done next.
         // Write out the header first
-        fprintf(output_file, "--- Mesh Regions, by Node ---");
+        fprintf(output_file, "--- Mesh Regions, by Node ---\n");
 
         // Go ahead and just allocate space for 20 scratchpad structs. It can be resized if necessary
         int num_regions_count = 0;
@@ -863,19 +865,20 @@ int output_verity_file(const char* output_filename, const struct Sec_Mesh* m, co
 
             // Iterate through to see if the region already exists
             bool existing_region = false;
-            for (int j = 0; j < cont_size; j++) { // TODO: Need to add lines that resize the mapping container
-                struct Sec_Internal_Mesh_Region_Holder cont = region_mapping[j];
-                if (!strcmp(cont.region_name, reg_e->region_name)) {
-                    int* num_entities = &cont.num_of_entities;
+            for (int j = 0; j < num_regions_count; j++) { // TODO: Need to add lines that resize the mapping container
+                struct Sec_Internal_Mesh_Region_Holder* cont = &region_mapping[j];
+                if (!strcmp(cont->region_name, reg_e->region_name)) {
+                    int* num_entities = &cont->num_of_entities;
                     *num_entities += 1;
-                    int* tmp = realloc(cont.entity_id_list, *num_entities);
+                    int* tmp = realloc(cont->entity_id_list, *num_entities*sizeof(int));
                     if (!tmp) {
                         fprintf(stderr, "Error when reallocating the internal container array.\n");
                         return 1;
                     }
-                    cont.entity_id_list = tmp;
-                    cont.entity_id_list[*num_entities - 1] = i;
+                    cont->entity_id_list = tmp;
+                    cont->entity_id_list[*num_entities - 1] = i + 1; // NOTE: Remember that nodes are 1-indexed
                     existing_region = true;
+                    break;
                 }
 
             }
@@ -883,7 +886,7 @@ int output_verity_file(const char* output_filename, const struct Sec_Mesh* m, co
             // If it doesn't exist, create a new one behind the last created one
             if (!existing_region) {
                 int* entity_array = malloc(sizeof(int)); // TODO: Add NULL guard
-                entity_array[0] = i;
+                entity_array[0] = i + 1; // NOTE: Remember that nodes are 1-indexed
 
                 // Make the container
                 struct Sec_Internal_Mesh_Region_Holder cont;
