@@ -19,10 +19,19 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdbool.h>
 
 #include "secondary.h"
 
 #include "element_kernel_gen.c"
+
+// Scratchpad struct used by the Verity output function.
+// Is simply designed to record a mesh region name, number of IDs, whether it be elements or nodes, and the ID list itself.
+struct Sec_Internal_Mesh_Region_Holder {
+    char region_name[127];
+    int num_of_entities;
+    int* entity_id_list;
+};
 
 // Node Count by Element
 // The arrays give the node counts (vertex, boundary, face, volume), indexed by the Element Type enums
@@ -384,24 +393,24 @@ int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FI
 
     // General Formatting String; this will be returned (or printed)
     char* info_format_string = "\
-Verity: Mesh Info Sheet\n\
-Mesh Name: %s\n\
-Original Mesh Format: %s\n\
-Dimension: %d\n\
-Number of Nodes: %d\n\
-Number of Boundary Elements: %d\n\
-Number of Surface Elements: %d\n\
-Number of Volume Elements: %d\n\
-Mesh Region Listing:\n%s\n\
-List of Nodes: \n%s\n\
-List of Elements: \n\
-\tBoundary Elements: \n%s\n\
-\tSurface Elements: \n%s\n\
-\tVolume Elements: \n%s\n\
-Connectivity Listing: \n%s\n\
-\n\n\
-----------------\n\n\
-";
+                                Verity: Mesh Info Sheet\n\
+                                Mesh Name: %s\n\
+                                Original Mesh Format: %s\n\
+                                Dimension: %d\n\
+                                Number of Nodes: %d\n\
+                                Number of Boundary Elements: %d\n\
+                                Number of Surface Elements: %d\n\
+                                Number of Volume Elements: %d\n\
+                                Mesh Region Listing:\n%s\n\
+                                List of Nodes: \n%s\n\
+                                List of Elements: \n\
+                                \tBoundary Elements: \n%s\n\
+                                \tSurface Elements: \n%s\n\
+                                \tVolume Elements: \n%s\n\
+                                Connectivity Listing: \n%s\n\
+                                \n\n\
+                                ----------------\n\n\
+                                ";
 
 
 
@@ -646,11 +655,11 @@ Connectivity Listing: \n%s\n\
         // Set up the info string
         char info_str[600];
         sprintf(info_str, "\tElement ID %d: ", i - 1);
-        
+
         // Get the start and ending bounds of the i-th element's node list
         int start = m->mesh_conn.offsets[i - 1];
         int end = m->mesh_conn.offsets[i];
-        
+
         // Iterate through now and get the node IDs
         for (int idx = start; idx < end; idx++) {
             char tmp_str[15];
@@ -679,7 +688,7 @@ Connectivity Listing: \n%s\n\
     FILE* stream_to_print_to;
     if (!output_stream) stream_to_print_to = stdout;
     else stream_to_print_to = output_stream;
-    
+
     fprintf(stream_to_print_to, info_format_string, m->metadata.org_mesh_file, m->metadata.mesh_format, 
             dim, num_nodes, num_bound_ele, num_surface_ele, num_volume_ele,
             region_string, node_string, bound_string, surface_string, volume_string, conn_string);
@@ -693,6 +702,228 @@ Connectivity Listing: \n%s\n\
     free(conn_string);
 
     return 0;
+
+}
+
+int output_verity_file(const char* output_filename, const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, gsl_vector* solution_vector) {
+    // Buffer to perform the concatentation of the extension onto the file name
+    char buf[600];
+    strncpy(buf, output_filename, sizeof(buf) - 6); // Need space for the extension
+    strcat(buf, ".vty");
+
+    // First, attempt to open the mesh file
+    FILE* output_file = fopen(buf, "w");
+    if (!output_file) {
+        fprintf(stderr, "Error creating the file %s; please check.\n", buf);
+        return 1;
+    }
+
+    // First, write out the nodes section
+    // The node ID, coordinates, along with the corresponding solution value will be written in this section.
+    fprintf(output_file, "--- Nodes ---\n");
+    for (int i = 0; i < m->num_nodes; i++) {
+        struct Sec_Node n = m->node_list[i];
+        int node_id = n.node_id;
+        double x = n.x;
+        double y = n.y;
+        double z = n.z;
+        double sol_value = gsl_vector_get(solution_vector, i);
+
+        fprintf(output_file, "%d %.17f %.17f %.17f %.17f\n", node_id, x, y, z, sol_value);
+
+    }
+
+    // Now, the element connectivity section
+    // This is where the elements and their associated nodes are written out. 
+    // Note that element type is also recorded by its corresponding enum integer. 
+    // NOTE: This is the most volatile right now (and until further notice) since I will probably rearrgane the enum table as I add more elements for aestheic purposes.
+    size_t total_ele_num = m->num_bound_ele + m->num_surface_ele + m->num_volume_ele;
+    for (int i = 0; i < total_ele_num; i++) {
+        struct Sec_Element e = m->element_list[i];
+        int element_id = i;
+        int element_type = e.type;
+        int node_count = e.num_of_nodes;
+
+        // Write this out...
+        fprintf(output_file, "%d %d %d ", element_id, element_type, node_count);
+
+        // ... then iterate through to record the node ID ...
+        for (int j = 0; j < node_count; j++) {
+            fprintf(output_file, "%d ", e.node_list[j].node_id);
+        }
+
+        // ... and finally print the newline.
+        fprintf(output_file, "\n");
+
+    }
+
+    // Now for the mesh regions. 
+    // (I am going to isolate the element and node codes into blocks since I am going to copy this code and make alterations.
+    // I could be more disciplined, but I'm tired and itching to start playing with the solver at this point, so just bear with me.)
+    // Since they are referenced element/node to region, but not the other way around, we have to reconstruct the mapping here.
+    {
+
+        // Elements will be done first. 
+        // Write out the header first
+        fprintf(output_file, "--- Mesh Regions, by Element ---");
+
+        // Go ahead and just allocate space for 20 scratchpad structs. It can be resized if necessary
+        int num_regions_count = 0;
+        int cont_size = 20;
+        struct Sec_Internal_Mesh_Region_Holder* region_mapping = malloc(cont_size*sizeof(struct Sec_Internal_Mesh_Region_Holder));
+        if (!region_mapping) {
+            fprintf(stderr, "There was an error in allocating the region mapping listing.\n");
+            return 1;
+        }
+
+        // Start iterating through element-to-region list
+        int mapping_position_holder = 0; // Tracks where to add a new region
+        for (int i = 0; i < total_ele_num; i++) {
+            struct Sec_Region_Def* reg_e = r->ele_to_region[i];
+            if (!reg_e) continue;
+
+            // Iterate through to see if the region already exists
+            bool existing_region = false;
+            for (int j = 0; j < cont_size; j++) { // TODO: Need to add lines that resize the mapping container
+                struct Sec_Internal_Mesh_Region_Holder cont = region_mapping[j];
+                if (!strcmp(cont.region_name, reg_e->region_name)) {
+                    int* num_entities = &cont.num_of_entities;
+                    *num_entities += 1;
+                    int* tmp = realloc(cont.entity_id_list, *num_entities);
+                    if (!tmp) {
+                        fprintf(stderr, "Error when reallocating the internal container array.\n");
+                        return 1;
+                    }
+                    cont.entity_id_list = tmp;
+                    cont.entity_id_list[*num_entities - 1] = i;
+                    existing_region = true;
+                }
+
+            }
+
+            // If it doesn't exist, create a new one behind the last created one
+            if (!existing_region) {
+                int* entity_array = malloc(sizeof(int)); // TODO: Add NULL guard
+                entity_array[0] = i;
+
+                // Make the container
+                struct Sec_Internal_Mesh_Region_Holder cont;
+                strcpy(cont.region_name, reg_e->region_name);
+                cont.num_of_entities = 1;
+                cont.entity_id_list = entity_array;
+
+                region_mapping[mapping_position_holder++] = cont;
+                num_regions_count++;
+
+            }
+
+
+        }
+
+        // After this, write out to the file
+        for (int i = 0; i < num_regions_count; i++) {
+            struct Sec_Internal_Mesh_Region_Holder cont = region_mapping[i];
+            fprintf(output_file, "%s %d ", cont.region_name, cont.num_of_entities);
+
+            for (int j = 0; j < cont.num_of_entities; j++) {
+                fprintf(output_file, "%d ", cont.entity_id_list[j]);
+            }
+
+            fprintf(output_file, "\n");
+
+            // While I'm here, free up.
+            free(cont.entity_id_list);
+        }
+
+        // Free mapping
+        free(region_mapping);
+
+
+    } // Element Output done.
+
+    {
+        // Nodes are done next.
+        // Write out the header first
+        fprintf(output_file, "--- Mesh Regions, by Node ---");
+
+        // Go ahead and just allocate space for 20 scratchpad structs. It can be resized if necessary
+        int num_regions_count = 0;
+        int cont_size = 20;
+        struct Sec_Internal_Mesh_Region_Holder* region_mapping = malloc(cont_size*sizeof(struct Sec_Internal_Mesh_Region_Holder));
+        if (!region_mapping) {
+            fprintf(stderr, "There was an error in allocating the region mapping listing.\n");
+            return 1;
+        }
+
+        // Start iterating through element-to-region list
+        int mapping_position_holder = 0; // Tracks where to add a new region
+        for (int i = 0; i < m->num_nodes; i++) {
+            struct Sec_Region_Def* reg_e = r->node_to_region[i];
+            if (!reg_e) continue;
+
+            // Iterate through to see if the region already exists
+            bool existing_region = false;
+            for (int j = 0; j < cont_size; j++) { // TODO: Need to add lines that resize the mapping container
+                struct Sec_Internal_Mesh_Region_Holder cont = region_mapping[j];
+                if (!strcmp(cont.region_name, reg_e->region_name)) {
+                    int* num_entities = &cont.num_of_entities;
+                    *num_entities += 1;
+                    int* tmp = realloc(cont.entity_id_list, *num_entities);
+                    if (!tmp) {
+                        fprintf(stderr, "Error when reallocating the internal container array.\n");
+                        return 1;
+                    }
+                    cont.entity_id_list = tmp;
+                    cont.entity_id_list[*num_entities - 1] = i;
+                    existing_region = true;
+                }
+
+            }
+
+            // If it doesn't exist, create a new one behind the last created one
+            if (!existing_region) {
+                int* entity_array = malloc(sizeof(int)); // TODO: Add NULL guard
+                entity_array[0] = i;
+
+                // Make the container
+                struct Sec_Internal_Mesh_Region_Holder cont;
+                strcpy(cont.region_name, reg_e->region_name);
+                cont.num_of_entities = 1;
+                cont.entity_id_list = entity_array;
+
+                region_mapping[mapping_position_holder++] = cont;
+                num_regions_count++;
+
+            }
+
+
+        }
+
+        // After this, write out to the file
+        for (int i = 0; i < num_regions_count; i++) {
+            struct Sec_Internal_Mesh_Region_Holder cont = region_mapping[i];
+            fprintf(output_file, "%s %d ", cont.region_name, cont.num_of_entities);
+
+            for (int j = 0; j < cont.num_of_entities; j++) {
+                fprintf(output_file, "%d ", cont.entity_id_list[j]);
+            }
+
+            fprintf(output_file, "\n");
+
+            // While I'm here, free up.
+            free(cont.entity_id_list);
+        }
+
+        // Free mapping
+        free(region_mapping);
+
+    } // Node Output done.
+
+    // Close the file
+    fclose(output_file);
+
+    return 0;
+
 
 }
 

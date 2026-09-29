@@ -179,6 +179,7 @@ void free_bc_def(struct Sec_BC_Def* bc_def);
 // Parsing Routines
 int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struct Sec_Mesh_Region* r);
 int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FILE* output_stream);
+int output_verity_file(const char* output_filename, const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, gsl_vector* solution_vector);
 
 // Boundary Condition Creation Routines
 struct Sec_BC_Def create_bc_dirichlet(const char* region_name, char* equ_str, int var_list_count, char** var_list);
