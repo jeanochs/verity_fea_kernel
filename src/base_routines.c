@@ -718,7 +718,12 @@ int output_verity_file(const char* output_filename, const struct Sec_Mesh* m, co
         return 1;
     }
 
-    // First, write out the nodes section
+    // Write out the header first.
+    size_t total_ele_num = m->num_bound_ele + m->num_surface_ele + m->num_volume_ele;
+    fprintf(output_file, "--- Header ---\n");
+    fprintf(output_file, "nodes %lu\nelement %lu\n", m->num_nodes, total_ele_num);
+
+    // Now, write out the nodes section
     // The node ID, coordinates, along with the corresponding solution value will be written in this section.
     fprintf(output_file, "--- Nodes ---\n");
     for (int i = 0; i < m->num_nodes; i++) {
@@ -738,7 +743,6 @@ int output_verity_file(const char* output_filename, const struct Sec_Mesh* m, co
     // Note that element type is also recorded by its corresponding enum integer. 
     // NOTE: This is the most volatile right now (and until further notice) since I will probably rearrgane the enum table as I add more elements for aestheic purposes.
     fprintf(output_file, "--- Element Connectivity ---\n");
-    size_t total_ele_num = m->num_bound_ele + m->num_surface_ele + m->num_volume_ele;
     for (int i = 0; i < total_ele_num; i++) {
         struct Sec_Element e = m->element_list[i];
         int element_id = i;
