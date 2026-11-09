@@ -263,26 +263,25 @@ void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, const
 
 }
 
-// Boundary Condition Create Routines
-// Given the amount of slight machinery, it is best to provide functions to create the boundary conditions
-// Small anciliary functions that simply return 0 and 1.
-// They will be deprecated upon upgrade of the general Function Object
-static inline double __return_1(double x, double y) { return 1; }
-static inline double __return_0(double x, double y) { return 0; }
-
 // TODO: These need to be refitted as soon as the Function Object is updated to perform analytical evalutions.
+// TODO: Further work; this has been refitted, but I don't like the sig. I need Function Object to implement move mechanics so I can just pass the FObj directly in this function. For now, the analytic arguments will be passed through.
 // Or at very least, they need to be changed to at least allow the range to be chosen. (Which I probably am not going to do because that make the function sigs clunky.)
-struct Sec_BC_Def create_bc_dirichlet(const char* region_name, double (*objective_func) (double, double)) {
+struct Sec_BC_Def create_bc_dirichlet(const char* region_name, char* equ_str, int var_list_count, char** var_list) {
     struct Sec_BC_Def bc_def;
 
     bc_def.bc_type = SEC_BC_DIRICHLET;
     strcpy(bc_def.region_name, region_name);
 
     // Create the Function Objects
-    FObj_2D alpha, beta, boundary_func;
-    create_function_field_2D(&alpha, -50, 50, 5000, &__return_1);
-    create_function_field_2D(&beta, -50, 50, 5000, &__return_0);
-    create_function_field_2D(&boundary_func, -50, 50, 5000, objective_func);
+    FObj alpha, beta, boundary_func;
+
+    // Parse the equations
+    // TODO: When it is supported, replace alpha and beta with constant objects
+    // TODO: Also, just use an assert here if that works out fine. Will ignore for now
+    int status;
+    status = parse_equ_string(&alpha, "1", 0, NULL);
+    status = parse_equ_string(&beta, "0", 0, NULL);
+    status = parse_equ_string(&boundary_func, equ_str, var_list_count, var_list);
 
     bc_def.alpha = alpha;
     bc_def.beta = beta;
@@ -292,17 +291,22 @@ struct Sec_BC_Def create_bc_dirichlet(const char* region_name, double (*objectiv
 
 }
 
-struct Sec_BC_Def create_bc_neumann(const char* region_name, double (*normal_gradient) (double, double)) {
+struct Sec_BC_Def create_bc_neumann(const char* region_name, char* equ_str, int var_list_count, char** var_list) {
     struct Sec_BC_Def bc_def;
 
     bc_def.bc_type = SEC_BC_NEUMANN;
     strcpy(bc_def.region_name, region_name);
 
     // Create the Function Objects
-    FObj_2D alpha, beta, boundary_func;
-    create_function_field_2D(&alpha, -50, 50, 5000, &__return_0);
-    create_function_field_2D(&beta, -50, 50, 5000, &__return_1);
-    create_function_field_2D(&boundary_func, -50, 50, 5000, normal_gradient);
+    FObj alpha, beta, boundary_func;
+
+    // Parse the equations
+    // TODO: When it is supported, replace alpha and beta with constant objects
+    // TODO: Also, just use an assert here if that works out fine. Will ignore for now
+    int status;
+    status = parse_equ_string(&alpha, "0", 0, NULL);
+    status = parse_equ_string(&beta, "1", 0, NULL);
+    status = parse_equ_string(&boundary_func, equ_str, var_list_count, var_list);
 
     bc_def.alpha = alpha;
     bc_def.beta = beta;
@@ -312,17 +316,26 @@ struct Sec_BC_Def create_bc_neumann(const char* region_name, double (*normal_gra
 
 }
 
-struct Sec_BC_Def create_bc_robin(const char* region_name, double (*alpha_func) (double, double), double (*beta_func) (double, double), double (*normal_gradient) (double, double)) {
+// TODO: Definitely need to get those move semantics, this func sig is about to be painful.
+struct Sec_BC_Def create_bc_robin(const char* region_name, 
+        char* alpha_equ_str, int alpha_var_list_count, char** alpha_var_list,
+        char* beta_equ_str, int beta_var_list_count, char** beta_var_list,
+        char* gradient_equ_str, int gradient_var_list_count, char** gradient_var_list) {
     struct Sec_BC_Def bc_def;
 
     bc_def.bc_type = SEC_BC_ROBIN;
     strcpy(bc_def.region_name, region_name);
 
     // Create the Function Objects
-    FObj_2D alpha, beta, boundary_func;
-    create_function_field_2D(&alpha, -50, 50, 5000, alpha_func);
-    create_function_field_2D(&beta, -50, 50, 5000, beta_func);
-    create_function_field_2D(&boundary_func, -50, 50, 5000, normal_gradient);
+    FObj alpha, beta, boundary_func;
+
+    // Parse the equations
+    // TODO: When it is supported, replace alpha and beta with constant objects
+    // TODO: Also, just use an assert here if that works out fine. Will ignore for now
+    int status;
+    status = parse_equ_string(&alpha, alpha_equ_str, alpha_var_list_count, alpha_var_list);
+    status = parse_equ_string(&beta, beta_equ_str, beta_var_list_count, beta_var_list);
+    status = parse_equ_string(&boundary_func, gradient_equ_str, gradient_var_list_count, gradient_var_list);
 
     bc_def.alpha = alpha;
     bc_def.beta = beta;
@@ -358,9 +371,9 @@ void free_mesh_region_object(struct Sec_Mesh_Region* r) {
 
 void free_bc_def(struct Sec_BC_Def* bc_def) {
     // Free all of the associated function objects
-    free_function_field_2D(&bc_def->alpha);
-    free_function_field_2D(&bc_def->beta);
-    free_function_field_2D(&bc_def->boundary_func);
+    bc_def->alpha.free(&bc_def->alpha);
+    bc_def->beta.free(&bc_def->beta);
+    bc_def->boundary_func.free(&bc_def->boundary_func);
 
 }
 

@@ -37,14 +37,14 @@ struct Sec_Internal_Poisson_Integrand_K_ij_Params {
 
 struct Sec_Internal_Poisson_Integrand_F_i_Params {
     const struct Sec_Element* element;
-    const FObj_2D* driving_func;
+    const FObj* driving_func;
     const int i;
 
 };
 
 struct Sec_Internal_Poisson_Integrand_Boundary_K_ij_Params {
     const struct Sec_Element* element;
-    const FObj_2D *alpha, *beta;
+    const FObj *alpha, *beta;
     const int i;
     const int j;
 
@@ -52,8 +52,8 @@ struct Sec_Internal_Poisson_Integrand_Boundary_K_ij_Params {
 
 struct Sec_Internal_Poisson_Integrand_Boundary_F_i_Params {
     const struct Sec_Element* element;
-    const FObj_2D* beta;
-    const FObj_2D* gradient_normal;
+    const FObj* beta;
+    const FObj* gradient_normal;
     const int i;
 
 };
@@ -109,7 +109,12 @@ static double integrand_F_i(const double x1, const double x2, const void* integr
     double x1_phy = e->x_iso(e, x1, x2);
     double x2_phy = e->y_iso(e, x1, x2);
 
-    f_eval_2D(p->driving_func, x1_phy, x2_phy, &f_value);
+    FObj_Pair var_list[2] = {
+        {"x1", x1_phy},
+        {"x2", x2_phy}
+    };
+
+    p->driving_func->eval(p->driving_func, 2, var_list, &f_value);
 
     result = Ni*f_value;
 
@@ -130,8 +135,13 @@ static double integrand_boundary_K_ij(const double x1, const void* integrand_par
     double y_phy = e->y_iso(e, x1);
 
     double alpha_value, beta_value;
-    f_eval_2D(p->alpha, x_phy, y_phy, &alpha_value);
-    f_eval_2D(p->beta, x_phy, y_phy, &beta_value);
+    FObj_Pair var_list[2] = {
+        {"x1", x_phy},
+        {"x2", y_phy}
+    };
+
+    p->alpha->eval(p->alpha, 2, var_list, &alpha_value);
+    p->beta->eval(p->beta, 2, var_list, &beta_value);
 
     double Ni = e->shape_func[p->i](x1);
     double Nj = e->shape_func[p->j](x1);
@@ -155,8 +165,13 @@ static double integrand_boundary_F_i(const double x1, const void* integrand_para
     double y_phy = e->y_iso(e, x1);
 
     double beta_value, grad_value;
-    f_eval_2D(p->beta, x_phy, y_phy, &beta_value);
-    f_eval_2D(p->gradient_normal, x_phy, y_phy, &grad_value);
+    FObj_Pair var_list[2] = {
+        {"x1", x_phy},
+        {"x2", y_phy}
+    };
+
+    p->gradient_normal->eval(p->gradient_normal, 2, var_list, &grad_value);
+    p->beta->eval(p->beta, 2, var_list, &beta_value);
 
     double Ni = e->shape_func[p->i](x1);
 
@@ -197,7 +212,7 @@ void Poisson_K_ij(const struct Sec_Element* element, gsl_matrix* local_matrix, e
 
 }
 
-void Poisson_F_i(const struct Sec_Element* element, const FObj_2D* driving_func, gsl_vector* local_vector, enum Sec_Integration_Order ord) {
+void Poisson_F_i(const struct Sec_Element* element, const FObj* driving_func, gsl_vector* local_vector, enum Sec_Integration_Order ord) {
     // The flat array of elements will be copied into the local gsl_matrix's data field. 
     // Is more efficient to returning another matrix
     // Fixed array here - upper limit set to 70, 64 (upper limit - number of nodes for order 3 quad element plus 6)
@@ -219,7 +234,7 @@ void Poisson_F_i(const struct Sec_Element* element, const FObj_2D* driving_func,
 
 }
 
-void Poisson_K_ij_boundary(const struct Sec_Element* element, const FObj_2D* alpha, const FObj_2D* beta, gsl_matrix* local_matrix, enum Sec_Integration_Order ord) {
+void Poisson_K_ij_boundary(const struct Sec_Element* element, const FObj* alpha, const FObj* beta, gsl_matrix* local_matrix, enum Sec_Integration_Order ord) {
     // The flat array of elements will be copied into the local gsl_matrix's data field. 
     // Is more efficient to returning another matrix
     // Fixed array here - upper limit set to 70, 64 (upper limit - number of nodes for order 3 quad element plus 6)
@@ -245,7 +260,7 @@ void Poisson_K_ij_boundary(const struct Sec_Element* element, const FObj_2D* alp
 
 }
 
-void Poisson_F_i_boundary(const struct Sec_Element* element, const FObj_2D* gradient_normal, const FObj_2D* beta, gsl_vector* local_vector, enum Sec_Integration_Order ord) {
+void Poisson_F_i_boundary(const struct Sec_Element* element, const FObj* gradient_normal, const FObj* beta, gsl_vector* local_vector, enum Sec_Integration_Order ord) {
     double vector_flat[FLAT_ARRAY_STORAGE] = {0};
 
     for (int i = 0; i < element->num_of_nodes; i++) {
@@ -514,7 +529,12 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
 
         // Evaluate the boundary condition at the node coordinates
         double essential_value;
-        f_eval_2D(&bc_def.boundary_func, nde.x, nde.y, &essential_value);
+        FObj_Pair var_list[2] = {
+            {"x1", nde.x},
+            {"x2", nde.y}
+        };
+
+        bc_def.boundary_func.eval(&bc_def.boundary_func, 2, var_list, &essential_value);
 
         // With this value, perform the substituions
         // Remember, before zeroing out the i-th row and column, first subtract the i-th member of the right side by the known value times the corresponding coefficient in the i-th column of the left side.

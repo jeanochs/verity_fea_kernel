@@ -151,8 +151,8 @@ enum Sec_BC_Type {
 struct Sec_BC_Def {
     enum Sec_BC_Type bc_type;
     char region_name[127];
-    FObj_2D alpha, beta;
-    FObj_2D boundary_func;
+    FObj alpha, beta;
+    FObj boundary_func;
 };
 
 
@@ -160,7 +160,7 @@ struct Sec_BC_Def {
  *
  */
 struct Sec_Poisson_Setup {
-    FObj_2D driving_func;
+    FObj driving_func;
     size_t num_bcs;
     struct Sec_BC_Def* bc_list;
 
@@ -181,9 +181,12 @@ int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struc
 int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FILE* output_stream);
 
 // Boundary Condition Creation Routines
-struct Sec_BC_Def create_bc_dirichlet(const char* region_name, double (*objective_func) (double, double));
-struct Sec_BC_Def create_bc_neumann(const char* region_name, double (*normal_gradient) (double, double));
-struct Sec_BC_Def create_bc_robin(const char* region_name, double (*alpha_func) (double, double), double (*beta_func) (double, double), double (*normal_gradient) (double, double));
+struct Sec_BC_Def create_bc_dirichlet(const char* region_name, char* equ_str, int var_list_count, char** var_list);
+struct Sec_BC_Def create_bc_neumann(const char* region_name, char* equ_str, int var_list_count, char** var_list);
+struct Sec_BC_Def create_bc_robin(const char* region_name, 
+        char* alpha_equ_str, int alpha_var_list_count, char** alpha_var_list,
+        char* beta_equ_str, int beta_var_list_count, char** beta_var_list,
+        char* gradient_equ_str, int gradient_var_list_count, char** gradient_var_list);
 
 // Solver Routines Section
 /* Section 1: The Poisson Equation
