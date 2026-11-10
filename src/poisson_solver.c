@@ -110,8 +110,8 @@ static double integrand_F_i(const double x1, const double x2, const void* integr
     double x2_phy = e->y_iso(e, x1, x2);
 
     FObj_Pair var_list[2] = {
-        {"x1", x1_phy},
-        {"x2", x2_phy}
+        {"x", x1_phy},
+        {"y", x2_phy}
     };
 
     p->driving_func->eval(p->driving_func, 2, var_list, &f_value);
@@ -136,8 +136,8 @@ static double integrand_boundary_K_ij(const double x1, const void* integrand_par
 
     double alpha_value, beta_value;
     FObj_Pair var_list[2] = {
-        {"x1", x_phy},
-        {"x2", y_phy}
+        {"x", x_phy},
+        {"y", y_phy}
     };
 
     p->alpha->eval(p->alpha, 2, var_list, &alpha_value);
@@ -166,8 +166,8 @@ static double integrand_boundary_F_i(const double x1, const void* integrand_para
 
     double beta_value, grad_value;
     FObj_Pair var_list[2] = {
-        {"x1", x_phy},
-        {"x2", y_phy}
+        {"x", x_phy},
+        {"y", y_phy}
     };
 
     p->gradient_normal->eval(p->gradient_normal, 2, var_list, &grad_value);
@@ -530,8 +530,8 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
         // Evaluate the boundary condition at the node coordinates
         double essential_value;
         FObj_Pair var_list[2] = {
-            {"x1", nde.x},
-            {"x2", nde.y}
+            {"x", nde.x},
+            {"y", nde.y}
         };
 
         bc_def.boundary_func.eval(&bc_def.boundary_func, 2, var_list, &essential_value);
