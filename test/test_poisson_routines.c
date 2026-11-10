@@ -37,39 +37,32 @@ struct Sec_Element* obj_ele = NULL;
 struct Sec_Element* obj_ele_bound = NULL;
 struct Sec_Element* obj_ele_lin = NULL;
 struct Sec_Element* obj_ele_bound_lin = NULL;
-FObj_2D* obj_func = NULL;
-FObj_2D* bound_func = NULL;
-FObj_2D* alpha_func = NULL;
-FObj_2D* beta_func = NULL;
-
-double obj_func_ptr(double x, double y) {
-    return pow(sin((x + y)), 2);
-}
-
-double bound_func_ptr(double x, double y) {
-    return x*x;
-}
-
-double return_num_2(double x, double y) {
-    return 2;
-}
-
-double return_num_1(double x, double y) {
-    return 1;
-}
+FObj* obj_func = NULL;
+FObj* bound_func = NULL;
+FObj* alpha_func = NULL;
+FObj* beta_func = NULL;
 
 // Alpha and beta functions used specifically for the creation of the function objects for the second coarse mesh test
-double alpha_func_robin(double x, double y) {
-    return 2*(x + y);
-}
-
-double beta_func_robin(double x, double y) {
-    return 4*x + 3*y;
-}
-
+char* alpha_func_expr = "2*(x + y)";
+char* beta_func_expr = "4*x + 3*y";
 
 // Method of Manufactured Solutions: Function Definition Section
 // This section defines the functions that will be passed into Verity's various functions to allow for the solution to this problem
+// Given that they are equation strings, I will organize them into static arrays
+char* ms_1_array[3] = {
+    "sin(3.14159265*x)*sin(3.14159265*y)", // Main Solution Field
+    "3.14159265*sin(3.14159265*x)*cos(3.14159265*y)", // Gradient Function, Top Side
+    "2*(3.14159265^2)*sin(3.14159265*x)*sin(3.14159265*y)" // Driving Function 
+};
+
+// Robin condition specifically for the first manufactured solution
+// TODO: Whenever the Function Object is able to compose other objecs from previously instatiated objects, be sure to change this long expression
+char* ms_1_robin_bottom = "\
+(2*(x + y)) * sin(3.14159265*x)*sin(3.14159265*y) \
++ (4*x + 3*y) * -3.14159265*sin(3.14159265*x)*cos(3.14159265*y)";
+
+char* global_var_list[2] = {"x", "y"};
+
 double main_sol_field(double x, double y) {
     double t1 = sin(PI*x);
     double t2 = sin(PI*y);
@@ -94,17 +87,6 @@ double gradient_func_bottom_region_field(double x, double y) {
 
 }
 
-// Boundary function for the Robin condition
-double robin_boundary_func(double x, double y) {
-    double t1 = alpha_func_robin(x, y);
-    double t2 = main_sol_field(x, y);
-    double t3 = beta_func_robin(x, y);
-    double t4 = gradient_func_bottom_region_field(x, y);
-
-    return t1*t2 + t3*t4;
-
-}
-    
 
 double driving_func_field(double x, double y) {
     double t1 = 2*(PI*PI);
@@ -171,10 +153,10 @@ void create_test_elements() {
 }
 
 void create_func_objs() {
-    FObj_2D* tmp1 = malloc(sizeof(FObj_2D));
-    FObj_2D* tmp2 = malloc(sizeof(FObj_2D));
-    FObj_2D* tmp3 = malloc(sizeof(FObj_2D));
-    FObj_2D* tmp4 = malloc(sizeof(FObj_2D));
+    FObj* tmp1 = malloc(sizeof(FObj));
+    FObj* tmp2 = malloc(sizeof(FObj));
+    FObj* tmp3 = malloc(sizeof(FObj));
+    FObj* tmp4 = malloc(sizeof(FObj));
 
     if (!tmp1 || !tmp2 || !tmp3 || !tmp4) return;
 
@@ -184,10 +166,12 @@ void create_func_objs() {
     beta_func = tmp4;
 
     // Setup the function objects
-    create_function_field_2D(obj_func, 0, 7, 5000, obj_func_ptr);
-    create_function_field_2D(bound_func, -10, 10, 1000, bound_func_ptr);
-    create_function_field_2D(alpha_func, -10, 10, 1000, return_num_2);
-    create_function_field_2D(beta_func, -10, 10, 1000, return_num_1);
+    char* var_list_1[1] = {"x"};
+    char* var_list_2[2] = {"x", "y"};
+    parse_equ_string(obj_func, "(sin(x + y))^2", 2, var_list_2); 
+    parse_equ_string(bound_func, "x^2", 1, var_list_1); 
+    parse_equ_string(alpha_func, "2", 0, NULL); 
+    parse_equ_string(beta_func, "1", 0, NULL); 
 
 }
 
@@ -400,16 +384,16 @@ START_TEST(full_poisson_solve_coarse_1) { // This test only uses Neumann and Dir
 
 
     // Now, set up the boundary conditions
-    struct Sec_BC_Def top_bc = create_bc_neumann("top", &gradient_func_top_region_field);
-    struct Sec_BC_Def bottom_bc = create_bc_dirichlet("bottom", &main_sol_field);
-    struct Sec_BC_Def right_bc = create_bc_dirichlet("right", &main_sol_field);
-    struct Sec_BC_Def left_bc = create_bc_dirichlet("left", &main_sol_field);
+    struct Sec_BC_Def top_bc = create_bc_neumann("top", ms_1_array[1], 2, global_var_list);
+    struct Sec_BC_Def bottom_bc = create_bc_dirichlet("bottom", ms_1_array[0], 2, global_var_list);
+    struct Sec_BC_Def right_bc = create_bc_dirichlet("right", ms_1_array[0], 2, global_var_list);
+    struct Sec_BC_Def left_bc = create_bc_dirichlet("left", ms_1_array[0], 2, global_var_list);
 
     struct Sec_BC_Def bc_listing[4] = {top_bc, bottom_bc, right_bc, left_bc};
 
     // Allocate the Poisson Setup
-    FObj_2D driving_func;
-    create_function_field_2D(&driving_func, -5, 5, 5000, driving_func_field);
+    FObj driving_func;
+    parse_equ_string(&driving_func, ms_1_array[2], 2, global_var_list);
     struct Sec_Poisson_Setup setup_params = {driving_func, 4, bc_listing};
 
     // Allocate the solution vector
@@ -433,7 +417,7 @@ START_TEST(full_poisson_solve_coarse_1) { // This test only uses Neumann and Dir
     }
 
     // Free up the driving function object
-    free_function_field_2D(&driving_func);
+    driving_func.free(&driving_func);
 
     // Free up the mesh and mesh region objects
     free_mesh_object(&m_coarse);
@@ -471,16 +455,19 @@ START_TEST(full_poisson_solve_coarse_2) { // This test uses all three boundary c
 
 
     // Now, set up the boundary conditions
-    struct Sec_BC_Def top_bc = create_bc_neumann("top", &gradient_func_top_region_field);
-    struct Sec_BC_Def bottom_bc = create_bc_robin("bottom", &alpha_func_robin, &beta_func_robin, &robin_boundary_func);
-    struct Sec_BC_Def right_bc = create_bc_dirichlet("right", &main_sol_field);
-    struct Sec_BC_Def left_bc = create_bc_dirichlet("left", &main_sol_field);
+    struct Sec_BC_Def top_bc = create_bc_neumann("top", ms_1_array[1], 2, global_var_list);
+    struct Sec_BC_Def bottom_bc = create_bc_robin("bottom", 
+            alpha_func_expr, 2, global_var_list,
+            beta_func_expr, 2, global_var_list,
+            ms_1_robin_bottom, 2, global_var_list);
+    struct Sec_BC_Def right_bc = create_bc_dirichlet("right", ms_1_array[0], 2, global_var_list);
+    struct Sec_BC_Def left_bc = create_bc_dirichlet("left", ms_1_array[0], 2, global_var_list);
 
     struct Sec_BC_Def bc_listing[4] = {top_bc, bottom_bc, right_bc, left_bc};
 
     // Allocate the Poisson Setup
-    FObj_2D driving_func;
-    create_function_field_2D(&driving_func, -5, 5, 5000, driving_func_field);
+    FObj driving_func;
+    parse_equ_string(&driving_func, ms_1_array[2], 2, global_var_list);
     struct Sec_Poisson_Setup setup_params = {driving_func, 4, bc_listing};
 
     // Allocate the solution vector
@@ -504,7 +491,7 @@ START_TEST(full_poisson_solve_coarse_2) { // This test uses all three boundary c
     }
 
     // Free up the driving function object
-    free_function_field_2D(&driving_func);
+    driving_func.free(&driving_func);
 
     // Free up the mesh and mesh region objects
     free_mesh_object(&m_coarse);
@@ -596,10 +583,10 @@ int main() {
     obj_ele_bound = NULL;
 
     // Free the underlying object first, then the pointer space next
-    free_function_field_2D(bound_func);
-    free_function_field_2D(alpha_func);
-    free_function_field_2D(beta_func);
-    free_function_field_2D(obj_func);
+    bound_func->free(bound_func);
+    alpha_func->free(alpha_func);
+    beta_func->free(beta_func);
+    obj_func->free(obj_func);
     free(obj_func);
     free(bound_func);
     free(alpha_func);
