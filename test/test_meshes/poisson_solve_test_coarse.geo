@@ -25,11 +25,11 @@ Physical Curve("right", 8) = {2};
 //+
 Physical Curve("bottom", 9) = {1};
 //+
-Physical Point("bottom", 10) = {1, 2};
+//Physical Point("bottom", 10) = {1, 2};
 //+
-Physical Point("left", 11) = {4};
+Physical Point("left", 11) = {1, 4};
 //+
-Physical Point("right", 12) = {3};
+Physical Point("right", 12) = {2, 3};
 
 // Mesh Options
 Mesh 2;
