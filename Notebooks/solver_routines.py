@@ -245,6 +245,12 @@ class Poisson_Solver:
                         conn_list = self.mesh_obj.get_ele_conn(ele_bound_id)
 
                         F_bound = Poisson_Solver.F_i_boundary_local(bound_ele, bc_def.func_obj, bc_def.beta_func, self.order)
+
+                        if introspection:
+                            print(f"Boundary Element {ele_bound_id}, Neumann")
+                            print(F_bound)
+                            print()
+
                         for i in range(len(bound_ele.nodes)): 
                             F_global[conn_list[i], 0] += F_bound[i, 0]
                     
@@ -257,6 +263,12 @@ class Poisson_Solver:
                         F_bound = Poisson_Solver.F_i_boundary_local(bound_ele, bc_def.func_obj, bc_def.beta_func, self.order)
                         K_bound = Poisson_Solver.K_ij_boundary_local(bound_ele, bc_def.alpha_func, bc_def.beta_func, self.order)
 
+                        if introspection:
+                            print(f"Boundary Element {ele_bound_id}, Robin")
+                            print(K_bound)
+                            print(F_bound)
+                            print()
+
                         for j in range(len(bound_ele.nodes)):
                             F_global[conn_list[j], 0] += F_bound[j, 0]
                             for k in range(len(bound_ele.nodes)):
@@ -264,7 +276,13 @@ class Poisson_Solver:
                     
                 case _:
                     raise Exception("Completely unknown BC type.")
-        
+       
+        if introspection:
+            print("Before application of Dirichlet BCs, after application of Robin and Neumann BCs")
+            print(K_global)
+            print(F_global)
+            print()
+
         # Dirichlet BC Section
         # First, iterate and apply the Dirichlet BCs
         for bc_def in dirichlet_region_list:
@@ -272,6 +290,11 @@ class Poisson_Solver:
             for node_id in self.mesh_obj.boundary_nodes[bc_def.region_name]:
                 node_coor = self.mesh_obj.get_node_coor_by_index(node_id)
                 essential_value = bc_def.func_obj(node_coor[0], node_coor[1])
+
+                if introspection:
+                    print(f"Node {node_id}, Dirichlet")
+                    print(f"Node coordinate {node_coor}: Calculated Boundary Value: {essential_value}")
+                    print()
 
                 # Get the i-th (i = node_id) column from the global matrix, multiply it by the Dirichlet value, then subtract this vector from the global constant matrix
                 known_contrib = (K_global[:, node_id]*essential_value).reshape(-1, 1)
