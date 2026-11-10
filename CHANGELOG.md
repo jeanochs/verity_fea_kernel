@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Changed the local element assembly functions and the main Poisson solver routine function to be able to take the integration order from the user.
 - Remove the initial redundant `Sec_Element` argument from all shape function and shape function derivative/gradient functions
 - Updated multiple functions to now take `const` objects and values
+- Boundary conditions function signatures changed since boundary conditions now take the new FObj object.
 
 
 ### Removed
