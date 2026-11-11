@@ -141,6 +141,26 @@ struct Sec_Mesh_Region {
 
 };
 
+// Solution Data Structs
+typedef double*** Transient_Vector_Array;
+struct Sec_Solution_Data {
+    int num_comp;
+    size_t num_values;
+    char field_name[60];
+    Transient_Vector_Array data; // Indexing data[time_step][value_index][comp_index]
+
+};
+
+struct Sec_Solution_Fields {
+    size_t num_ele_f, num_nodal_f, num_ele_nodal_f;
+    size_t num_time_steps;
+    double time_step_size;
+    struct Sec_Solution_Data* nodal_fields;
+    struct Sec_Solution_Data* elemental_fields;
+    struct Sec_Solution_Data* elemental_nodal_fields;
+
+};
+
 // Boundary Condition Struct
 enum Sec_BC_Type {
     SEC_BC_DIRICHLET,
