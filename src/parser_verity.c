@@ -29,7 +29,7 @@ struct Sec_Internal_Mesh_Region_Holder {
     int* entity_id_list;
 };
 
-char* version_string = "version: 1";
+int version_num = 1;
 
 // Node Count by Element
 // The arrays give the node counts (vertex, boundary, face, volume), indexed by the Element Type enums
@@ -50,12 +50,21 @@ size_t node_count_by_element[][4] = {
 };
 
 
+
+int read_verity_file(FILE* output_file, struct Sec_Mesh* m, struct Sec_Mesh_Region* r, struct Sec_Solution_Fields* s) {
+
+    return 0;
+
+}
+
+
 int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, const struct Sec_Solution_Fields* s) {
     // First write out the header
     fprintf(output_file, ">>> Header\n");
-    fprintf(output_file, "%s\n", version_string);
-    fprintf(output_file, "%d\n", s->num_time_steps);
-    fprintf(output_file, "%d\n", m->dimension);
+    fprintf(output_file, "output_version: %d\n", version_num);
+    fprintf(output_file, "time_steps: %d\n", s->num_time_steps); // Shoudl all be the same time step
+    fprintf(output_file, "dim: %d\n", m->dimension);
+    fprintf(output_file, "mesh_only: %d", s == NULL);
     fprintf(output_file, ">>> End\n");
 
     // Now, write out the mesh data
@@ -287,7 +296,8 @@ int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_
 
                 // Print out the solution values now
                 for (int value_comp = 0; value_comp < field.num_comp; value_comp++) {
-                    double v = field.data[ts][value_idx][value_comp];
+                    double v;
+                    return_solution_data_value(&field, &v, ts, value_idx, value_comp);
                     fprintf(output_file, "%.17g", v);
                 }
                 fprintf(output_file, "\n");
@@ -309,7 +319,8 @@ int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_
 
                 // Print out the solution values now
                 for (int value_comp = 0; value_comp < field.num_comp; value_comp++) {
-                    double v = field.data[ts][value_idx][value_comp];
+                    double v;
+                    return_solution_data_value(&field, &v, ts, value_idx, value_comp);
                     fprintf(output_file, "%.17g", v);
                 }
                 fprintf(output_file, "\n");
@@ -337,7 +348,8 @@ int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_
 
                 // Print out the solution values now
                 for (int value_comp = 0; value_comp < field.num_comp*num_nodes; value_comp++) {
-                    double v = field.data[ts][value_idx][value_comp];
+                    double v;
+                    return_solution_data_value(&field, &v, ts, value_idx, value_comp);
                     fprintf(output_file, "%.17g", v);
                 }
                 fprintf(output_file, "\n");
@@ -360,3 +372,6 @@ int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_
 
     return 0;
 }
+
+
+

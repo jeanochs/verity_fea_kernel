@@ -934,3 +934,101 @@ int output_verity_file(const char* output_filename, const struct Sec_Mesh* m, co
 
 }
 
+int add_solution_data_to_fields(const struct Sec_Solution_Data data, struct Sec_Solution_Fields* fields, enum Sec_Solution_Add_Type f_type) { 
+    // First set the pointers to check depending on the field type
+    size_t* field_count;
+    struct Sec_Solution_Data** field_data;
+
+    switch (f_type) {
+        case SEC_ADD_NODAL_F:
+            field_count = &fields->num_nodal_f;
+            field_data = &fields->nodal_fields;
+            break;
+        case SEC_ADD_ELE_F:
+            field_count = &fields->num_ele_f;
+            field_data = &fields->elemental_fields;
+            break;
+        case SEC_ADD_ELE_NODAL_F:
+            field_count = &fields->num_ele_nodal_f;
+            field_data = &fields->elemental_nodal_fields;
+            break;
+    }
+
+    // Now, perform the (re)allocation based upon the number given
+    if (*field_count == 0) {
+        // Allocate.
+        *field_count += 1;
+        struct Sec_Solution_Data* tmp = malloc(*field_count*sizeof(struct Sec_Solution_Data));
+        if (!tmp) return 1;
+
+        *field_data = tmp;
+
+        // Add the data
+        *field_data[*field_count - 1] = data;
+    }
+
+    else {
+        // Reallocate.
+        *field_count += 1;
+        struct Sec_Solution_Data* tmp = realloc(*field_data, *field_count*sizeof(struct Sec_Solution_Data));
+        if (!tmp) return 1;
+
+        *field_data = tmp;
+
+        // Add the data
+        *field_data[*field_count - 1] = data;
+    }
+
+    return 0;
+
+}
+
+int populate_solution_data(struct Sec_Solution_Data* data, char* field_name, double time_step_size, size_t num_time_steps, size_t num_values, size_t num_comp) {
+    // Array size
+    size_t flat_array_size = num_time_steps*num_values*num_comp;
+    data->num_time_steps = num_time_steps;
+    data->num_comp = num_comp;
+    data->num_values = num_values;
+
+    strcpy(data->field_name, field_name);
+    data->time_step_size = time_step_size;
+
+    // Allocating the array
+    Transient_Vector_Array tmp = malloc(flat_array_size*sizeof(Transient_Vector_Array));
+    if (!tmp) return 1;
+
+    data->data = tmp;
+
+    return 0;
+
+}
+
+void free_solution_data(struct Sec_Solution_Data* d) {
+    free(d->data);
+
+}
+
+void free_solution_field_full(struct Sec_Solution_Fields* f) {
+    // Free individual data fields
+    for (int i = 0; i < f->num_nodal_f; i++) {
+        free_solution_data(&f->nodal_fields[i]);
+    }
+    for (int i = 0; i < f->num_ele_f; i++) {
+        free_solution_data(&f->elemental_fields[i]);
+    }
+    for (int i = 0; i < f->num_ele_nodal_f; i++) {
+        free_solution_data(&f->elemental_nodal_fields[i]);
+    }
+
+    // Now, free the storage blocks
+    free(f->nodal_fields);
+    free(f->elemental_fields);
+    free(f->elemental_nodal_fields);
+
+}
+
+
+
+
+
+
