@@ -17,6 +17,7 @@ FUNC_OBJ_LIB = -lfuncobj
 LIB_OUTPUT = $(BUILD_DIR)/libverity.a
 
 SOURCE = src/base_routines.c \
+		 src/parser_verity.c \
 		 src/parser_gmsh.c \
 		 src/poisson_solver.c
 SOURCE_DEP = src/element_kernel_gen.c \
