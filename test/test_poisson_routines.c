@@ -375,11 +375,14 @@ END_TEST
 START_TEST(full_poisson_solve_coarse_1) { // This test only uses Neumann and Dirichlet conditions
     struct Sec_Mesh m_coarse;
     struct Sec_Mesh_Region r_coarse;
+    struct Sec_Solution_Fields sol_data_coarse;
+    memset(&sol_data_coarse, 0, sizeof(struct Sec_Solution_Fields));
 
     // First, load the mesh
     FILE* mesh_file = fopen("test_meshes/poisson_solve_test_coarse.msh", "r");
     FILE* output_file = fopen("solution_vector_file_1.txt", "w");
     if (!mesh_file) ck_abort_msg("Couldn't open mesh file. Please check.");
+    if (!output_file) ck_abort_msg("Couldn't open output file. Please check.");
     parse_msh4(mesh_file, "poisson_solve_coarse", &m_coarse, &r_coarse);
 
 
@@ -396,15 +399,12 @@ START_TEST(full_poisson_solve_coarse_1) { // This test only uses Neumann and Dir
     parse_equ_string(&driving_func, ms_1_array[2], 2, global_var_list);
     struct Sec_Poisson_Setup setup_params = {driving_func, 4, bc_listing};
 
-    // Allocate the solution vector
-    gsl_vector* sol_vector = gsl_vector_alloc(m_coarse.num_nodes);
-
     // Solve!
-    solve_poisson_2d(&m_coarse, &r_coarse, INT_ORDER_DEF, &setup_params, sol_vector);
+    solve_poisson_2d(&m_coarse, &r_coarse, INT_ORDER_DEF, &setup_params, &sol_data_coarse);
 
     // Copy the array into a solution array to compare
     double answer_array[25];
-    memcpy(answer_array, sol_vector->data, 25*sizeof(double));
+    memcpy(answer_array, sol_data_coarse.nodal_fields[0].data, 25*sizeof(double));
 
     // Free up the boundary condition definitions
     for (int i = 0; i < 4; i++) {
@@ -423,8 +423,8 @@ START_TEST(full_poisson_solve_coarse_1) { // This test only uses Neumann and Dir
     free_mesh_object(&m_coarse);
     free_mesh_region_object(&r_coarse);
 
-    // Free up the solution vector
-    gsl_vector_free(sol_vector);
+    // Free up the solution data struct
+    free_solution_field_full(&sol_data_coarse);
 
     // Close all file descriptors
     fclose(mesh_file);
@@ -446,11 +446,14 @@ END_TEST
 START_TEST(full_poisson_solve_coarse_2) { // This test uses all three boundary conditions
     struct Sec_Mesh m_coarse;
     struct Sec_Mesh_Region r_coarse;
+    struct Sec_Solution_Fields sol_data_coarse;
+    memset(&sol_data_coarse, 0, sizeof(struct Sec_Solution_Fields));
 
     // First, load the mesh
     FILE* mesh_file = fopen("test_meshes/poisson_solve_test_coarse.msh", "r");
     FILE* output_file = fopen("solution_vector_file_2.txt", "w");
     if (!mesh_file) ck_abort_msg("Couldn't open mesh file. Please check.");
+    if (!output_file) ck_abort_msg("Couldn't open output file. Please check.");
     parse_msh4(mesh_file, "poisson_solve_coarse", &m_coarse, &r_coarse);
 
 
@@ -470,15 +473,12 @@ START_TEST(full_poisson_solve_coarse_2) { // This test uses all three boundary c
     parse_equ_string(&driving_func, ms_1_array[2], 2, global_var_list);
     struct Sec_Poisson_Setup setup_params = {driving_func, 4, bc_listing};
 
-    // Allocate the solution vector
-    gsl_vector* sol_vector = gsl_vector_alloc(m_coarse.num_nodes);
-
     // Solve!
-    solve_poisson_2d(&m_coarse, &r_coarse, INT_ORDER_DEF, &setup_params, sol_vector);
+    solve_poisson_2d(&m_coarse, &r_coarse, INT_ORDER_DEF, &setup_params, &sol_data_coarse);
 
     // Copy the array into a solution array to compare
     double answer_array[25];
-    memcpy(answer_array, sol_vector->data, 25*sizeof(double));
+    memcpy(answer_array, sol_data_coarse.nodal_fields[0].data, 25*sizeof(double));
 
     // Free up the boundary condition definitions
     for (int i = 0; i < 4; i++) {
@@ -497,8 +497,8 @@ START_TEST(full_poisson_solve_coarse_2) { // This test uses all three boundary c
     free_mesh_object(&m_coarse);
     free_mesh_region_object(&r_coarse);
 
-    // Free up the solution vector
-    gsl_vector_free(sol_vector);
+    // Free up the solution data struct
+    free_solution_field_full(&sol_data_coarse);
 
     // Close all file descriptors
     fclose(mesh_file);
