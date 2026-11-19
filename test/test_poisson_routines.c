@@ -380,7 +380,7 @@ START_TEST(full_poisson_solve_coarse_1) { // This test only uses Neumann and Dir
 
     // First, load the mesh
     FILE* mesh_file = fopen("test_meshes/poisson_solve_test_coarse.msh", "r");
-    FILE* output_file = fopen("solution_vector_file_1.txt", "w");
+    FILE* output_file = fopen("solution_coarse_mesh_1.vty", "w");
     if (!mesh_file) ck_abort_msg("Couldn't open mesh file. Please check.");
     if (!output_file) ck_abort_msg("Couldn't open output file. Please check.");
     parse_msh4(mesh_file, "poisson_solve_coarse", &m_coarse, &r_coarse);
@@ -402,6 +402,9 @@ START_TEST(full_poisson_solve_coarse_1) { // This test only uses Neumann and Dir
     // Solve!
     solve_poisson_2d(&m_coarse, &r_coarse, INT_ORDER_DEF, &setup_params, &sol_data_coarse);
 
+    // Write out the output file
+    write_verity_file(output_file, "Poisson Solve: Test 1, Coarse Mesh", &m_coarse, &r_coarse, &sol_data_coarse);
+
     // Copy the array into a solution array to compare
     double answer_array[25];
     memcpy(answer_array, sol_data_coarse.nodal_fields[0].data, 25*sizeof(double));
@@ -409,11 +412,6 @@ START_TEST(full_poisson_solve_coarse_1) { // This test only uses Neumann and Dir
     // Free up the boundary condition definitions
     for (int i = 0; i < 4; i++) {
         free_bc_def(&bc_listing[i]);
-    }
-
-    // Write out
-    for (int i = 0; i < 25; i++) {
-        fprintf(output_file, "%d  %f\n", i + 1, answer_array[i]);
     }
 
     // Free up the driving function object
@@ -451,7 +449,7 @@ START_TEST(full_poisson_solve_coarse_2) { // This test uses all three boundary c
 
     // First, load the mesh
     FILE* mesh_file = fopen("test_meshes/poisson_solve_test_coarse.msh", "r");
-    FILE* output_file = fopen("solution_vector_file_2.txt", "w");
+    FILE* output_file = fopen("solution_coarse_mesh_2.vty", "w");
     if (!mesh_file) ck_abort_msg("Couldn't open mesh file. Please check.");
     if (!output_file) ck_abort_msg("Couldn't open output file. Please check.");
     parse_msh4(mesh_file, "poisson_solve_coarse", &m_coarse, &r_coarse);
@@ -476,6 +474,9 @@ START_TEST(full_poisson_solve_coarse_2) { // This test uses all three boundary c
     // Solve!
     solve_poisson_2d(&m_coarse, &r_coarse, INT_ORDER_DEF, &setup_params, &sol_data_coarse);
 
+    // Write out the output file
+    write_verity_file(output_file, "Poisson Solve: Test 1, Coarse Mesh", &m_coarse, &r_coarse, &sol_data_coarse);
+
     // Copy the array into a solution array to compare
     double answer_array[25];
     memcpy(answer_array, sol_data_coarse.nodal_fields[0].data, 25*sizeof(double));
@@ -483,11 +484,6 @@ START_TEST(full_poisson_solve_coarse_2) { // This test uses all three boundary c
     // Free up the boundary condition definitions
     for (int i = 0; i < 4; i++) {
         free_bc_def(&bc_listing[i]);
-    }
-
-    // Write out
-    for (int i = 0; i < 25; i++) {
-        fprintf(output_file, "%d  %f\n", i + 1, answer_array[i]);
     }
 
     // Free up the driving function object
