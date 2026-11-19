@@ -21,6 +21,18 @@
 
 #include "secondary.h"
 
+
+extern inline int return_solution_data_value(const struct Sec_Solution_Data* d, double* return_val, size_t tstep_idx, size_t value_idx, size_t value_comp_idx);
+
+char* grand_header_string = "\
+#*********************************************\n\
+# The Verity FEA solver output file\n\
+# %s\n\
+# Produced by version [version here]\n\
+#*********************************************\n\n\n\
+";
+
+
 // Scratchpad struct used by the Verity output function.
 // Is simply designed to record a mesh region name, number of IDs, whether it be elements or nodes, and the ID list itself.
 struct Sec_Internal_Mesh_Region_Holder {
@@ -34,7 +46,8 @@ int version_num = 1;
 // Node Count by Element
 // The arrays give the node counts (vertex, boundary, face, volume), indexed by the Element Type enums
 // TODO: This is defined again in the base_routines source file. I need to consolidate this one with the other so the source of truth is in one file.
-size_t node_count_by_element[][4] = {
+// NOTE: Had to add this _dup suffix just to get this to compile with the Gmsh parser. Huge no-no; need to fix this ASAP
+size_t node_count_by_element_dup[][4] = {
     {2, 0, 0, 0},
     {2, 1, 0, 0},
     {2, 2, 0, 0},
@@ -59,41 +72,46 @@ int read_verity_file(FILE* output_file, struct Sec_Mesh* m, struct Sec_Mesh_Regi
 
 
 int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, const struct Sec_Solution_Fields* s) {
-    // First write out the header
+    // Write out the comment header
+    fprintf(output_file, grand_header_string, solver_details);
+
+
+    // Write out the header
     fprintf(output_file, ">>> Header\n");
     fprintf(output_file, "output_version: %d\n", version_num);
     fprintf(output_file, "time_steps: %d\n", s->num_time_steps); // Shoudl all be the same time step
     fprintf(output_file, "dim: %d\n", m->dimension);
-    fprintf(output_file, "mesh_only: %d", s == NULL);
+    fprintf(output_file, "mesh_only: %d\n", s == NULL);
     fprintf(output_file, ">>> End\n");
 
     // Now, write out the mesh data
     // TODO: Note that the Verity output standard allows support for mesh changes over time, but the current function signature (and underlying structures) assume a single mesh. The logic for this will be written later once transient mesh storage is figured out. Until then, mesh data is always in the zero-eth time step
     // Next, write out the mesh block
     size_t total_elements = m->num_bound_ele + m->num_surface_ele + m->num_volume_ele;
-    fprintf(output_file, ">>> Mesh Data:Step 0, Time 0.0\n");
+    fprintf(output_file, ">>> Mesh:0:0.0\n");
     fprintf(output_file, "nodes: %d\n", m->num_nodes);
     fprintf(output_file, "elements: %d\n", total_elements);
     fprintf(output_file, "regions: %d\n", r->num_regions);
 
     // Nodes section
     fprintf(output_file, ">>> Nodes\n");
-    for (struct Sec_Node* n_ptr; n_ptr < n_ptr + m->num_nodes; n_ptr++) {
-        fprintf(output_file, "%d %f %f %f\n", n_ptr->node_id, n_ptr->x, n_ptr->y, n_ptr->z);
+    for (int i = 0; i < m->num_nodes; i++) {
+        struct Sec_Node n_ptr = m->node_list[i];
+        fprintf(output_file, "%d %f %f %f\n", n_ptr.node_id - 1, n_ptr.x, n_ptr.y, n_ptr.z);
     }
     fprintf(output_file, ">>> End\n");
 
     // Elements Section
     fprintf(output_file, ">>> Elements\n");
     for (int i = 0; i < total_elements; i++) {
-        struct Sec_Element* e_ptr = m->element_list;
+        struct Sec_Element e_ptr = m->element_list[i];
         // Print element type, alive status (always alive for now), and element type
         // TODO: Note that when the transisent elements arrive (from above), this also implies that the functionality for mesh adaptiveness will also be here. This is when the alive/dead tag wil be used. For now, it is perpetually 1.
-        fprintf(output_file, "%d 1 %d ", i, e_ptr->type);
+        fprintf(output_file, "%d 1 %d ", i, e_ptr.type);
 
         // Print out the node list
-        for (int i = 0; i < e_ptr->num_of_nodes; i++) {
-            fprintf(output_file, "%d ", e_ptr->node_list[i].node_id);
+        for (int i = 0; i < e_ptr.num_of_nodes; i++) {
+            fprintf(output_file, "%d ", e_ptr.node_list[i].node_id - 1);
         }
 
         // Print newline
@@ -107,7 +125,7 @@ int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_
     // Because my current structures only map node and elements to regions, and not the other way around, I have to recreate the mapping myself
     {
         // Mesh Regions, Elements
-        fprintf(output_file, ">>> Mesh Regions, by Element\n");
+        fprintf(output_file, ">>> Regions_Elements\n");
 
         // Go ahead and just allocate space for 20 scratchpad structs. It can be resized if necessary
         int num_regions_count = 0;
@@ -190,7 +208,7 @@ int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_
     {
         // Nodes are done next.
         // Write out the header first
-        fprintf(output_file, ">>> Mesh Regions, by Node\n");
+        fprintf(output_file, ">>> Regions_Node\n");
 
         // Go ahead and just allocate space for 20 scratchpad structs. It can be resized if necessary
         int num_regions_count = 0;
@@ -220,7 +238,7 @@ int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_
                         return 1;
                     }
                     cont->entity_id_list = tmp;
-                    cont->entity_id_list[*num_entities - 1] = i + 1; // NOTE: Remember that nodes are 1-indexed
+                    cont->entity_id_list[*num_entities - 1] = i; // NOTE: Remember that nodes are 1-indexed, but I am not adding the 1.
                     existing_region = true;
                     break;
                 }
@@ -230,7 +248,7 @@ int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_
             // If it doesn't exist, create a new one behind the last created one
             if (!existing_region) {
                 int* entity_array = malloc(sizeof(int)); // TODO: Add NULL guard
-                entity_array[0] = i + 1; // NOTE: Remember that nodes are 1-indexed
+                entity_array[0] = i; // NOTE: Remember that nodes are 1-indexed, but I am not adding the 1
 
                 // Make the container
                 struct Sec_Internal_Mesh_Region_Holder cont;
@@ -281,7 +299,7 @@ int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_
 
     // As with the mesh, the solution data is given in steps.
     for (int ts = 0; ts < s->num_time_steps; ts++) {
-        fprintf(output_file, ">>> Solution Data: Step %d, Time %.17g\n", ts, ts*s->time_step_size);
+        fprintf(output_file, ">>> Solution:%d:%.17g\n", ts, ts*s->time_step_size);
         
         // Print out the field data now
         // Nodal first
@@ -343,7 +361,7 @@ int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_
                 // The value index in this case corresponds to the element id.
                 // Go ahead and get the type and pull the number of nodes.
                 enum Sec_Element_Type e_type = m->element_list[value_idx].type;
-                int num_nodes = node_count_by_element[e_type][0];
+                int num_nodes = node_count_by_element_dup[e_type][0];
                 fprintf(output_file, "%d ", value_idx);
 
                 // Print out the solution values now
