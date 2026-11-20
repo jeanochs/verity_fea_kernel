@@ -1,4 +1,4 @@
-#/bin/bash
+#!/bin/bash
 
 # This file runs the `element_kernel_gen.py` script that generates the `element_kernel_gen.c` file and moves the file to the `src` directory.
 # First, check where this is running.
@@ -14,12 +14,15 @@ elif [[ $dir_name == "test" ]]; then
     cd ../Notebooks
 fi
 
+# First, check and see if the virtual environment exists. 
+# If not, run the setup script, then continue
+if [[ ! -d "$(pwd)/venv_main" ]]; then
+    echo "Fresh directory, setting up the virtual environment."
+    ./setup.sh
+fi
+
 # The Python file runs within the virtual environment
 source ./venv_main/bin/activate
-
-# TODO: Need some sort of condition for fresh builds to run `pip` first.
-# Right now, it will just run `pip` every time.
-pip install -r requirements_main.txt
 python3 element_kernel_gen.py
 
 # Move the output

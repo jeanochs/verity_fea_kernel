@@ -12,9 +12,10 @@ INCLUDE_PATH = -I./include -I./$(FUNC_OBJ_DIR)/include
 LIB_PATH = -L./$(BUILD_DIR) 
 
 FUNC_OBJ_LIB_PATH = -L./$(FUNC_OBJ_DIR)
-FUNC_OBJ_LIB = -lfuncobj
+FUNC_OBJ_LIB_FLAG = -lfuncobj
 
 LIB_OUTPUT = $(BUILD_DIR)/libverity.a
+FUNC_OBJ_LIB = ./$(FUNC_OBJ_DIR)/libfuncobj.a
 
 SOURCE = src/base_routines.c \
 		 src/parser_verity.c \
@@ -41,17 +42,22 @@ prod: all
 all: lib
 
 # Library build rules
-lib: $(SOURCE_DEP) tests $(LIB_OUTPUT)
+lib: $(FUNC_OBJ_LIB) $(SOURCE_DEP) tests $(LIB_OUTPUT)
 
 # Call the test directory Makefile
 tests:
 	$(MAKE) -C test
 
+# Makes the Function Object static archive
+# This assumes that the submodule is already loaded and ready to go; the Makefile won't handle this job
+$(FUNC_OBJ_LIB):
+	$(MAKE) -C ./$(FUNC_OBJ_DIR) prod
+
 $(LIB_OUTPUT): $(BUILD_OBJ)
 	$(AR) $(AR_FLAGS) $@ $^
 
 ./$(BUILD_DIR)/%.o: ./$(SRC_DIR)/%.c $(SOURCE_DEP)| $(BUILD_DIR)
-	$(CC) $(INCLUDE_PATH) $(FUNC_OBJ_LIB_PATH) $(CC_FLAGS) $< -o $@ $(FUNC_OBJ_LIB)
+	$(CC) $(INCLUDE_PATH) $(FUNC_OBJ_LIB_PATH) $(CC_FLAGS) $< -o $@ $(FUNC_OBJ_LIB_FLAG)
 
 # Ensure that the build directory exists
 $(BUILD_DIR):
