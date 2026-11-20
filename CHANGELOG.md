@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `Sec_Integration_Order` enum. Allows the user to select the integration order for solver routines.
 - Better error handling messages to the parser and Poisson solver routine.
 - Added solver pre-checks (ensuring proper mesh dimension and boundary conditions)
+- Verity output file writer; the core now has an official output format that it will release results for. The current output version is as broad as it can be, supporting temporal mesh and solution changes, and nodal, elemental, and elemental-nodal field values.
 
 ### Fixed
 - Fixed some non-performant `free` function calls in the quadrature loop and the Poisson K_ij integrand function.
@@ -29,8 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove the initial redundant `Sec_Element` argument from all shape function and shape function derivative/gradient functions
 - Updated multiple functions to now take `const` objects and values
 - Boundary conditions function signatures changed since boundary conditions now take the new FObj object.
+- The Poisson solver now requires the Solution Field object to output solutions instead of the bare vector method.
 
 
 ### Removed
 - `init_solver()` and `deinit_solver()` functions; unneeded since the Jacobian inverse calculation is done directly. (Plus, the API was being used wrong regardless.)
 - Some error messages in the parser were removed since they triggered at the wrong times, causing a valid mesh file to be flagged as invalid.
+- `output_verity_file()` since the new, official output functions have been written in.

@@ -18,7 +18,8 @@ TEST_SOURCE_3 = test_poisson_routines.c
 TEST_SOURCE_4 = test_quadrature_routines.c
 
 SOURCE = ../src/base_routines.c \
-		 ../src/parser_gmsh.c
+		 ../src/parser_gmsh.c \
+		 ../src/parser_verity.c
 SOURCE_DEP = ../src/element_kernel_gen.c
 BUILD_OBJ = $(SOURCE:../src/%.c=./$(BUILD_DIR)/%.o)
 

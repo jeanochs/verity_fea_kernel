@@ -282,7 +282,7 @@ void Poisson_F_i_boundary(const struct Sec_Element* element, const FObj* gradien
 
 
 
-int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, enum Sec_Integration_Order ord, const struct Sec_Poisson_Setup* data, gsl_vector* solution_vector) {
+int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, enum Sec_Integration_Order ord, const struct Sec_Poisson_Setup* data, struct Sec_Solution_Fields* sol_data) {
     // Pre-solve checks
     // 1. Check if the mesh is 2D
     if (m->dimension != SEC_DIM_TWO) {
@@ -336,9 +336,10 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
     // Now running the main solver loop.
     // This is where the math starts to happen.
 
-    // Initializing the global matrix and vector
+    // Initializing the global matrix, vector, and solution vector
     gsl_matrix* K_global = gsl_matrix_calloc(m->num_nodes, m->num_nodes);
     gsl_vector* F_global = gsl_vector_calloc(m->num_nodes);
+    gsl_vector* solution_vector = gsl_vector_calloc(m->num_nodes);
 
     // Solver loop begins here
     // Main Domain Loop Here
@@ -562,10 +563,28 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
     gsl_linalg_LU_decomp(K_global, p, &s);
     gsl_linalg_LU_solve(K_global, p, F_global, solution_vector);
 
+    // Populate the field data struct now
+    sol_data->num_time_steps = 1;
+    sol_data->time_step_size = 0;
+
+    // TODO: Write in the NULL guard
+    // This is a static solve, so no time step (0), number of values equals the number of nodes, and the number of value components is 1 (scalar).
+    struct Sec_Solution_Data indiv_data;
+    populate_solution_data(&indiv_data, "test", 0, 1, m->num_nodes, 1);
+
+    // Okay, copy over data into the solution vector
+    memcpy(indiv_data.data, solution_vector->data, sizeof(double)*m->num_nodes);
+
+    // Add to the overall field data
+    // TODO: Write in the NULL guard
+    add_solution_data_to_fields(indiv_data, sol_data, SEC_ADD_NODAL_F);
+
+
     // Free Up global matrix and vector, and the permutation struct
     gsl_permutation_free(p);
     gsl_matrix_free(K_global);
     gsl_vector_free(F_global);
+    gsl_vector_free(solution_vector);
 
 
     // Done.

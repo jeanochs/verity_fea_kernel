@@ -19,10 +19,19 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdbool.h>
 
 #include "secondary.h"
 
 #include "element_kernel_gen.c"
+
+// Scratchpad struct used by the Verity output function.
+// Is simply designed to record a mesh region name, number of IDs, whether it be elements or nodes, and the ID list itself.
+struct Sec_Internal_Mesh_Region_Holder {
+    char region_name[127];
+    int num_of_entities;
+    int* entity_id_list;
+};
 
 // Node Count by Element
 // The arrays give the node counts (vertex, boundary, face, volume), indexed by the Element Type enums
@@ -384,24 +393,24 @@ int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FI
 
     // General Formatting String; this will be returned (or printed)
     char* info_format_string = "\
-Verity: Mesh Info Sheet\n\
-Mesh Name: %s\n\
-Original Mesh Format: %s\n\
-Dimension: %d\n\
-Number of Nodes: %d\n\
-Number of Boundary Elements: %d\n\
-Number of Surface Elements: %d\n\
-Number of Volume Elements: %d\n\
-Mesh Region Listing:\n%s\n\
-List of Nodes: \n%s\n\
-List of Elements: \n\
-\tBoundary Elements: \n%s\n\
-\tSurface Elements: \n%s\n\
-\tVolume Elements: \n%s\n\
-Connectivity Listing: \n%s\n\
-\n\n\
-----------------\n\n\
-";
+                                Verity: Mesh Info Sheet\n\
+                                Mesh Name: %s\n\
+                                Original Mesh Format: %s\n\
+                                Dimension: %d\n\
+                                Number of Nodes: %d\n\
+                                Number of Boundary Elements: %d\n\
+                                Number of Surface Elements: %d\n\
+                                Number of Volume Elements: %d\n\
+                                Mesh Region Listing:\n%s\n\
+                                List of Nodes: \n%s\n\
+                                List of Elements: \n\
+                                \tBoundary Elements: \n%s\n\
+                                \tSurface Elements: \n%s\n\
+                                \tVolume Elements: \n%s\n\
+                                Connectivity Listing: \n%s\n\
+                                \n\n\
+                                ----------------\n\n\
+                                ";
 
 
 
@@ -646,11 +655,11 @@ Connectivity Listing: \n%s\n\
         // Set up the info string
         char info_str[600];
         sprintf(info_str, "\tElement ID %d: ", i - 1);
-        
+
         // Get the start and ending bounds of the i-th element's node list
         int start = m->mesh_conn.offsets[i - 1];
         int end = m->mesh_conn.offsets[i];
-        
+
         // Iterate through now and get the node IDs
         for (int idx = start; idx < end; idx++) {
             char tmp_str[15];
@@ -679,7 +688,7 @@ Connectivity Listing: \n%s\n\
     FILE* stream_to_print_to;
     if (!output_stream) stream_to_print_to = stdout;
     else stream_to_print_to = output_stream;
-    
+
     fprintf(stream_to_print_to, info_format_string, m->metadata.org_mesh_file, m->metadata.mesh_format, 
             dim, num_nodes, num_bound_ele, num_surface_ele, num_volume_ele,
             region_string, node_string, bound_string, surface_string, volume_string, conn_string);
@@ -695,4 +704,102 @@ Connectivity Listing: \n%s\n\
     return 0;
 
 }
+
+int add_solution_data_to_fields(const struct Sec_Solution_Data data, struct Sec_Solution_Fields* fields, enum Sec_Solution_Add_Type f_type) { 
+    // First set the pointers to check depending on the field type
+    size_t* field_count;
+    struct Sec_Solution_Data** field_data;
+
+    switch (f_type) {
+        case SEC_ADD_NODAL_F:
+            field_count = &fields->num_nodal_f;
+            field_data = &fields->nodal_fields;
+            break;
+        case SEC_ADD_ELE_F:
+            field_count = &fields->num_ele_f;
+            field_data = &fields->elemental_fields;
+            break;
+        case SEC_ADD_ELE_NODAL_F:
+            field_count = &fields->num_ele_nodal_f;
+            field_data = &fields->elemental_nodal_fields;
+            break;
+    }
+
+    // Now, perform the (re)allocation based upon the number given
+    if (*field_count == 0) {
+        // Allocate.
+        *field_count += 1;
+        struct Sec_Solution_Data* tmp = malloc(*field_count*sizeof(struct Sec_Solution_Data));
+        if (!tmp) return 1;
+
+        *field_data = tmp;
+
+        // Add the data
+        *field_data[*field_count - 1] = data;
+    }
+
+    else {
+        // Reallocate.
+        *field_count += 1;
+        struct Sec_Solution_Data* tmp = realloc(*field_data, *field_count*sizeof(struct Sec_Solution_Data));
+        if (!tmp) return 1;
+
+        *field_data = tmp;
+
+        // Add the data
+        *field_data[*field_count - 1] = data;
+    }
+
+    return 0;
+
+}
+
+int populate_solution_data(struct Sec_Solution_Data* data, char* field_name, double time_step_size, size_t num_time_steps, size_t num_values, size_t num_comp) {
+    // Array size
+    size_t flat_array_size = num_time_steps*num_values*num_comp;
+    data->num_time_steps = num_time_steps;
+    data->num_comp = num_comp;
+    data->num_values = num_values;
+
+    strcpy(data->field_name, field_name);
+    data->time_step_size = time_step_size;
+
+    // Allocating the array
+    Transient_Vector_Array tmp = malloc(flat_array_size*sizeof(Transient_Vector_Array));
+    if (!tmp) return 1;
+
+    data->data = tmp;
+
+    return 0;
+
+}
+
+void free_solution_data(struct Sec_Solution_Data* d) {
+    free(d->data);
+
+}
+
+void free_solution_field_full(struct Sec_Solution_Fields* f) {
+    // Free individual data fields
+    for (int i = 0; i < f->num_nodal_f; i++) {
+        free_solution_data(&f->nodal_fields[i]);
+    }
+    for (int i = 0; i < f->num_ele_f; i++) {
+        free_solution_data(&f->elemental_fields[i]);
+    }
+    for (int i = 0; i < f->num_ele_nodal_f; i++) {
+        free_solution_data(&f->elemental_nodal_fields[i]);
+    }
+
+    // Now, free the storage blocks
+    free(f->nodal_fields);
+    free(f->elemental_fields);
+    free(f->elemental_nodal_fields);
+
+}
+
+
+
+
+
 
