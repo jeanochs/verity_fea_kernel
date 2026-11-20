@@ -213,7 +213,6 @@ void free_bc_def(struct Sec_BC_Def* bc_def);
 // Parsing Routines
 int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struct Sec_Mesh_Region* r);
 int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FILE* output_stream);
-int output_verity_file(const char* output_filename, const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, gsl_vector* solution_vector);
 int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, const struct Sec_Solution_Fields* s);
 
 // Boundary Condition Creation Routines
