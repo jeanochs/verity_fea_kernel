@@ -20,3 +20,4 @@ test/test_meshes/*.msh
 src/element_kernel_gen.c
 license_code_headers.txt
 verily_notebook.ipynb
+verity_output_format_scheme.txt
