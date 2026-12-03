@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated multiple functions to now take `const` objects and values
 - Boundary conditions function signatures changed since boundary conditions now take the new FObj object.
 - The Poisson solver now requires the Solution Field object to output solutions instead of the bare vector method.
+- Given the Function Object update to version 0.3.0, the boundary condition function were updated. Besides the signatures now being far simplier, the function *copies* the argument function into the boundary condition. This requires the user to free both the original function and the boundary condition struct.
 
 
 ### Removed
