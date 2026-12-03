@@ -216,12 +216,9 @@ int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FI
 int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, const struct Sec_Solution_Fields* s);
 
 // Boundary Condition Creation Routines
-struct Sec_BC_Def create_bc_dirichlet(const char* region_name, char* equ_str, int var_list_count, char** var_list);
-struct Sec_BC_Def create_bc_neumann(const char* region_name, char* equ_str, int var_list_count, char** var_list);
-struct Sec_BC_Def create_bc_robin(const char* region_name, 
-        char* alpha_equ_str, int alpha_var_list_count, char** alpha_var_list,
-        char* beta_equ_str, int beta_var_list_count, char** beta_var_list,
-        char* gradient_equ_str, int gradient_var_list_count, char** gradient_var_list);
+struct Sec_BC_Def create_bc_dirichlet(const char* region_name, FObj* boundary_func);
+struct Sec_BC_Def create_bc_neumann(const char* region_name, FObj* boundary_func);
+struct Sec_BC_Def create_bc_robin(const char* region_name, FObj* alpha_func, FObj* beta_func, FObj* gradient_normal);
 
 
 inline int return_solution_data_value(const struct Sec_Solution_Data* d, double* return_val, size_t tstep_idx, size_t value_idx, size_t value_comp_idx) {

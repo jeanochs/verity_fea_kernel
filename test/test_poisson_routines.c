@@ -385,12 +385,16 @@ START_TEST(full_poisson_solve_coarse_1) { // This test only uses Neumann and Dir
     if (!output_file) ck_abort_msg("Couldn't open output file. Please check.");
     parse_msh4(mesh_file, "poisson_solve_coarse", &m_coarse, &r_coarse);
 
+    // Create the Function Objects here
+    FObj main_field, grad_norm;
+    parse_equ_string(&main_field, ms_1_array[0], 2, global_var_list);
+    parse_equ_string(&grad_norm, ms_1_array[1], 2, global_var_list);
 
     // Now, set up the boundary conditions
-    struct Sec_BC_Def top_bc = create_bc_neumann("top", ms_1_array[1], 2, global_var_list);
-    struct Sec_BC_Def bottom_bc = create_bc_dirichlet("bottom", ms_1_array[0], 2, global_var_list);
-    struct Sec_BC_Def right_bc = create_bc_dirichlet("right", ms_1_array[0], 2, global_var_list);
-    struct Sec_BC_Def left_bc = create_bc_dirichlet("left", ms_1_array[0], 2, global_var_list);
+    struct Sec_BC_Def top_bc = create_bc_neumann("top", &grad_norm);
+    struct Sec_BC_Def bottom_bc = create_bc_dirichlet("bottom", &main_field);
+    struct Sec_BC_Def right_bc = create_bc_dirichlet("right", &main_field);
+    struct Sec_BC_Def left_bc = create_bc_dirichlet("left", &main_field);
 
     struct Sec_BC_Def bc_listing[4] = {top_bc, bottom_bc, right_bc, left_bc};
 
@@ -415,7 +419,11 @@ START_TEST(full_poisson_solve_coarse_1) { // This test only uses Neumann and Dir
     }
 
     // Free up the driving function object
-    driving_func.free(&driving_func);
+    fobj_free(&driving_func);
+
+    // Free up the other objects
+    fobj_free(&main_field);
+    fobj_free(&grad_norm);
 
     // Free up the mesh and mesh region objects
     free_mesh_object(&m_coarse);
@@ -454,15 +462,19 @@ START_TEST(full_poisson_solve_coarse_2) { // This test uses all three boundary c
     if (!output_file) ck_abort_msg("Couldn't open output file. Please check.");
     parse_msh4(mesh_file, "poisson_solve_coarse", &m_coarse, &r_coarse);
 
+    // Create the Function Objects here
+    FObj main_field, grad_norm, alpha_func, beta_func, robin_norm;
+    parse_equ_string(&main_field, ms_1_array[0], 2, global_var_list);
+    parse_equ_string(&grad_norm, ms_1_array[1], 2, global_var_list);
+    parse_equ_string(&alpha_func, alpha_func_expr, 2, global_var_list);
+    parse_equ_string(&beta_func, beta_func_expr, 2, global_var_list);
+    parse_equ_string(&robin_norm, ms_1_robin_bottom, 2, global_var_list);
 
     // Now, set up the boundary conditions
-    struct Sec_BC_Def top_bc = create_bc_neumann("top", ms_1_array[1], 2, global_var_list);
-    struct Sec_BC_Def bottom_bc = create_bc_robin("bottom", 
-            alpha_func_expr, 2, global_var_list,
-            beta_func_expr, 2, global_var_list,
-            ms_1_robin_bottom, 2, global_var_list);
-    struct Sec_BC_Def right_bc = create_bc_dirichlet("right", ms_1_array[0], 2, global_var_list);
-    struct Sec_BC_Def left_bc = create_bc_dirichlet("left", ms_1_array[0], 2, global_var_list);
+    struct Sec_BC_Def top_bc = create_bc_neumann("top", &grad_norm);
+    struct Sec_BC_Def bottom_bc = create_bc_robin("bottom", &alpha_func, &beta_func, &robin_norm);
+    struct Sec_BC_Def right_bc = create_bc_dirichlet("right", &main_field);
+    struct Sec_BC_Def left_bc = create_bc_dirichlet("left", &main_field);
 
     struct Sec_BC_Def bc_listing[4] = {top_bc, bottom_bc, right_bc, left_bc};
 
@@ -487,7 +499,14 @@ START_TEST(full_poisson_solve_coarse_2) { // This test uses all three boundary c
     }
 
     // Free up the driving function object
-    driving_func.free(&driving_func);
+    fobj_free(&driving_func);
+
+    // Free up the other objects
+    fobj_free(&main_field);
+    fobj_free(&grad_norm);
+    fobj_free(&alpha_func);
+    fobj_free(&beta_func);
+    fobj_free(&robin_norm);
 
     // Free up the mesh and mesh region objects
     free_mesh_object(&m_coarse);
@@ -579,10 +598,10 @@ int main() {
     obj_ele_bound = NULL;
 
     // Free the underlying object first, then the pointer space next
-    bound_func->free(bound_func);
-    alpha_func->free(alpha_func);
-    beta_func->free(beta_func);
-    obj_func->free(obj_func);
+    fobj_free(bound_func);
+    fobj_free(alpha_func);
+    fobj_free(beta_func);
+    fobj_free(obj_func);
     free(obj_func);
     free(bound_func);
     free(alpha_func);
