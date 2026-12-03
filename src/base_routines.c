@@ -272,17 +272,14 @@ void create_element(struct Sec_Element* e, enum Sec_Element_Type ele_type, const
 
 }
 
-// TODO: These need to be refitted as soon as the Function Object is updated to perform analytical evalutions.
-// TODO: Further work; this has been refitted, but I don't like the sig. I need Function Object to implement move mechanics so I can just pass the FObj directly in this function. For now, the analytic arguments will be passed through.
-// Or at very least, they need to be changed to at least allow the range to be chosen. (Which I probably am not going to do because that make the function sigs clunky.)
-struct Sec_BC_Def create_bc_dirichlet(const char* region_name, char* equ_str, int var_list_count, char** var_list) {
+struct Sec_BC_Def create_bc_dirichlet(const char* region_name, FObj* boundary_func) {
     struct Sec_BC_Def bc_def;
 
     bc_def.bc_type = SEC_BC_DIRICHLET;
     strcpy(bc_def.region_name, region_name);
 
     // Create the Function Objects
-    FObj alpha, beta, boundary_func;
+    FObj alpha, beta, boundary_func_copy;
 
     // Parse the equations
     // TODO: When it is supported, replace alpha and beta with constant objects
@@ -290,24 +287,23 @@ struct Sec_BC_Def create_bc_dirichlet(const char* region_name, char* equ_str, in
     int status;
     status = parse_equ_string(&alpha, "1", 0, NULL);
     status = parse_equ_string(&beta, "0", 0, NULL);
-    status = parse_equ_string(&boundary_func, equ_str, var_list_count, var_list);
 
     bc_def.alpha = alpha;
     bc_def.beta = beta;
-    bc_def.boundary_func = boundary_func;
+    fobj_copy(&bc_def.boundary_func, boundary_func);
 
     return bc_def;
 
 }
 
-struct Sec_BC_Def create_bc_neumann(const char* region_name, char* equ_str, int var_list_count, char** var_list) {
+struct Sec_BC_Def create_bc_neumann(const char* region_name, FObj* boundary_func) {
     struct Sec_BC_Def bc_def;
 
     bc_def.bc_type = SEC_BC_NEUMANN;
     strcpy(bc_def.region_name, region_name);
 
     // Create the Function Objects
-    FObj alpha, beta, boundary_func;
+    FObj alpha, beta;
 
     // Parse the equations
     // TODO: When it is supported, replace alpha and beta with constant objects
@@ -315,40 +311,25 @@ struct Sec_BC_Def create_bc_neumann(const char* region_name, char* equ_str, int 
     int status;
     status = parse_equ_string(&alpha, "0", 0, NULL);
     status = parse_equ_string(&beta, "1", 0, NULL);
-    status = parse_equ_string(&boundary_func, equ_str, var_list_count, var_list);
 
     bc_def.alpha = alpha;
     bc_def.beta = beta;
-    bc_def.boundary_func = boundary_func;
+    fobj_copy(&bc_def.boundary_func, boundary_func);
 
     return bc_def;
 
 }
 
-// TODO: Definitely need to get those move semantics, this func sig is about to be painful.
-struct Sec_BC_Def create_bc_robin(const char* region_name, 
-        char* alpha_equ_str, int alpha_var_list_count, char** alpha_var_list,
-        char* beta_equ_str, int beta_var_list_count, char** beta_var_list,
-        char* gradient_equ_str, int gradient_var_list_count, char** gradient_var_list) {
+struct Sec_BC_Def create_bc_robin(const char* region_name, FObj* alpha_func, FObj* beta_func, FObj* gradient_normal) {
     struct Sec_BC_Def bc_def;
 
     bc_def.bc_type = SEC_BC_ROBIN;
     strcpy(bc_def.region_name, region_name);
 
-    // Create the Function Objects
-    FObj alpha, beta, boundary_func;
-
-    // Parse the equations
-    // TODO: When it is supported, replace alpha and beta with constant objects
-    // TODO: Also, just use an assert here if that works out fine. Will ignore for now
-    int status;
-    status = parse_equ_string(&alpha, alpha_equ_str, alpha_var_list_count, alpha_var_list);
-    status = parse_equ_string(&beta, beta_equ_str, beta_var_list_count, beta_var_list);
-    status = parse_equ_string(&boundary_func, gradient_equ_str, gradient_var_list_count, gradient_var_list);
-
-    bc_def.alpha = alpha;
-    bc_def.beta = beta;
-    bc_def.boundary_func = boundary_func;
+    // Since the Objects are passed, simply run a copy here.
+    fobj_copy(&bc_def.alpha, alpha_func);
+    fobj_copy(&bc_def.beta, beta_func);
+    fobj_copy(&bc_def.boundary_func, gradient_normal);
 
     return bc_def;
 
