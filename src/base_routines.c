@@ -380,9 +380,9 @@ void free_mesh_region_object(struct Sec_Mesh_Region* r) {
 
 void free_bc_def(struct Sec_BC_Def* bc_def) {
     // Free all of the associated function objects
-    bc_def->alpha.free(&bc_def->alpha);
-    bc_def->beta.free(&bc_def->beta);
-    bc_def->boundary_func.free(&bc_def->boundary_func);
+    fobj_free(&bc_def->alpha);
+    fobj_free(&bc_def->beta);
+    fobj_free(&bc_def->boundary_func);
 
 }
 

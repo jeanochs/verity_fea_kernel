@@ -415,7 +415,7 @@ START_TEST(full_poisson_solve_coarse_1) { // This test only uses Neumann and Dir
     }
 
     // Free up the driving function object
-    driving_func.free(&driving_func);
+    fobj_free(&driving_func);
 
     // Free up the mesh and mesh region objects
     free_mesh_object(&m_coarse);
@@ -487,7 +487,7 @@ START_TEST(full_poisson_solve_coarse_2) { // This test uses all three boundary c
     }
 
     // Free up the driving function object
-    driving_func.free(&driving_func);
+    fobj_free(&driving_func);
 
     // Free up the mesh and mesh region objects
     free_mesh_object(&m_coarse);
@@ -579,10 +579,10 @@ int main() {
     obj_ele_bound = NULL;
 
     // Free the underlying object first, then the pointer space next
-    bound_func->free(bound_func);
-    alpha_func->free(alpha_func);
-    beta_func->free(beta_func);
-    obj_func->free(obj_func);
+    fobj_free(bound_func);
+    fobj_free(alpha_func);
+    fobj_free(beta_func);
+    fobj_free(obj_func);
     free(obj_func);
     free(bound_func);
     free(alpha_func);

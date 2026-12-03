@@ -114,7 +114,7 @@ static double integrand_F_i(const double x1, const double x2, const void* integr
         {"y", x2_phy}
     };
 
-    p->driving_func->eval(p->driving_func, 2, var_list, &f_value);
+    fobj_eval(p->driving_func, 2, var_list, &f_value);
 
     result = Ni*f_value;
 
@@ -140,8 +140,8 @@ static double integrand_boundary_K_ij(const double x1, const void* integrand_par
         {"y", y_phy}
     };
 
-    p->alpha->eval(p->alpha, 2, var_list, &alpha_value);
-    p->beta->eval(p->beta, 2, var_list, &beta_value);
+    fobj_eval(p->alpha, 2, var_list, &alpha_value);
+    fobj_eval(p->beta, 2, var_list, &beta_value);
 
     double Ni = e->shape_func[p->i](x1);
     double Nj = e->shape_func[p->j](x1);
@@ -170,8 +170,8 @@ static double integrand_boundary_F_i(const double x1, const void* integrand_para
         {"y", y_phy}
     };
 
-    p->gradient_normal->eval(p->gradient_normal, 2, var_list, &grad_value);
-    p->beta->eval(p->beta, 2, var_list, &beta_value);
+    fobj_eval(p->gradient_normal, 2, var_list, &grad_value);
+    fobj_eval(p->beta, 2, var_list, &beta_value);
 
     double Ni = e->shape_func[p->i](x1);
 
@@ -535,7 +535,7 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
             {"y", nde.y}
         };
 
-        bc_def.boundary_func.eval(&bc_def.boundary_func, 2, var_list, &essential_value);
+        fobj_eval(&bc_def.boundary_func, 2, var_list, &essential_value);
 
         // With this value, perform the substituions
         // Remember, before zeroing out the i-th row and column, first subtract the i-th member of the right side by the known value times the corresponding coefficient in the i-th column of the left side.
