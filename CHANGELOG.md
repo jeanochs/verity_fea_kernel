@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed a bug where the line element coordinate conversion was dones incorrectly. 
 - Fixed a bug where the integration order was not being passed to the 1D quadrature routine.
 - Fixed a bug where the Dirichlet conditions were applied to *every* node due to the physical group not being checked.
+- Fixed a bug where the parser would overflow the element or node list buffer if the node or element Gmsh IDs were out of order. (This tends to happen on more involved meshes where a physical group lands on a set of nodes or elements that happen to skip over some others. This results in a list of entities having Gmsh IDs of [1, 2, 5, 6]. Verity sees only 4 elements, but attempts to insert the last entity at index 6 - 1, overflowing.) As a result, the `Sec_Node` struct has changed to include the original ID and its own Verity ID, which matches its index in the node list.
 
 
 ### Changed
