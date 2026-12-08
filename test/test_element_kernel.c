@@ -273,10 +273,10 @@ void setup_line_elements() {
     line_cubic = tmp3;
 
     // Load the nodes now
-    struct Sec_Node n1 = {1, 0, 0, 0};
-    struct Sec_Node n2 = {2, 3, 0, 0};
-    struct Sec_Node n3 = {3, 0.5, 0, 0};
-    struct Sec_Node n4 = {4, 2.3, 0, 0};
+    struct Sec_Node n1 = {1, 1, 0, 0, 0};
+    struct Sec_Node n2 = {2, 2, 3, 0, 0};
+    struct Sec_Node n3 = {3, 3, 0.5, 0, 0};
+    struct Sec_Node n4 = {4, 4, 2.3, 0, 0};
 
     struct Sec_Node node_list_linear[2] = {n1, n2};
     struct Sec_Node node_list_quadratic[3] = {n1, n2, n3};
@@ -302,29 +302,29 @@ void setup_tria_elements() {
     // Load the nodes now
     struct Sec_Node n1, n2, n3, n4, n5, n6, n7, n8, n9, n10;
 
-    n1 = (struct Sec_Node){1, 3, 0, 0};
-    n2 = (struct Sec_Node){2, 0, 2, 0};
-    n3 = (struct Sec_Node){3, 0, 0, 0};
+    n1 = (struct Sec_Node){1, 1, 3, 0, 0};
+    n2 = (struct Sec_Node){2, 2, 0, 2, 0};
+    n3 = (struct Sec_Node){3, 3, 0, 0, 0};
     struct Sec_Node node_list_linear[3] = {n1, n2, n3};
 
-    n1 = (struct Sec_Node){1, 3, 0, 0};
-    n2 = (struct Sec_Node){2, 0, 2, 0};
-    n3 = (struct Sec_Node){3, 0, 0, 0};
-    n4 = (struct Sec_Node){4, 1, 1, 0};
-    n5 = (struct Sec_Node){5, 0, 1, 0};
-    n6 = (struct Sec_Node){6, 1, 0, 0};
+    n1 = (struct Sec_Node){1, 1, 3, 0, 0};
+    n2 = (struct Sec_Node){2, 2, 0, 2, 0};
+    n3 = (struct Sec_Node){3, 3, 0, 0, 0};
+    n4 = (struct Sec_Node){4, 4, 1, 1, 0};
+    n5 = (struct Sec_Node){5, 5, 0, 1, 0};
+    n6 = (struct Sec_Node){6, 6, 1, 0, 0};
     struct Sec_Node node_list_quadratic[6] = {n1, n2, n3, n4, n5, n6};
 
-    n1 =  (struct Sec_Node){1, 3, 0, 0};
-    n2 =  (struct Sec_Node){2, 0, 2, 0};
-    n3 =  (struct Sec_Node){3, 0, 0, 0};
-    n4 =  (struct Sec_Node){4, 2.6, 1.3, 0};
-    n5 =  (struct Sec_Node){5, 1.3, 2.6, 0};
-    n6 =  (struct Sec_Node){6, 0, 2.6, 0};
-    n7 =  (struct Sec_Node){7, 0, 1.3, 0};
-    n8 =  (struct Sec_Node){8, 1.3, 0, 0};
-    n9 =  (struct Sec_Node){9, 2.6, 0, 0};
-    n10 = (struct Sec_Node){10, 2, 2, 0};
+    n1 =  (struct Sec_Node){1, 1, 3, 0, 0};
+    n2 =  (struct Sec_Node){2, 2, 0, 2, 0};
+    n3 =  (struct Sec_Node){3, 3, 0, 0, 0};
+    n4 =  (struct Sec_Node){4, 4, 2.6, 1.3, 0};
+    n5 =  (struct Sec_Node){5, 5, 1.3, 2.6, 0};
+    n6 =  (struct Sec_Node){6, 6, 0, 2.6, 0};
+    n7 =  (struct Sec_Node){7, 7, 0, 1.3, 0};
+    n8 =  (struct Sec_Node){8, 8, 1.3, 0, 0};
+    n9 =  (struct Sec_Node){9, 9, 2.6, 0, 0};
+    n10 = (struct Sec_Node){10, 10, 2, 2, 0};
     struct Sec_Node node_list_cubic[10] = {n1, n2, n3, n4, n5, n6, n7, n8, n9, n10};
 
     create_element(tria_linear, SEC_ELE_LINEAR_TRIA, node_list_linear, 3);
@@ -347,39 +347,39 @@ void setup_quad_elements() {
     // Load the nodes now
     struct Sec_Node n1, n2, n3, n4, n5, n6, n7, n8, n9, n10, n11, n12, n13, n14, n15, n16;
 
-    n1 = (struct Sec_Node){1, 0, 0, 0};
-    n2 = (struct Sec_Node){2, 4, 0, 0};
-    n3 = (struct Sec_Node){3, 4, 4, 0};
-    n4 = (struct Sec_Node){4, 0, 4, 0};
+    n1 = (struct Sec_Node){1, 1, 0, 0, 0};
+    n2 = (struct Sec_Node){2, 2, 4, 0, 0};
+    n3 = (struct Sec_Node){3, 3, 4, 4, 0};
+    n4 = (struct Sec_Node){4, 4, 0, 4, 0};
     struct Sec_Node node_list_linear[4] = {n1, n2, n3, n4};
 
-    n1 = (struct Sec_Node){1, 0, 0, 0};
-    n2 = (struct Sec_Node){2, 4, 0, 0};
-    n3 = (struct Sec_Node){3, 4, 4, 0};
-    n4 = (struct Sec_Node){4, 0, 4, 0};
-    n5 = (struct Sec_Node){5, 2, 0, 0};
-    n6 = (struct Sec_Node){6, 4, 2, 0};
-    n7 = (struct Sec_Node){7, 2, 4, 0};
-    n8 = (struct Sec_Node){8, 0, 2, 0};
-    n9 = (struct Sec_Node){9, 2, 2, 0};
+    n1 = (struct Sec_Node){1, 1, 0, 0, 0};
+    n2 = (struct Sec_Node){2, 2, 4, 0, 0};
+    n3 = (struct Sec_Node){3, 3, 4, 4, 0};
+    n4 = (struct Sec_Node){4, 4, 0, 4, 0};
+    n5 = (struct Sec_Node){5, 5, 2, 0, 0};
+    n6 = (struct Sec_Node){6, 6, 4, 2, 0};
+    n7 = (struct Sec_Node){7, 7, 2, 4, 0};
+    n8 = (struct Sec_Node){8, 8, 0, 2, 0};
+    n9 = (struct Sec_Node){9, 9, 2, 2, 0};
     struct Sec_Node node_list_quadratic[9] = {n1, n2, n3, n4, n5, n6, n7, n8, n9};
 
-    n1 =  (struct Sec_Node){1, 0, 0, 0};
-    n2 =  (struct Sec_Node){2, 4, 0, 0};
-    n3 =  (struct Sec_Node){3, 4, 4, 0};
-    n4 =  (struct Sec_Node){4, 0, 4, 0};
-    n5 =  (struct Sec_Node){5, 1.5, 0, 0};
-    n6 =  (struct Sec_Node){6, 0, 2.6, 0};
-    n7 =  (struct Sec_Node){7, 0, 1.3, 0};
-    n8 =  (struct Sec_Node){8, 1.3, 0, 0};
-    n9 =  (struct Sec_Node){9, 2.6, 0, 0};
-    n10 = (struct Sec_Node){10, 2, 2, 0};
-    n11 = (struct Sec_Node){11, 2, 2, 0};
-    n12 = (struct Sec_Node){12, 2, 2, 0};
-    n13 = (struct Sec_Node){13, 2, 2, 0};
-    n14 = (struct Sec_Node){14, 2, 2, 0};
-    n15 = (struct Sec_Node){15, 2, 2, 0};
-    n16 = (struct Sec_Node){16, 2, 2, 0};
+    n1 =  (struct Sec_Node){1, 1, 0, 0, 0};
+    n2 =  (struct Sec_Node){2, 2, 4, 0, 0};
+    n3 =  (struct Sec_Node){3, 3, 4, 4, 0};
+    n4 =  (struct Sec_Node){4, 4, 0, 4, 0};
+    n5 =  (struct Sec_Node){5, 5, 1.5, 0, 0};
+    n6 =  (struct Sec_Node){6, 6, 0, 2.6, 0};
+    n7 =  (struct Sec_Node){7, 7, 0, 1.3, 0};
+    n8 =  (struct Sec_Node){8, 8, 1.3, 0, 0};
+    n9 =  (struct Sec_Node){9, 9, 2.6, 0, 0};
+    n10 = (struct Sec_Node){10, 10, 2, 2, 0};
+    n11 = (struct Sec_Node){11, 11, 2, 2, 0};
+    n12 = (struct Sec_Node){12, 12, 2, 2, 0};
+    n13 = (struct Sec_Node){13, 13, 2, 2, 0};
+    n14 = (struct Sec_Node){14, 14, 2, 2, 0};
+    n15 = (struct Sec_Node){15, 15, 2, 2, 0};
+    n16 = (struct Sec_Node){16, 16, 2, 2, 0};
     struct Sec_Node node_list_cubic[16] = {n1, n2, n3, n4, n5, n6, n7, n8, n9, n10, n11, n12, n13, n14, n15, n16};
 
     create_element(quad_linear, SEC_ELE_LINEAR_QUAD, node_list_linear, 4);

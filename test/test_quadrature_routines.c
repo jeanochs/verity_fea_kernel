@@ -55,26 +55,26 @@ void create_test_elements() {
     quad_ele = tmp3;
 
     // Set nodes here
-    struct Sec_Node n1_obj_line_ele = {1, 0, 0, 0};
-    struct Sec_Node n2_obj_line_ele = {2, 5, 0, 0};
+    struct Sec_Node n1_obj_line_ele = {1, 1, 0, 0, 0};
+    struct Sec_Node n2_obj_line_ele = {2, 2, 5, 0, 0};
     struct Sec_Node nde_list_line_ele[2] = {
         n1_obj_line_ele,
         n2_obj_line_ele,
     };
 
-    struct Sec_Node n1_obj_tria_ele = {3, 0, 0, 0};
-    struct Sec_Node n2_obj_tria_ele = {4, 3, 0, 0};
-    struct Sec_Node n3_obj_tria_ele = {5, 0, 5, 0};
+    struct Sec_Node n1_obj_tria_ele = {3, 3, 0, 0, 0};
+    struct Sec_Node n2_obj_tria_ele = {4, 4, 3, 0, 0};
+    struct Sec_Node n3_obj_tria_ele = {5, 5, 0, 5, 0};
     struct Sec_Node nde_list_tria_ele[3] = {
         n1_obj_tria_ele,
         n2_obj_tria_ele,
         n3_obj_tria_ele 
     };
 
-    struct Sec_Node n1_obj_quad_ele = {6, 0, 0, 0};
-    struct Sec_Node n2_obj_quad_ele = {7, 3, 0, 0};
-    struct Sec_Node n3_obj_quad_ele = {8, 3, 5, 0};
-    struct Sec_Node n4_obj_quad_ele = {9, 0, 5, 0};
+    struct Sec_Node n1_obj_quad_ele = {6, 6, 0, 0, 0};
+    struct Sec_Node n2_obj_quad_ele = {7, 7, 3, 0, 0};
+    struct Sec_Node n3_obj_quad_ele = {8, 8, 3, 5, 0};
+    struct Sec_Node n4_obj_quad_ele = {9, 9, 0, 5, 0};
     struct Sec_Node nde_list_quad_ele[4] = {
         n1_obj_quad_ele,
         n2_obj_quad_ele,
