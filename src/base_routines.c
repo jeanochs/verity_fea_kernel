@@ -374,23 +374,23 @@ int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FI
 
     // General Formatting String; this will be returned (or printed)
     char* info_format_string = "\
-                                Verity: Mesh Info Sheet\n\
-                                Mesh Name: %s\n\
-                                Original Mesh Format: %s\n\
-                                Dimension: %d\n\
-                                Number of Nodes: %d\n\
-                                Number of Boundary Elements: %d\n\
-                                Number of Surface Elements: %d\n\
-                                Number of Volume Elements: %d\n\
-                                Mesh Region Listing:\n%s\n\
-                                List of Nodes: \n%s\n\
-                                List of Elements: \n\
-                                \tBoundary Elements: \n%s\n\
-                                \tSurface Elements: \n%s\n\
-                                \tVolume Elements: \n%s\n\
-                                Connectivity Listing: \n%s\n\
-                                \n\n\
-                                ----------------\n\n\
+Verity: Mesh Info Sheet\n\
+Mesh Name: %s\n\
+Original Mesh Format: %s\n\
+Dimension: %d\n\
+Number of Nodes: %d\n\
+Number of Boundary Elements: %d\n\
+Number of Surface Elements: %d\n\
+Number of Volume Elements: %d\n\
+Mesh Region Listing:\n%s\n\
+List of Nodes: \n%s\n\
+List of Elements: \n\
+\tBoundary Elements: \n%s\n\
+\tSurface Elements: \n%s\n\
+\tVolume Elements: \n%s\n\
+Connectivity Listing: \n%s\n\
+\n\n\
+----------------\n\n\
                                 ";
 
 
@@ -440,7 +440,7 @@ int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FI
     for (int i = 0; i < m->num_nodes; i++) {
         char node_info[600];
         char region_name[127];
-        int node_id = m->node_list[i].node_id;
+        int org_id = m->node_list[i].org_id;
         double x = m->node_list[i].x;
         double y = m->node_list[i].y;
         double z = m->node_list[i].z;
@@ -455,7 +455,7 @@ int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FI
         }
 
         // Populate the local buffer, then add to the main string listing
-        sprintf(node_info, "\tNode ID %d [%s]: (%f, %f, %f)\n", node_id, region_name, x, y, z);
+        sprintf(node_info, "\tNode ID %d (org. %d) [%s]: (%f, %f, %f)\n", i, org_id, region_name, x, y, z);
 
         // Reallocate based upon node information string
         int info_str_len = strlen(node_info);
