@@ -111,12 +111,12 @@ void create_test_elements() {
     obj_ele_bound = tmp2;
 
     // Set nodes here
-    struct Sec_Node n1_obj_ele = {1, 3, 0, 0};
-    struct Sec_Node n2_obj_ele = {2, 0, 2, 0};
-    struct Sec_Node n3_obj_ele = {3, 0, 0, 0};
-    struct Sec_Node n4_obj_ele = {4, 1, 1, 0};
-    struct Sec_Node n5_obj_ele = {5, 0, 1, 0};
-    struct Sec_Node n6_obj_ele = {6, 1, 0, 0};
+    struct Sec_Node n1_obj_ele = {1, 1, 3, 0, 0};
+    struct Sec_Node n2_obj_ele = {2, 2, 0, 2, 0};
+    struct Sec_Node n3_obj_ele = {3, 3, 0, 0, 0};
+    struct Sec_Node n4_obj_ele = {4, 4, 1, 1, 0};
+    struct Sec_Node n5_obj_ele = {5, 5, 0, 1, 0};
+    struct Sec_Node n6_obj_ele = {6, 6, 1, 0, 0};
     struct Sec_Node nde_list_obj_ele[6] = {
         n1_obj_ele,
         n2_obj_ele,
@@ -126,18 +126,18 @@ void create_test_elements() {
         n6_obj_ele
     };
 
-    struct Sec_Node n1_obj_ele_bound = {7, 0, 0, 0};
-    struct Sec_Node n2_obj_ele_bound = {8, 3, 0, 0};
-    struct Sec_Node n3_obj_ele_bound = {9, 0.5, 0, 0};
+    struct Sec_Node n1_obj_ele_bound = {7, 7, 0, 0, 0};
+    struct Sec_Node n2_obj_ele_bound = {8, 8, 3, 0, 0};
+    struct Sec_Node n3_obj_ele_bound = {9, 9, 0.5, 0, 0};
     struct Sec_Node nde_list_obj_ele_bound[3] = {
         n1_obj_ele_bound,
         n2_obj_ele_bound,
         n3_obj_ele_bound
     };
 
-    struct Sec_Node n1_obj_ele_lin = {7, 3, 3, 0};
-    struct Sec_Node n2_obj_ele_lin = {8, 1.5, 4.5, 0};
-    struct Sec_Node n3_obj_ele_lin = {9, 0.5, 3.5, 0};
+    struct Sec_Node n1_obj_ele_lin = {7, 7, 3, 3, 0};
+    struct Sec_Node n2_obj_ele_lin = {8, 8, 1.5, 4.5, 0};
+    struct Sec_Node n3_obj_ele_lin = {9, 9, 0.5, 3.5, 0};
     struct Sec_Node nde_list_obj_ele_lin[3] = {
         n1_obj_ele_lin,
         n2_obj_ele_lin,

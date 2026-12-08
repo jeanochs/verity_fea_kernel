@@ -76,6 +76,11 @@ typedef struct {
 } Sec_FlatArray;
 
 struct Sec_Node {
+    // This is purely metadata for cross-checking; not used for any indexing
+    int org_id;
+
+    // The node ID internally used by Verity, used to cross-reference from the element object.
+    // This should match with its index in the node list
     uint32_t node_id;
     double x, y, z;
 
