@@ -411,7 +411,7 @@ static struct Parser_Token_Msh4 tokenize_msh4(FILE* mesh_file) {
             }
 
             // Set the string option to the current string
-            strcpy(cur_token.value.sval, line_str);
+            strncpy(cur_token.value.sval, line_str, 127);
             cur_token.line_num = line_num;
 
             // Add to the container, with check
@@ -447,7 +447,7 @@ static struct Parser_Token_Msh4 tokenize_msh4(FILE* mesh_file) {
                     cur_token.type = MSH4_STRING;
                     cur_token.line_num = line_num;
                     size_t len = strlen(current_split);
-                    strcpy(cur_token.value.sval, current_split);
+                    strncpy(cur_token.value.sval, current_split, 127);
                 }
                 else {
                     int number = strtol(current_split, NULL, 10);
@@ -813,13 +813,13 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
         int id = current_tkn.value.ival;
         EXPECT_VALUE_ERROR_CHECK(expect_msh4(token_cont, MSH4_STRING, &current_tkn), struct Physical_Group_Section_Parser)
         char grp_name[127];
-        strcpy(grp_name, current_tkn.value.sval);
+        strncpy(grp_name, current_tkn.value.sval, 127);
         EXPECT_VALUE_ERROR_CHECK(expect_msh4(token_cont, MSH4_NEWLINE, &current_tkn), struct Physical_Group_Section_Parser)
 
         struct Group_Info grp_inf;
         grp_inf.physical_id = id;
         grp_inf.dim = dim;
-        strcpy(grp_inf.group_name, grp_name);
+        strncpy(grp_inf.group_name, grp_name, 127);
         grp_inf.num_of_applications = 0;
         grp_inf.entity_id_list = NULL;
 
@@ -1790,7 +1790,7 @@ int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struc
         strcpy(m->metadata.org_mesh_file, "Main");
     }
     else {
-        strcpy(m->metadata.org_mesh_file, mesh_name);
+        strncpy(m->metadata.org_mesh_file, mesh_name, 600);
     }
 
     // Mesh object assembled.

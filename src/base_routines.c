@@ -276,7 +276,7 @@ struct Sec_BC_Def create_bc_dirichlet(const char* region_name, FObj* boundary_fu
     struct Sec_BC_Def bc_def;
 
     bc_def.bc_type = SEC_BC_DIRICHLET;
-    strcpy(bc_def.region_name, region_name);
+    strncpy(bc_def.region_name, region_name, 127);
 
     // Create the Function Objects
     FObj alpha, beta, boundary_func_copy;
@@ -300,7 +300,7 @@ struct Sec_BC_Def create_bc_neumann(const char* region_name, FObj* boundary_func
     struct Sec_BC_Def bc_def;
 
     bc_def.bc_type = SEC_BC_NEUMANN;
-    strcpy(bc_def.region_name, region_name);
+    strncpy(bc_def.region_name, region_name, 127);
 
     // Create the Function Objects
     FObj alpha, beta;
@@ -324,7 +324,7 @@ struct Sec_BC_Def create_bc_robin(const char* region_name, FObj* alpha_func, FOb
     struct Sec_BC_Def bc_def;
 
     bc_def.bc_type = SEC_BC_ROBIN;
-    strcpy(bc_def.region_name, region_name);
+    strncpy(bc_def.region_name, region_name, 127);
 
     // Since the Objects are passed, simply run a copy here.
     fobj_copy(&bc_def.alpha, alpha_func);
@@ -451,7 +451,7 @@ Connectivity Listing: \n%s\n\
             strcpy(region_name, "N/A");
         }
         else {
-            strcpy(region_name, node_reg->region_name);
+            strncpy(region_name, node_reg->region_name, 127);
         }
 
         // Populate the local buffer, then add to the main string listing
@@ -491,7 +491,7 @@ Connectivity Listing: \n%s\n\
             strcpy(region_name, "N/A");
         }
         else {
-            strcpy(region_name, ele_reg->region_name);
+            strncpy(region_name, ele_reg->region_name, 127);
         }
 
         // Have to do this a bit differently
@@ -541,7 +541,7 @@ Connectivity Listing: \n%s\n\
             strcpy(region_name, "N/A");
         }
         else {
-            strcpy(region_name, ele_reg->region_name);
+            strncpy(region_name, ele_reg->region_name, 127);
         }
 
         // Have to do this a bit differently
@@ -591,7 +591,7 @@ Connectivity Listing: \n%s\n\
             strcpy(region_name, "N/A");
         }
         else {
-            strcpy(region_name, ele_reg->region_name);
+            strncpy(region_name, ele_reg->region_name, 127);
         }
 
         // Have to do this a bit differently
@@ -742,7 +742,7 @@ int populate_solution_data(struct Sec_Solution_Data* data, char* field_name, dou
     data->num_comp = num_comp;
     data->num_values = num_values;
 
-    strcpy(data->field_name, field_name);
+    strncpy(data->field_name, field_name, 60);
     data->time_step_size = time_step_size;
 
     // Allocating the array
