@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Better error handling messages to the parser and Poisson solver routine.
 - Added solver pre-checks (ensuring proper mesh dimension and boundary conditions)
 - Verity output file writer; the core now has an official output format that it will release results for. The current output version is as broad as it can be, supporting temporal mesh and solution changes, and nodal, elemental, and elemental-nodal field values.
+- Added documentation and README file giving information on the repository.
 
 ### Fixed
 - Fixed some non-performant `free` function calls in the quadrature loop and the Poisson K_ij integrand function.
