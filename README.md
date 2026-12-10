@@ -23,28 +23,31 @@ Below is additional information regarding build and linking instructions, as wel
 
 (Currently, there is only build information for Linux. Instructions may be similar for MacOS. There is no support currently for Windows.)
 
-Currently, Verity depends on the **GNU Scientific Library (GSL)** and the **Function Object repository.**
+Currently, Verity depends on the **GNU Scientific Library (GSL)** and the **Function Object repository**, as well as the **Check C Testing framework** for unit tests.
+
+Finally, before cloning the repository, ensure that the root directory you are cloning into has the name `Verity`. This named is needed for the buidl scripts.
+
+Namely, to clone the repo, it is:
+
+```bash
+git <HTTPS link to Verity> Verity/
+```
+
 
 ### Prerequisites
 
 First, ensure that `make` and a version of Python 3 is installed on your machine.
 
-Next, ensure that the development version of GSL is installed on your machine:
+Next, ensure that the development version of GSL and the Check C testing framework is installed on your machine:
 
 ```bash
-sudo apt install libgsl-dev
+sudo apt install libgsl-dev check
 ```
 
-As an option, to build tests, install the Check C Testing framework as well:
+For the Function Object repository, if starting from a fresh clone of Verity, ensure to run the submodule update first to actually pull in the repo:
 
 ```bash
-sudo apt install check
-```
-
-For the Function Object repository, if starting from a fresh clone pf Verity, ensure to run the submodule update first to actually pull in the repo:
-
-```bash
-git submodule init --recursive --update
+git submodule update --init --recursive
 ```
 
 ### Building Verity
