@@ -73,7 +73,13 @@ int read_verity_file(FILE* output_file, struct Sec_Mesh* m, struct Sec_Mesh_Regi
 
 int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, const struct Sec_Solution_Fields* s) {
     // Write out the comment header
-    fprintf(output_file, grand_header_string, solver_details);
+    // Solver detials can be NULL, if so, output an empty string.
+    if (solver_details) {
+        fprintf(output_file, grand_header_string, solver_details);
+    }
+    else {
+        fprintf(output_file, grand_header_string, "");
+    }
 
 
     // Write out the header
@@ -97,7 +103,7 @@ int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_
     fprintf(output_file, ">>> Nodes\n");
     for (int i = 0; i < m->num_nodes; i++) {
         struct Sec_Node n_ptr = m->node_list[i];
-        fprintf(output_file, "%d %f %f %f\n", n_ptr.node_id - 1, n_ptr.x, n_ptr.y, n_ptr.z);
+        fprintf(output_file, "%d %f %f %f\n", n_ptr.node_id, n_ptr.x, n_ptr.y, n_ptr.z);
     }
     fprintf(output_file, ">>> End\n");
 
@@ -111,7 +117,7 @@ int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_
 
         // Print out the node list
         for (int i = 0; i < e_ptr.num_of_nodes; i++) {
-            fprintf(output_file, "%d ", e_ptr.node_list[i].node_id - 1);
+            fprintf(output_file, "%d ", e_ptr.node_list[i].node_id);
         }
 
         // Print newline

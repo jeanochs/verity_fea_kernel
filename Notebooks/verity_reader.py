@@ -67,6 +67,7 @@ import numpy as np
 ELEMENT_TYPES = {
     0: ("line",     2, 3, "line"),
     3: ("triangle", 3, 5, "triangle"),
+    6: ("quad", 4, 9, "quad"),
 }
 
 

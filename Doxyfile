@@ -1,0 +1,19 @@
+# Difference with default Doxyfile 1.9.8
+PROJECT_NAME           = Verity
+PROJECT_NUMBER         = v1.0
+PROJECT_BRIEF          = "Documentation for the first-principles FEA solver"
+OUTPUT_DIRECTORY       = ./docs
+OPTIMIZE_OUTPUT_FOR_C  = YES
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+INPUT                  = ./src ./include ./docs/pages
+IMAGE_PATH             = ./docs/pages/figures
+EXAMPLE_PATH           = ./examples
+EXAMPLE_RECURSIVE      = YES
+FILE_PATTERNS          = *.c *.h *.md
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */test/* */build/*
+HAVE_DOT               = YES
+CALL_GRAPH             = YES
+CALLER_GRAPH           = YES
+USE_MDFILE_AS_MAINPAGE = ./docs/pages/main_page.md

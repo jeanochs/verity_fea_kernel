@@ -360,7 +360,7 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
 
         for (int j = start_idx; j < end_idx; j++) {
             int j_local = j - start_idx;
-            int j_global = m->mesh_conn.connectivity[j] - 1;
+            int j_global = m->mesh_conn.connectivity[j];
 
             // Set the global F-vector component
             double F_value = gsl_vector_get(F_local, j_local);
@@ -371,7 +371,7 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
 
             for (int k = start_idx; k < end_idx; k++) {
                 int k_local = k - start_idx;
-                int k_global = m->mesh_conn.connectivity[k] - 1;
+                int k_global = m->mesh_conn.connectivity[k];
 
                 // Set the global K-matrix component
                 double K_value = gsl_matrix_get(K_local, j_local, k_local);
@@ -438,7 +438,7 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
 
                 for (int j = start_idx; j < end_idx; j++) {
                     int j_local = j - start_idx;
-                    int j_global = m->mesh_conn.connectivity[j] - 1;
+                    int j_global = m->mesh_conn.connectivity[j];
 
                     // Set the global F-vector component
                     double F_value = gsl_vector_get(F_bound_local, j_local);
@@ -461,7 +461,7 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
 
                 for (int j = start_idx; j < end_idx; j++) {
                     int j_local = j - start_idx;
-                    int j_global = m->mesh_conn.connectivity[j] - 1;
+                    int j_global = m->mesh_conn.connectivity[j];
 
                     // Set the global F-vector component
                     double F_value = gsl_vector_get(F_bound_local, j_local);
@@ -472,7 +472,7 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
 
                     for (int k = start_idx; k < end_idx; k++) {
                         int k_local = k - start_idx;
-                        int k_global = m->mesh_conn.connectivity[k] - 1;
+                        int k_global = m->mesh_conn.connectivity[k];
 
                         // Set the global K-matrix component
                         double K_value = gsl_matrix_get(K_bound_local, j_local, k_local);
@@ -503,7 +503,7 @@ int solve_poisson_2d(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, 
     // Now, Dirichlet needs to be handled; this is done by directly manipulating the solution space.
     // Dirichlet is handlded on the nodes.
     for (int i = 0; i < m->num_nodes; i++) {
-        int nde_idx = m->node_list[i].node_id - 1; // Remeber to subtract by one here. Node IDs are 1-indexed
+        int nde_idx = i; // Node index is now simply its position. Keeping the intermediate variable for ease of coding.
         struct Sec_Region_Def* msh_reg = r->node_to_region[nde_idx];
         if (!msh_reg) continue; // This is a NULL pointer, so no region exists for this node.
                             

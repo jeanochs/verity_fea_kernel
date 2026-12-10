@@ -71,25 +71,25 @@ START_TEST(beam_test_order_1) {
 
         // Now, check the node list and ensure that the IDs are the same
         for (int j = 0; j < ele.num_vertex_nodes; j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_vertex_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_boundary_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes + ele.num_face_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_face_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes + ele.num_face_nodes + ele.num_volume_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
@@ -114,7 +114,7 @@ START_TEST(beam_test_order_1) {
         struct Test_Node test_node = b1o1_nodes[i];
 
         // Ensure matching IDs
-        ck_assert_int_eq(node.node_id, test_node.node_id);
+        ck_assert_int_eq(node.org_id, test_node.node_id);
 
         // Check the coordinates
         ck_assert_float_eq(node.x, test_node.x);
@@ -193,25 +193,25 @@ START_TEST(beam_test_order_2) {
 
         // Now, check the node list and ensure that the IDs are the same
         for (int j = 0; j < ele.num_vertex_nodes; j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_vertex_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_boundary_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes + ele.num_face_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_face_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes + ele.num_face_nodes + ele.num_volume_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
@@ -236,7 +236,7 @@ START_TEST(beam_test_order_2) {
         struct Test_Node test_node = b1o2_nodes[i];
 
         // Ensure matching IDs
-        ck_assert_int_eq(node.node_id, test_node.node_id);
+        ck_assert_int_eq(node.org_id, test_node.node_id);
 
         // Check the coordinates
         ck_assert_float_eq(node.x, test_node.x);
@@ -315,25 +315,25 @@ START_TEST(beam_test_order_3) {
 
         // Now, check the node list and ensure that the IDs are the same
         for (int j = 0; j < ele.num_vertex_nodes; j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_vertex_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_boundary_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes + ele.num_face_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_face_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes + ele.num_face_nodes + ele.num_volume_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
@@ -358,7 +358,7 @@ START_TEST(beam_test_order_3) {
         struct Test_Node test_node = b1o3_nodes[i];
 
         // Ensure matching IDs
-        ck_assert_int_eq(node.node_id, test_node.node_id);
+        ck_assert_int_eq(node.org_id, test_node.node_id);
 
         // Check the coordinates
         ck_assert_float_eq(node.x, test_node.x);
@@ -437,25 +437,25 @@ START_TEST(plate_test_order_1) {
 
         // Now, check the node list and ensure that the IDs are the same
         for (int j = 0; j < ele.num_vertex_nodes; j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_vertex_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_boundary_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes + ele.num_face_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_face_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes + ele.num_face_nodes + ele.num_volume_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
@@ -480,7 +480,7 @@ START_TEST(plate_test_order_1) {
         struct Test_Node test_node = p2o1_nodes[i];
 
         // Ensure matching IDs
-        ck_assert_int_eq(node.node_id, test_node.node_id);
+        ck_assert_int_eq(node.org_id, test_node.node_id);
 
         // Check the coordinates
         ck_assert_float_eq(node.x, test_node.x);
@@ -559,25 +559,25 @@ START_TEST(plate_test_order_2) {
 
         // Now, check the node list and ensure that the IDs are the same
         for (int j = 0; j < ele.num_vertex_nodes; j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_vertex_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_boundary_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes + ele.num_face_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_face_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes + ele.num_face_nodes + ele.num_volume_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
@@ -602,7 +602,7 @@ START_TEST(plate_test_order_2) {
         struct Test_Node test_node = p2o2_nodes[i];
 
         // Ensure matching IDs
-        ck_assert_int_eq(node.node_id, test_node.node_id);
+        ck_assert_int_eq(node.org_id, test_node.node_id);
 
         // Check the coordinates
         ck_assert_float_eq(node.x, test_node.x);
@@ -681,25 +681,25 @@ START_TEST(plate_test_order_3) {
 
         // Now, check the node list and ensure that the IDs are the same
         for (int j = 0; j < ele.num_vertex_nodes; j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_vertex_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_boundary_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes + ele.num_face_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_face_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes + ele.num_face_nodes + ele.num_volume_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
@@ -724,7 +724,7 @@ START_TEST(plate_test_order_3) {
         struct Test_Node test_node = p2o3_nodes[i];
 
         // Ensure matching IDs
-        ck_assert_int_eq(node.node_id, test_node.node_id);
+        ck_assert_int_eq(node.org_id, test_node.node_id);
 
         // Check the coordinates
         ck_assert_float_eq(node.x, test_node.x);
@@ -803,25 +803,25 @@ START_TEST(surface_test_order_1) {
 
         // Now, check the node list and ensure that the IDs are the same
         for (int j = 0; j < ele.num_vertex_nodes; j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_vertex_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_boundary_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes + ele.num_face_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
 
         for (int j = ele.num_face_nodes; j < (ele.num_vertex_nodes + ele.num_boundary_nodes + ele.num_face_nodes + ele.num_volume_nodes); j++) {
-            int ele_node_id = ele.node_list[j].node_id;
+            int ele_node_id = ele.node_list[j].node_id + 1;
             int test_node_id = test_ele.node_id_list[j];
             ck_assert_int_eq(ele_node_id, test_node_id);
         }
@@ -846,7 +846,7 @@ START_TEST(surface_test_order_1) {
         struct Test_Node test_node = s2o1_nodes[i];
 
         // Ensure matching IDs
-        ck_assert_int_eq(node.node_id, test_node.node_id);
+        ck_assert_int_eq(node.org_id, test_node.node_id);
 
         // Check the coordinates
         ck_assert_float_eq(node.x, test_node.x);

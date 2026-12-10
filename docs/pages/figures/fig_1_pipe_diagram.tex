@@ -1,0 +1,23 @@
+% Figure 1 for tutorial
+
+\documentclass[tikz, border=4pt]{standalone}
+\usetikzlibrary{arrows.meta, calc, positioning}
+
+\begin{document}
+\begin{tikzpicture}[>=Stealth]
+    \coordinate (center) at (0, 0);
+    \fill[black] (center) circle (2pt);
+    \draw (0, 0) circle (3);
+    \draw (0, 0) circle (4);
+
+    \draw[->] (0,0) -- (30:3); \draw[->]  (0,0) -- (60:4);
+
+    \node[right] at (30:1.5) {$r_{inner}$};
+    \node[right] at (60:2) {$r_{outer}$};
+
+    % Temperature arcs
+    \draw[red] (0,0) +(70:2.8) arc (70:120:2.8);
+    \draw[red] (0,0) +(70:3.8) arc (70:120:3.8);
+\end{tikzpicture}
+
+\end{document}

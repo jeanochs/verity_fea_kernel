@@ -276,7 +276,7 @@ struct Sec_BC_Def create_bc_dirichlet(const char* region_name, FObj* boundary_fu
     struct Sec_BC_Def bc_def;
 
     bc_def.bc_type = SEC_BC_DIRICHLET;
-    strcpy(bc_def.region_name, region_name);
+    strncpy(bc_def.region_name, region_name, 127);
 
     // Create the Function Objects
     FObj alpha, beta, boundary_func_copy;
@@ -300,7 +300,7 @@ struct Sec_BC_Def create_bc_neumann(const char* region_name, FObj* boundary_func
     struct Sec_BC_Def bc_def;
 
     bc_def.bc_type = SEC_BC_NEUMANN;
-    strcpy(bc_def.region_name, region_name);
+    strncpy(bc_def.region_name, region_name, 127);
 
     // Create the Function Objects
     FObj alpha, beta;
@@ -324,7 +324,7 @@ struct Sec_BC_Def create_bc_robin(const char* region_name, FObj* alpha_func, FOb
     struct Sec_BC_Def bc_def;
 
     bc_def.bc_type = SEC_BC_ROBIN;
-    strcpy(bc_def.region_name, region_name);
+    strncpy(bc_def.region_name, region_name, 127);
 
     // Since the Objects are passed, simply run a copy here.
     fobj_copy(&bc_def.alpha, alpha_func);
@@ -374,23 +374,23 @@ int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FI
 
     // General Formatting String; this will be returned (or printed)
     char* info_format_string = "\
-                                Verity: Mesh Info Sheet\n\
-                                Mesh Name: %s\n\
-                                Original Mesh Format: %s\n\
-                                Dimension: %d\n\
-                                Number of Nodes: %d\n\
-                                Number of Boundary Elements: %d\n\
-                                Number of Surface Elements: %d\n\
-                                Number of Volume Elements: %d\n\
-                                Mesh Region Listing:\n%s\n\
-                                List of Nodes: \n%s\n\
-                                List of Elements: \n\
-                                \tBoundary Elements: \n%s\n\
-                                \tSurface Elements: \n%s\n\
-                                \tVolume Elements: \n%s\n\
-                                Connectivity Listing: \n%s\n\
-                                \n\n\
-                                ----------------\n\n\
+Verity: Mesh Info Sheet\n\
+Mesh Name: %s\n\
+Original Mesh Format: %s\n\
+Dimension: %d\n\
+Number of Nodes: %d\n\
+Number of Boundary Elements: %d\n\
+Number of Surface Elements: %d\n\
+Number of Volume Elements: %d\n\
+Mesh Region Listing:\n%s\n\
+List of Nodes: \n%s\n\
+List of Elements: \n\
+\tBoundary Elements: \n%s\n\
+\tSurface Elements: \n%s\n\
+\tVolume Elements: \n%s\n\
+Connectivity Listing: \n%s\n\
+\n\n\
+----------------\n\n\
                                 ";
 
 
@@ -440,7 +440,7 @@ int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FI
     for (int i = 0; i < m->num_nodes; i++) {
         char node_info[600];
         char region_name[127];
-        int node_id = m->node_list[i].node_id;
+        int org_id = m->node_list[i].org_id;
         double x = m->node_list[i].x;
         double y = m->node_list[i].y;
         double z = m->node_list[i].z;
@@ -451,11 +451,11 @@ int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FI
             strcpy(region_name, "N/A");
         }
         else {
-            strcpy(region_name, node_reg->region_name);
+            strncpy(region_name, node_reg->region_name, 127);
         }
 
         // Populate the local buffer, then add to the main string listing
-        sprintf(node_info, "\tNode ID %d [%s]: (%f, %f, %f)\n", node_id, region_name, x, y, z);
+        sprintf(node_info, "\tNode ID %d (org. %d) [%s]: (%f, %f, %f)\n", i, org_id, region_name, x, y, z);
 
         // Reallocate based upon node information string
         int info_str_len = strlen(node_info);
@@ -491,7 +491,7 @@ int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FI
             strcpy(region_name, "N/A");
         }
         else {
-            strcpy(region_name, ele_reg->region_name);
+            strncpy(region_name, ele_reg->region_name, 127);
         }
 
         // Have to do this a bit differently
@@ -541,7 +541,7 @@ int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FI
             strcpy(region_name, "N/A");
         }
         else {
-            strcpy(region_name, ele_reg->region_name);
+            strncpy(region_name, ele_reg->region_name, 127);
         }
 
         // Have to do this a bit differently
@@ -591,7 +591,7 @@ int full_mesh_info(const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, FI
             strcpy(region_name, "N/A");
         }
         else {
-            strcpy(region_name, ele_reg->region_name);
+            strncpy(region_name, ele_reg->region_name, 127);
         }
 
         // Have to do this a bit differently
@@ -742,7 +742,7 @@ int populate_solution_data(struct Sec_Solution_Data* data, char* field_name, dou
     data->num_comp = num_comp;
     data->num_values = num_values;
 
-    strcpy(data->field_name, field_name);
+    strncpy(data->field_name, field_name, 60);
     data->time_step_size = time_step_size;
 
     // Allocating the array

@@ -411,7 +411,7 @@ static struct Parser_Token_Msh4 tokenize_msh4(FILE* mesh_file) {
             }
 
             // Set the string option to the current string
-            strcpy(cur_token.value.sval, line_str);
+            strncpy(cur_token.value.sval, line_str, 127);
             cur_token.line_num = line_num;
 
             // Add to the container, with check
@@ -447,7 +447,7 @@ static struct Parser_Token_Msh4 tokenize_msh4(FILE* mesh_file) {
                     cur_token.type = MSH4_STRING;
                     cur_token.line_num = line_num;
                     size_t len = strlen(current_split);
-                    strcpy(cur_token.value.sval, current_split);
+                    strncpy(cur_token.value.sval, current_split, 127);
                 }
                 else {
                     int number = strtol(current_split, NULL, 10);
@@ -813,13 +813,13 @@ struct Physical_Group_Section_Parser parse_phy_group_entity_msh4(struct Parser_T
         int id = current_tkn.value.ival;
         EXPECT_VALUE_ERROR_CHECK(expect_msh4(token_cont, MSH4_STRING, &current_tkn), struct Physical_Group_Section_Parser)
         char grp_name[127];
-        strcpy(grp_name, current_tkn.value.sval);
+        strncpy(grp_name, current_tkn.value.sval, 127);
         EXPECT_VALUE_ERROR_CHECK(expect_msh4(token_cont, MSH4_NEWLINE, &current_tkn), struct Physical_Group_Section_Parser)
 
         struct Group_Info grp_inf;
         grp_inf.physical_id = id;
         grp_inf.dim = dim;
-        strcpy(grp_inf.group_name, grp_name);
+        strncpy(grp_inf.group_name, grp_name, 127);
         grp_inf.num_of_applications = 0;
         grp_inf.entity_id_list = NULL;
 
@@ -1212,7 +1212,7 @@ struct Node_Section_Parser parse_node_msh4(struct Parser_Token_Msh4* token_cont)
         // Next, the corresponding node coordinates are parsed next. The number of coordinates lines is equal to the number of blocks.
         // These are added to their corresponding Node Entity objects.
         // Finally, the array is walked and added to the overaching Node Block object
-        struct Node_Entity_Parser node_entity_array[num_nodes_block];
+        struct Node_Entity_Parser node_entity_array[num_nodes_block]; // TODO; Just need to dynamically allocate this, the stack could be blown.
         for (int j = 0; j < num_nodes_block; j++) {
             // Make Node Entity object here and add to the array
             struct Node_Entity_Parser node_entity = {0};
@@ -1483,6 +1483,7 @@ int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struc
     r->ele_to_region = tmp2;
 
     // Iterate through
+
     for (int i = 0; i < phy_grp_section.num_groups; i++) {
         struct Group_Info grp_curr = phy_grp_section.group_list[i];
 
@@ -1501,16 +1502,29 @@ int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struc
 
             // First, iterate through the node groups and assign the correct physical groups to them.
             // They are identified by dimension and entity ID.
+
+            // This is the Verity (internal) node ID. I originally just used the Gmsh entity ID, but it could be out-of-order (where, despite there being 50 total nodes, an ID is over 50, resulting in buffer overflow)
+            // It is iterated as it is added to the node list.
+            // Note that this is used again in the second pass when the node list is created.
+            // In this, the order of the node blocks is assumed to be the *exact smae* as it is now.
+            int vty_node_id = 0;
+            int vty_ele_id = 0;
             for (int k = 0; k < node_section.num_blocks; k++) {
                 struct Node_Block_Parser nde_blk = node_section.node_block_list[k];
                 // If the match for the dimension of the group and the entity id is found
                 if ((nde_blk.dim == grp_curr.dim) && (nde_blk.entity_tag == entity_id)) {
                     // Get every node in this block and assign the pointer to the index matching the node ids
+                    // While here, iterate the Verity internal node ID (the node list index) by one.
                     // Ahhhhhhhhhhh, deep nesting. My absolute favorite. Very Readable.
                     for (int l = 0; l < nde_blk.num_nodes; l++) {
-                        int node_id = nde_blk.node_list[l].node_id;
-                        r->node_to_region[node_id - 1] = &r->region_list[i];
+                        //int node_id = nde_blk.node_list[l].node_id; 
+                        r->node_to_region[vty_node_id++] = &r->region_list[i];
                     }
+                }
+                else {
+                    // If the match failed, simply advance the internal Verity node ID by the number of nodes in that bblock.
+                    // All of these nodes don't belong to this group, and so stay NULL.
+                    vty_node_id += nde_blk.num_nodes;
                 }
             }
 
@@ -1524,9 +1538,14 @@ int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struc
                     // Get every element in this block and assign the pointer to the index matching the node ids
                     // Deep nesting once again. Need to redesign these data structures someday.
                     for (int l = 0; l < ele_blk.num_elements; l++) {
-                        int element_id = ele_blk.element_list[l].element_id;
-                        r->ele_to_region[element_id - 1 - one_dim_element_count] = &r->region_list[i];
+                        //int element_id = ele_blk.element_list[l].element_id;
+                        r->ele_to_region[vty_ele_id++] = &r->region_list[i];
                     }
+                }
+                else {
+                    // If the match failed, simply advance the internal Verity node ID by the number of nodes in that bblock.
+                    // All of these nodes don't belong to this group, and so stay NULL.
+                    vty_ele_id += ele_blk.num_elements;
                 }
             }
 
@@ -1624,18 +1643,22 @@ int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struc
     mesh_topo.offsets[0] = 0;
 
     // Iterate through the nodes first
+    // This is the Verity (internal) node ID. I originally just used the Gmsh entity ID, but it could be out-of-order (where, despite there being 50 total nodes, an ID is over 50, resulting in buffer overflow)
+    // It is iterated as it is added to the final node list.
+    int vty_node_id = 0;
     for (int i = 0; i < node_section.num_blocks; i++) {
         struct Node_Block_Parser nde_blk = node_section.node_block_list[i];
         for (int j = 0; j < nde_blk.num_nodes; j++) {
             struct Node_Entity_Parser nde_entity = nde_blk.node_list[j];
             struct Sec_Node sec_node = {
-                nde_entity.node_id,
-                nde_entity.x,
-                nde_entity.y,
-                nde_entity.z
+                .org_id = nde_entity.node_id,
+                .node_id = vty_node_id,
+                .x = nde_entity.x,
+                .y = nde_entity.y,
+                .z = nde_entity.z
             };
 
-            m->node_list[nde_entity.node_id - 1] = sec_node;
+            m->node_list[vty_node_id++] = sec_node;
 
         }
     }
@@ -1730,17 +1753,24 @@ int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struc
             // Now, with the type known, create a node array, and place the nodes inside
             // Remember to subtract the element type by 1 since the element numbers are 1-based.
             int num_nodes = node_count_by_element_id[ele_blk.element_type - 1];
-            struct Sec_Node node_listing[num_nodes];
+            struct Sec_Node node_listing[num_nodes]; // TODO: Check if this needs to be a static array since I was expecting there to be a maximum on the number of nodes to be stored for any element type.
             for (int i = 0; i < num_nodes; i++) {
-                node_listing[i] = m->node_list[ele_ent.node_list[i] - 1];
+                // Have to now do an exhaustive search since the nodes are indexed in order (Verity's standard) instead of by their Gmsh ID.
+                // Iterate through and match the node index with the reported Gmsh ID
+                // TODO: This needs to be rethought since this has a time complexity of O(n) *per element, per node count (worst case).* The time complexity is now super-linear. 
+                for (int j = 0; j < m->num_nodes; j++) {
+                    if (m->node_list[j].org_id == ele_ent.node_list[i]) {
+                        node_listing[i] = m->node_list[j];
+                        break;
+                    }
+                }
             }
             create_element(&e, type_translation, node_listing, num_nodes);
-            m->element_list[element_count] = e;
-            element_count++;
+            m->element_list[element_count++] = e;
 
             int element_node_counter = 0; // This is used in the below loop to get the 
             for (int k = connectivity_count; k < (connectivity_count + ele_ent.num_nodes); k++) {
-                mesh_topo.connectivity[k] = ele_ent.node_list[element_node_counter++];
+                mesh_topo.connectivity[k] = node_listing[element_node_counter++].node_id;
             }
             connectivity_count += ele_ent.num_nodes;
 
@@ -1755,11 +1785,12 @@ int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struc
 
     // Fill out the mesh metadata
     strcpy(m->metadata.mesh_format, "MSH4");
+    // TODO: Dangerous, change over to strncpy since the user can be a mean person.
     if (!mesh_name) {
         strcpy(m->metadata.org_mesh_file, "Main");
     }
     else {
-        strcpy(m->metadata.org_mesh_file, mesh_name);
+        strncpy(m->metadata.org_mesh_file, mesh_name, 600);
     }
 
     // Mesh object assembled.

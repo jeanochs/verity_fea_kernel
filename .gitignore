@@ -21,3 +21,9 @@ src/element_kernel_gen.c
 license_code_headers.txt
 verily_notebook.ipynb
 verity_output_format_scheme.txt
+
+# Ignore the HTML and LaTeX doc generations
+docs/html
+docs/latex
+*.aux
+*.log
