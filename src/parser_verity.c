@@ -73,7 +73,13 @@ int read_verity_file(FILE* output_file, struct Sec_Mesh* m, struct Sec_Mesh_Regi
 
 int write_verity_file(FILE* output_file, char* solver_details, const struct Sec_Mesh* m, const struct Sec_Mesh_Region* r, const struct Sec_Solution_Fields* s) {
     // Write out the comment header
-    fprintf(output_file, grand_header_string, solver_details);
+    // Solver detials can be NULL, if so, output an empty string.
+    if (solver_details) {
+        fprintf(output_file, grand_header_string, solver_details);
+    }
+    else {
+        fprintf(output_file, grand_header_string, "");
+    }
 
 
     // Write out the header
