@@ -138,7 +138,7 @@ struct Sec_Element {
     enum Sec_Dimension dim;
 
     // Node and Shape Function Arrays
-    uint16_t num_of_nodes, num_vertex_nodes, num_boundary_nodes, num_face_nodes, num_volume_nodes;
+    uint32_t num_of_nodes, num_vertex_nodes, num_boundary_nodes, num_face_nodes, num_volume_nodes;
     struct Sec_Node node_list[MAX_NODE_COUNT];
     double (*shape_func[MAX_NODE_COUNT]) (const double, ...);
     Sec_FlatArray (*shape_derv[MAX_NODE_COUNT]) (const double, ...);
@@ -162,7 +162,7 @@ struct Sec_Element {
  */
 struct Sec_Mesh_Topology {
     size_t num_elements, num_conn_mem; /**< @c num_elements gives the number of elements, @c num_conn_mem gives the length of the connectivity list. */
-    uint16_t* connectivity; /**< Flat list of node IDs for each element, with slices defined by @c offsets list. */
+    uint32_t* connectivity; /**< Flat list of node IDs for each element, with slices defined by @c offsets list. */
     uint32_t* offsets; /**< Gives the start and end indices for node list, indexed by element ID. Length of list is (number of elements) + 1. */
 
 };
@@ -202,7 +202,7 @@ struct Sec_Mesh {
  * @brief Data type that gives the region name and its ID. It adopts the ID from wherever the mesh was generated from.
  */
 struct Sec_Region_Def {
-    uint16_t region_id;
+    uint32_t region_id;
     char region_name[127];
 
 };

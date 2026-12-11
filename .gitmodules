@@ -1,3 +1,3 @@
 [submodule "third_party/function_field"]
 	path = third_party/function_field
-	url = git@github.com:jeanochs/function_object.git
+    url = https://github.com/jeanochs/function_object.git

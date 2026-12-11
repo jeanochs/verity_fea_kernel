@@ -1626,7 +1626,7 @@ int parse_msh4(FILE* mesh_file, const char* mesh_name, struct Sec_Mesh* m, struc
     m->surface_indices = temp13;
     m->volume_indices = temp14;
 
-    uint16_t* temp20 = malloc(connectivity_size*sizeof(uint16_t));
+    uint32_t* temp20 = malloc(connectivity_size*sizeof(uint32_t));
     uint32_t* temp21 = malloc((element_section.num_elements + 1)*sizeof(uint32_t));
 
     if (!temp20 || !temp21) {

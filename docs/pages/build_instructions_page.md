@@ -6,7 +6,7 @@ For shiny new environments (like Docker images), this command can be ran:
 
 ```bash
 sudo apt-get update
-sudo apt install git make gcc python3 python3.13-venv
+sudo apt install git make gcc doxygen python3 python3-venv
 ```
 
 Prerequisites to build Verity are the GNU Scietific Library and the Function Object repository (it is a submodule in the Verity repo). 
